@@ -33,7 +33,7 @@ const longPieces = [
   'M420 208 529 208 529 229 420 229Z',
 ]
 
-const shortMarkerSleeves = 'M401 95Q420 39 455 53L476 99 404 113ZM470 109Q491 57 526 69L543 113 474 124Z'
+const shortMarkerSleeves = 'M401 95Q420 39 455 53L476 99 404 113ZM481 109Q502 57 537 69L554 113 485 124Z'
 const longMarkerSleeves = 'M408 80Q433 35 457 75L454 199 419 199ZM468 80Q493 34 520 75L515 199 480 199Z'
 
 export function PatternBoard({ kind = 'tee', labels, selected, marker = false }: {
