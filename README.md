@@ -10,7 +10,7 @@ PatternCompile-AI proposes a garment engineering workspace that turns flat sketc
 
 [Public repository](https://github.com/saamibaae/patterncompile-ai) · [Official competition rules](https://media.aethermind.bracucc.org/Aethermind%202026%20Official%20Rulebook.pdf)
 
-**Deployment status.** The static Vercel configuration is ready. A production URL is pending Vercel sign-in and GitHub integration.
+**Live prototype.** The Round 1 frontend is deployed from GitHub `main` and is publicly accessible. [Open PatternCompile-AI](https://patterncompile-ai.vercel.app/)
 
 ## Judge walkthrough
 
@@ -40,7 +40,7 @@ npm run build
 npm run preview
 ```
 
-The production build runs TypeScript checking and emits static assets to `dist`. The Vercel project should use the Vite preset, `main` as its production branch, `npm ci` for installation and `npm run build` for the build. Vercel’s Git integration can deploy each push to the production branch after the repository is imported. [Vercel Git deployment documentation](https://vercel.com/docs/git)
+The production build runs TypeScript checking and emits static assets to `dist`. The connected Vercel project uses the Vite preset, `main` for production, `npm ci` for installation, and `npm run build` for the build. Vercel deploys pushes to the production branch through its Git integration. [Vercel Git deployment documentation](https://vercel.com/docs/git)
 
 ## Proposal and compliance
 
