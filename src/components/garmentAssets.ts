@@ -30,11 +30,10 @@ export const studioPieces = {
     details: 'M45 0v6m40-6v6m42-6v6m-82 23v6m40-6v6m42-6v6',
     grain: 'M30 17H142m-106-4-6 4 6 4m100-8 6 4-6 4',
   },
-  // Curated studio technical flat for Scene 01 hero plate (higher fidelity rib & topstitch detail)
+  // Front technical flat with collar rib, seams and topstitch detail.
   heroFlat: {
     body: 'M140 52 198 30C214 66 266 66 282 30L340 52 404 114 360 156 328 130 334 334Q240 341 146 334L152 130 120 156 76 114Z',
     collarOuter: 'M192 33C212 76 268 76 288 33',
-    collarInner: 'M199 30C216 64 264 64 281 30',
     collarRib: 'M208 48v10m16-7v11m16-9v11m16-11v11m16-13v10',
     armholes: 'M152 130C165 98 158 70 140 52M328 130C315 98 322 70 340 52',
     hemTwin: 'M147 316Q240 323 333 316M147 322Q240 329 333 322',

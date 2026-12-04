@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import {
   ArrowLeft,
@@ -14,7 +14,7 @@ import {
   Scissors,
   SquareDashed,
 } from 'lucide-react'
-import { examples, prototypeNotice } from './examples'
+import { chestReview, examples, prototypeNotice, reviewCases } from './examples'
 import { DraftingGrid, MobilePieceDrawing, PatternBoard, pieceNumbers, Sketch } from './Illustrations'
 import { Inspector } from './Inspector'
 import { ExportPreview, MarkerPreview, VerificationPreview, EmptyDrawing } from './StudioPreviews'
@@ -22,7 +22,7 @@ import { ExportPreview, MarkerPreview, VerificationPreview, EmptyDrawing } from 
 const views = [
   { id: 'pattern', label: 'Pattern pieces', icon: Layers3 },
   { id: 'verification', label: 'Verification', icon: FileCheck2 },
-  { id: 'marker', label: 'Optional nesting', icon: ScanLine },
+  { id: 'marker', label: 'Later scope', icon: ScanLine },
   { id: 'export', label: 'Planned exports', icon: FileOutput },
 ] as const
 
@@ -50,6 +50,10 @@ export function Workspace({
   const [dimensions, setDimensions] = useState(true)
   const [inspectorOpen, setInspectorOpen] = useState(false)
   const viewButtons = useRef<Partial<Record<StudioView, HTMLButtonElement>>>({})
+  useEffect(() => {
+    mainRef.current?.focus({ preventScroll: true })
+  }, [mainRef])
+
   const pieces = example.pieces
   const flagged = example.outcome === 'discrepancy'
 
@@ -57,7 +61,7 @@ export function Workspace({
     const next = examples.find((candidate) => candidate.id === id)
     if (!next) return
     setExample(next)
-    setView('pattern')
+    setView(next.outcome === 'review' ? 'pattern' : 'verification')
     setPiece(0)
     setInspectorOpen(false)
   }
@@ -113,12 +117,12 @@ export function Workspace({
 
       <p className="studio-disclosure">
         <Info size={14} aria-hidden="true" />
-        <span>{prototypeNotice}</span>
+        <span>{prototypeNotice}. Drawings and outcomes are illustrative.</span>
       </p>
 
       <div className="studio-toolbar">
         <div className="example-control">
-          <label htmlFor="example">Example garment sketch</label>
+          <label htmlFor="example">Prepared example</label>
           <select id="example" value={example.id} onChange={(event) => chooseExample(event.target.value)}>
             {examples.map(({ id, label }) => (
               <option value={id} key={id}>{label}</option>
@@ -161,7 +165,7 @@ export function Workspace({
           <h2 className="pane-heading" id="explorer-title">Project explorer</h2>
           <details className="project-tree" open>
             <summary>
-              <ChevronDown size={13} /> Draft pieces <span>{pieces ? '4' : '0'}</span>
+              <ChevronDown size={13} /> Draft pieces <span>{pieces?.length ?? 0}</span>
             </summary>
             <div className="tree-items" role="group" aria-label="Highlight a pattern piece">
               {pieceControls || <p>No draft in this example.</p>}
@@ -200,7 +204,7 @@ export function Workspace({
 
               {flagged && (
                 <p className="drawing-alert">
-                  <Info size={15} /> Finished chest requires review in this example (106 cm vs 104 cm target).
+                  <Info size={15} /> {reviewCases.mismatch.status} · {chestReview.measured} vs {chestReview.target} target, measured flat.
                 </p>
               )}
 
@@ -216,7 +220,6 @@ export function Workspace({
                     </div>
                     <div className="drawing-sheet">
                       <PatternBoard
-                        kind={example.sketch}
                         labels={pieces}
                         selected={piece}
                         stitch={stitch}
@@ -225,7 +228,6 @@ export function Workspace({
                       />
                     </div>
                     <MobilePieceDrawing
-                      kind={example.sketch}
                       label={pieces[piece]}
                       selected={piece}
                       stitch={stitch}
@@ -234,8 +236,8 @@ export function Workspace({
                     />
                   </>
                 ) : (
-                  <EmptyDrawing title="Unsupported design">
-                    This example shows abstention. Asymmetric drape is outside the proposed knit-top template scope and would be referred to a patternmaker.
+                  <EmptyDrawing title={reviewCases.missing.status}>
+                    {reviewCases.missing.reason}
                   </EmptyDrawing>
                 )}
               </div>
@@ -257,7 +259,7 @@ export function Workspace({
             <VerificationPreview example={example} next={() => openView('marker', true)} />
           )}
           {view === 'marker' && (
-            <MarkerPreview example={example} next={() => openView('export', true)} />
+            <MarkerPreview next={() => openView('export', true)} />
           )}
           {view === 'export' && (
             <ExportPreview key={example.id} example={example} next={() => openView('pattern', true)} />

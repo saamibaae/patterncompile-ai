@@ -1,4 +1,5 @@
 import { pieceNumbers, Sketch } from './Illustrations'
+import { reviewCases } from './examples'
 import type { Example } from './examples'
 
 const pieceSpecs = [
@@ -25,10 +26,10 @@ export function Inspector({ example, piece, view }: { example: Example; piece: n
         </section>
       )}
       {view === 'verification' && (
-        <section className="property-section"><h3>Review disposition</h3><p>{example.outcome === 'abstain' ? 'No draft to inspect' : held ? 'Refer to patternmaker' : 'Awaiting patternmaker review'}</p></section>
+        <section className="property-section"><h3>Review disposition</h3><p>{example.outcome === 'abstain' ? reviewCases.missing.status : held ? reviewCases.mismatch.status : 'Awaiting patternmaker review'}</p></section>
       )}
       {view === 'marker' && (
-        <section className="property-section"><h3>Marker constraints</h3><p>{example.constraints}</p></section>
+        <section className="property-section"><h3>Material scope</h3><p>{example.constraints}</p></section>
       )}
       {view === 'export' && (
         <section className="property-section"><h3>Handoff</h3><p>{held ? 'Held for patternmaker review.' : 'Proposed handoff after patternmaker review.'}</p></section>

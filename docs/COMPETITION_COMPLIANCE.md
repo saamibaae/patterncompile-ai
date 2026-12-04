@@ -1,14 +1,14 @@
 # AetherMIND 2026 Round 1 compliance
 
-Reviewed December 4, 2026, Bangladesh time. Rules cited from the [official rulebook, §§3, 5 and 7](https://media.aethermind.bracucc.org/Aethermind%202026%20Official%20Rulebook.pdf).
+Reviewed December 5, 2026, Bangladesh time. Rules cited from the [official rulebook, §§3, 5 and 7](https://media.aethermind.bracucc.org/Aethermind%202026%20Official%20Rulebook.pdf).
 
 | Rule | Project evidence and status |
 | --- | --- |
 | Public GitHub repository created on or after November 25, 2026 (§§3.2, 5.3) | GitHub reports public creation on December 4, 2026 at 17:57 UTC (11:57 PM Bangladesh time). [Project repository](https://github.com/saamibaae/patterncompile-ai) |
-| Static frontend or wireframe for Round 1 (§§3.2, 5.3) | Browser interactions scroll through pre-authored garment transformation scenes, switch pipeline views, select prepared examples, highlight vector pieces and toggle the visual theme. Measurements, verification, markers and costs are fixed illustrative data. Planned formats have no download actions. |
+| Static frontend or wireframe for Round 1 (§§3.2, 5.3) | Visitors switch between paired flats, pre-authored cutting pieces and prepared review examples. Piece highlighting, the theme switch and the planned export previews use client-side presentation. The exhibit and Pattern Studio identify the prepared outcomes and schematic drawings. |
 | Functional implementation opens December 11 at 12:00 PM (§§3.2, 5.1–5.3) | The current source contains UI state and static assets. Drafting, optimization, verification computation, file processing, APIs, databases and model work are proposed in prose. |
 | Public frontend link (§3.2) | [Public Vercel prototype](https://patterncompile-ai.vercel.app/) deployed from the connected GitHub `main` branch. Anonymous access and the redesigned workspace were verified. |
-| Open source and AI disclosure (§§7.1–7.2) | MIT license for original source. The README, notices and visible artwork credit disclose assistance. Screenshots are browser renders of the actual prototype. |
+| Open source and AI disclosure (§§7.1–7.2) | MIT license for original source. The README, notices and artwork credit in Pattern Studio disclose assistance. Screenshots are browser renders of the actual prototype. |
 | Build activity rules (§5.2) | Later build requires commits on at least eight distinct authorized days and individual GitHub accounts for code-writing team members. |
 | Full Round 1 submission (§3.2) | This repository covers the code and web prototype. The rulebook also requires public links for the pitch deck and video. They are outside this work. |
 

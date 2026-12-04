@@ -1,12 +1,12 @@
 # PatternCompile-AI
 
-**Intelligent Garment Pattern Engineering and Manufacturing Optimization**
+**PatternCompile-AI: Intelligent Garment Pattern Engineering and Manufacturing Optimization**
 
-AetherMIND 2026 · Round 1 · Industry and Enterprise Automation · UN SDG 12, Target 12.5
+AetherMIND 2026 · Round 1 · Industry & Enterprise Automation · UN SDG 12, Target 12.5
 
-PatternCompile-AI proposes a garment engineering workspace that turns flat sketches and measurement specifications into editable, reviewable cutting patterns. The initial users are patternmakers and sample-room coordinators in Bangladesh’s knitwear factories.
+PatternCompile-AI proposes a garment engineering workspace that turns paired front and back technical flats and a confirmed specification into editable, reviewable cutting patterns. The initial users are patternmakers and sample-room coordinators in Bangladesh’s knitwear factories.
 
-**Illustrative prototype — functional AI and manufacturing algorithms will be developed during the authorized competition build period.**
+**Round 1 static preview · prepared examples.** The exhibit and Pattern Studio present fixed drawings and review outcomes. The learned interpreter, compiler, independent checker and working exports are proposed for the authorized build.
 
 [Public repository](https://github.com/saamibaae/patterncompile-ai) · [Official competition rules](https://media.aethermind.bracucc.org/Aethermind%202026%20Official%20Rulebook.pdf)
 
@@ -14,20 +14,12 @@ PatternCompile-AI proposes a garment engineering workspace that turns flat sketc
 
 ## Judge walkthrough
 
-1. Open the prototype and select **Crew-neck tee**. Review the prepared sketch, fabric constraints and measurement specification.
-2. Highlight the **Front**, **Back**, **Sleeve pair** and **Neckband** to inspect the prepared pattern drawing. Switch to **Verification** to see example check results.
-3. Select **Chest discrepancy** and open **Verification**. The prepared finished chest of 106 cm exceeds the example tolerance around the 104 cm target. Select **Asymmetric drape** to see abstention and manual referral.
-4. Return to the crew-neck or long-sleeve example. Open **Optional nesting** for a fictional marker and cost comparison, then **Planned exports** for the DXF, SVG and printable PDF handoff.
+1. Open the site to see the paired **Technical flats**. Select **Explore the preview** or **Pattern pieces**, then select a piece to see how it relates to the garment.
+2. Select **Review**. **Width outside tolerance** shows the prepared 530 mm export at the chest against a 520 mm ± 5 mm flat-width target. The example is held before cutting.
+3. Select **Missing back view**. The front drawing is supplied and the back view is required before drafting. **Inspect in Pattern Studio** opens the matching case for more detail.
+4. Open **Technical plan** for the proposed architecture and **Validation** for the planned sew-and-measure test.
 
-Every garment, result and comparison is predefined. The demo has four examples and runs locally in the browser. The prototype records no measurements or user inputs outside the current page state.
-
-## Screenshots
-
-Actual renders captured from the production build.
-
-![Desktop landing page showing a flat sketch and sample pattern drawing](docs/screenshots/home-desktop.png)
-
-[Desktop workspace](docs/screenshots/workspace-desktop.png) · [Tablet workspace](docs/screenshots/workspace-tablet.png) · [Mobile workspace](docs/screenshots/workspace-mobile.png) · [Measurement discrepancy](docs/screenshots/verification-desktop.png) · [Optional nesting](docs/screenshots/nesting-desktop.png) · [Export preview](docs/screenshots/export-desktop.png)
+![Paired crew-neck T-shirt flats in the Round 1 landing exhibit](public/preview.jpg)
 
 ## Run locally
 
@@ -51,10 +43,10 @@ The production build runs TypeScript checking and emits static assets to `dist`.
 - [Third-party tools, datasets and notices](THIRD_PARTY_NOTICES.md)
 - [Contribution guidelines](CONTRIBUTING.md)
 
-The initial build proposes a lightweight transfer-learned multi-task vision model, GarmentCode templates, measurement-aware fitting and independent geometric checks. The optional nesting module starts after pattern review. Commercial adoption, model performance, compatibility and waste impact remain unmeasured.
+The first pilot covers one adult short-sleeve crew-neck tee, one measured cotton single-jersey body lot and one qualified rib neckband. The starter model, drafting approach, export formats and physical validation gates are described in the architecture and roadmap. Marker optimization is later work.
 
 ## AI assistance and license
 
-OpenAI Codex and Antigravity assisted with frontend code, scroll-choreographed presentation components, documentation, prepared example data, and original vector illustration code. The on-site artwork credits and disclosures identify the assistance. Screenshots are direct browser captures. The published prototype uses React, TypeScript, Vite, Tailwind CSS, Lucide, and self-hosted `@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` typography (OFL-1.1), with Playwright used for local verification. GarmentCode and its dataset are cited as proposed build references. The current prototype ships no datasets, model weights, copied pattern assets or external API integrations.
+OpenAI Codex and Antigravity assisted with frontend code, presentation components, documentation, prepared example data and original schematic vector artwork. OpenAI Codex assisted with the drafting-sheet redesign and verification. The social image is a browser capture of the authored exhibit. The published prototype uses React, TypeScript, Vite, Tailwind CSS, Lucide, and self-hosted `@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` typography (OFL-1.1), with Playwright used for local verification. GarmentCode and its dataset are cited as proposed build references. The current prototype ships no datasets, model weights, copied pattern assets or external API integrations.
 
 Original project code is available under the [MIT License](LICENSE). Third-party dependencies retain their own terms. The team roster is pending publication approval.

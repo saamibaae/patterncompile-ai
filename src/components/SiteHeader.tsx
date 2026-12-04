@@ -1,19 +1,24 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { repositoryUrl } from '../links'
 
 const navItems = [
-  { href: '#overview', label: 'Overview' },
-  { href: '#how-it-works', label: 'How it works' },
-  { href: '#technology', label: 'Technology' },
-  { href: '#impact', label: 'Impact' },
+  { href: '#studio-reveal', label: 'Exhibit' },
+  { href: '#how-it-works', label: 'Workflow' },
+  { href: '#roadmap', label: 'Validation' },
 ] as const
 
 export function SiteHeader({ onOpenStudio }: { onOpenStudio: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuToggle = useRef<HTMLButtonElement>(null)
 
   return (
-    <header className="site-header">
+    <header className="site-header" onKeyDown={(event) => {
+      if (event.key === 'Escape' && menuOpen) {
+        setMenuOpen(false)
+        menuToggle.current?.focus()
+      }
+    }}>
       <div className="studio-container header-inner">
         <a className="brand-wordmark" href="#overview" onClick={() => setMenuOpen(false)}>
           <img src="/mark.svg" width="26" height="26" alt="" />
@@ -21,62 +26,37 @@ export function SiteHeader({ onOpenStudio }: { onOpenStudio: () => void }) {
         </a>
 
         <nav className="header-nav" aria-label="Primary navigation">
-          {navItems.map((item) => (
-            <a key={item.href} href={item.href}>{item.label}</a>
-          ))}
+          {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
         </nav>
 
         <div className="header-actions">
           <a className="header-repo" href={repositoryUrl} target="_blank" rel="noreferrer">
             GitHub <ArrowUpRight size={14} aria-hidden="true" />
           </a>
-          <a
-            className="header-studio-cta"
-            href="#prototype"
-            onClick={(e) => {
-              e.preventDefault()
-              onOpenStudio()
-            }}
-          >
-            <span>Enter Pattern Studio</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
+          <a className="header-studio-cta" href="#prototype" aria-label="Pattern Studio" onClick={(event) => {
+            event.preventDefault()
+            onOpenStudio()
+          }}>
+            <span>Pattern Studio</span><ArrowUpRight size={15} aria-hidden="true" />
           </a>
-          <button
-            type="button"
-            className="mobile-nav-toggle"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-drawer"
+          <button type="button" className="mobile-nav-toggle" ref={menuToggle}
+            aria-expanded={menuOpen} aria-controls="mobile-nav-drawer"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
+            onClick={(event) => {
+              setMenuOpen(!menuOpen)
+              if (!menuOpen) event.currentTarget.focus({ preventScroll: true })
+            }}>
             {menuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <nav id="mobile-nav-drawer" className="mobile-nav-drawer" aria-label="Mobile navigation">
-          {navItems.map((item) => (
-            <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
-              {item.label}
-            </a>
-          ))}
-          <a href={repositoryUrl} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
-            GitHub repository <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-          <a
-            className="mobile-drawer-cta"
-            href="#prototype"
-            onClick={(e) => {
-              e.preventDefault()
-              setMenuOpen(false)
-              onOpenStudio()
-            }}
-          >
-            Enter Pattern Studio <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-        </nav>
-      )}
+      <nav id="mobile-nav-drawer" className="mobile-nav-drawer" aria-label="Mobile navigation" hidden={!menuOpen}>
+        {navItems.map((item) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
+        <a href={repositoryUrl} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
+          GitHub repository <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      </nav>
     </header>
   )
 }

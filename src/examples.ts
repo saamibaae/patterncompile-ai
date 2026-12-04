@@ -1,7 +1,40 @@
-export type SketchKind = 'tee' | 'long' | 'drape'
+export type SketchKind = 'tee' | 'missing'
 export type Outcome = 'review' | 'discrepancy' | 'abstain'
 
-export const prototypeNotice = 'Illustrative prototype — functional AI and manufacturing algorithms will be developed during the authorized competition build period.'
+export const prototypeNotice = 'Round 1 static preview · prepared examples'
+export const projectTitle = 'PatternCompile-AI: Intelligent Garment Pattern Engineering and Manufacturing Optimization'
+
+export const pieceDetails = [
+  { id: '01', label: 'Front', note: 'The deeper neckline meets the rib neckband. Single notches identify the front armhole.' },
+  { id: '02', label: 'Back', note: 'The shallower neckline identifies the back. Double notches mark the back armhole.' },
+  { id: '03', label: 'Sleeve pair', note: 'The curved sleeve caps sew into the armholes. Matching notches identify the front and back of each sleeve.' },
+  { id: '04', label: 'Neckband', note: 'This rib strip joins at the short ends, folds lengthwise and attaches around the crew neckline.' },
+] as const
+
+export const chestReview = {
+  label: 'Finished chest width, measured flat',
+  target: '520 mm',
+  tolerance: '± 5 mm',
+  measured: '530 mm',
+  deviation: '+10 mm',
+  interval: '515–525 mm',
+  aboveLimit: '5 mm',
+} as const
+
+export const reviewCases = {
+  mismatch: {
+    label: 'Width outside tolerance',
+    status: 'Hold',
+    reason: 'Hold before cutting. The chest width is outside the specified tolerance.',
+  },
+  missing: {
+    label: 'Missing back view',
+    status: 'Needs review',
+    reason: 'Provide the back technical flat before drafting can proceed.',
+  },
+} as const
+
+export type ReviewCase = keyof typeof reviewCases
 
 export type Example = {
   id: string
@@ -14,36 +47,33 @@ export type Example = {
   fabric: string
   constraints: string
   measurements: Record<string, string>
-  pieces: readonly [string, string, string, string] | null
+  pieces: readonly string[] | null
+}
+
+const teeSpec = {
+  category: 'Adult knit T-shirt',
+  sleeve: 'Short set-in',
+  neckline: 'Crew neck',
+  fabric: 'Cotton single jersey · rib neckband',
+  constraints: 'One measured body lot and one qualified rib',
+  measurements: {
+    'Finished chest width (flat)': chestReview.target,
+    'Body length': '680 mm',
+    'Sleeve length': '210 mm',
+  },
 }
 
 export const examples: Example[] = [
   {
-    id: 'crew', label: 'Crew-neck tee', sketch: 'tee', outcome: 'review',
-    category: 'Knit top', sleeve: 'Short set-in', neckline: 'Crew neck',
-    fabric: 'Cotton jersey', constraints: '150 cm usable width · lengthwise grain',
-    measurements: { 'Body chest': '96 cm', 'Finished chest': '104 cm', 'Body length': '68 cm', 'Sleeve length': '21 cm' },
-    pieces: ['Front', 'Back', 'Sleeve pair', 'Neckband'],
+    ...teeSpec, id: 'crew', label: 'Supported crew-neck tee', sketch: 'tee', outcome: 'review',
+    pieces: pieceDetails.map(({ label }) => label),
   },
   {
-    id: 'long', label: 'Long-sleeve tee', sketch: 'long', outcome: 'review',
-    category: 'Knit top', sleeve: 'Long set-in', neckline: 'V-neck',
-    fabric: 'Cotton interlock', constraints: '145 cm usable width · lengthwise grain',
-    measurements: { 'Body chest': '100 cm', 'Finished chest': '108 cm', 'Body length': '70 cm', 'Sleeve length': '59 cm' },
-    pieces: ['Front', 'Back', 'Sleeve pair', 'V-neck binding'],
+    ...teeSpec, id: 'mismatch', label: reviewCases.mismatch.label, sketch: 'tee', outcome: 'discrepancy',
+    pieces: pieceDetails.map(({ label }) => label),
   },
   {
-    id: 'mismatch', label: 'Chest discrepancy', sketch: 'tee', outcome: 'discrepancy',
-    category: 'Knit top', sleeve: 'Short set-in', neckline: 'Crew neck',
-    fabric: 'Cotton jersey', constraints: '150 cm usable width · lengthwise grain',
-    measurements: { 'Body chest': '96 cm', 'Finished chest': '104 cm', 'Body length': '68 cm', 'Sleeve length': '21 cm' },
-    pieces: ['Front', 'Back', 'Sleeve pair', 'Neckband'],
-  },
-  {
-    id: 'drape', label: 'Asymmetric drape', sketch: 'drape', outcome: 'abstain',
-    category: 'Draped dress', sleeve: 'Single shoulder', neckline: 'Asymmetric',
-    fabric: 'Woven viscose', constraints: 'Directional print · fixed orientation',
-    measurements: { 'Body chest': '92 cm', 'Body waist': '74 cm', 'Body length': '112 cm', 'Sleeve length': '—' },
+    ...teeSpec, id: 'missing', label: reviewCases.missing.label, sketch: 'missing', outcome: 'abstain',
     pieces: null,
   },
 ]

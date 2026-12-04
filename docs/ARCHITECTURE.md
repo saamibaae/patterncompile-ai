@@ -2,22 +2,19 @@
 
 ## Product scope
 
-PatternCompile-AI starts with a narrow knit-top workflow. The intended input is a front flat sketch, accompanied by units, measurement definitions, desired ease and basic fabric constraints. The outputs would be editable panel geometry, an independent check report and a clear review or abstention state. Patternmaker approval remains a release gate. The Round 1 workspace uses original, hand-specified vector shapes and fixed data.
+The first garment is one adult short-sleeve, set-in crew-neck knit tee made with one measured cotton single-jersey body lot and one qualified rib neckband. The operator confirms the construction choices, finished measurements and material profile. Fit, hidden construction and fabric behavior require separate evidence. The Round 1 exhibit and workspace use original schematic drawings and prepared outcomes.
 
 ## Proposed system
 
 | Stage | Proposed behavior | Evaluation or gate |
 | --- | --- | --- |
-| Input specification | Capture garment family, body and finished measurements, ease, construction assumptions and fabric constraints. | Check units and required fields. Resolve conflicting finished and body specifications with the patternmaker. |
-| Perception | Fine-tune a lightweight MobileNetV3-class encoder with separate heads for garment family, sleeve style and neckline. Optional sparse landmarks require a supported annotation set. | Compare against a small baseline and report macro-F1 by head, confusion matrices, and coverage versus selective error on held-out styles. |
-| Parametric drafting | Map the approved attributes to a restricted GarmentCode template family. Keep seams, stitch correspondence, grain and editable design parameters explicit. | Require successful construction for approved attribute combinations. Provide a manual route for ambiguous or unsupported sketches. |
-| Measurement-aware fitting | Optimize allowed template parameters against the agreed finished measurements and ease, subject to hard geometry and seam constraints. | Report residuals per measurement. Flag infeasible specifications and require human review when thresholds are missed. |
-| Independent verification | Read the candidate drawing and original specification using a separate check path. Report each check with units, tolerances and affected pieces. | Review deliberately invalid cases and known-good reviewed patterns. Prevent an automatic release when any required check fails or is inconclusive. |
-| Handoff | Present editable geometry and validation evidence. Prioritize one export for the sprint, with DXF, SVG and printable PDF as planned formats. | Test DXF dialect and units in a target CAD tool, or validate SVG units and PDF calibration before promising interoperability. |
+| Specification | Pair the front and back technical flats. Record construction choices, measurement units and conventions, and the material profile. | Check that both views and required dimensions are present. Resolve conflicts with the operator. |
+| Perception | Use frozen MobileNetV3-Small with lightweight heads to suggest visible construction attributes. DINOv2 is a possible research challenger. | Compare suggestions with simpler alternatives at comparable coverage. Examine errors and abstentions by construction attribute. |
+| Parametric drafting | Use a CPU-based compiler and a rights-cleared reference block. Trial GarmentCode against engineering gates, with a smaller parametric implementation as fallback. | Verify that the initial tee can be constructed, edited and exported with explicit seam and notch correspondence. |
+| Independent verification | A separate reader checks scale, closed contours, seam pairing, notches, grain, allowances and digitally observable dimensions against the confirmed spec. | Use deliberately invalid inputs and patternmaker-reviewed references. A hold routes to operator review before cutting. |
+| Handoff | Plan versioned JSON, editable SVG and an actual-size tiled PDF with a print-scale check. | Check schema versioning, unit preservation and print calibration. Industrial DXF is later scope. |
 
-### Model and validation methodology
-
-Begin with a transfer-learning backbone whose weights and training terms are recorded. Use garment category, neckline and sleeve labels with an explicit unknown or unsupported routed outcome. Compare a frozen feature baseline and a fine-tuned model. Build eligible synthetic technical flats from compatible templates only after the build window opens, and reserve independently drawn flats to probe the synthetic-to-real gap. Preserve attribution and avoid leakage by grouping template variants, garment identities and authors before splitting. Use validation data to calibrate thresholds and reserve a held-out set with ambiguous and unsupported styles for final evaluation. A later factory trial would capture reviewer agreement and failure reasons. Round 1 contains no training or inference results.
+Use independently drawn flats where available to probe the synthetic-to-real gap. Group template variants, garment identities and authors before splitting. Use validation data to calibrate confidence thresholds and reserve held-out cases to test ambiguity and missing views. Measure how often the operator accepts or corrects the suggestions. Round 1 shows prepared records.
 
 ## Data availability and rights
 
@@ -32,12 +29,12 @@ Begin with a transfer-learning backbone whose weights and training terms are rec
 
 - Use physical units and a documented curve-length approximation tolerance. Verify closure and detect self-intersections using a method with a stated geometric error bound. Include degenerate edges and ambiguous cases in review.
 - Measure paired sewing lines along their curves after accounting for seam allowances, intentional ease and corresponding notch locations. Compare the absolute residual against tolerances set for the garment or seam, then report the expected and observed values.
-- Trace each finished measurement to the relevant seam or dimension. Report deviations in centimeters and applicability of each check. Check consistent grain definitions, notch correspondence, and proper offset orientation wherever a pattern includes allowances.
+- Trace each finished measurement to the relevant seam or dimension. Report in the confirmed units. The prepared chest example uses finished width measured flat in millimeters. Check consistent grain definitions, notch correspondence, and proper offset orientation wherever a pattern includes allowances.
 - Test candidate errors at the tolerance boundary and validate against a patternmaker-reviewed reference. Geometric acceptance cannot establish fit, drape, wash behavior, stretch recovery or cutting-machine compatibility. These need physical or end-tool validation.
 
-## Optional fabric nesting
+## Later marker work
 
-A downstream module could receive approved, immutable piece geometry, piece counts, usable width, grain and rotation allowances, piece spacing and directional fabric rules. A simple strip-packing baseline could be compared with a bounded constraint-aware search. A separate checker would confirm containment, separation, grain and required quantities. Hold the geometry, piece demand, roll width and time budget constant for comparisons. Pattern review and planned exports can work independently of nesting, and the sprint can finish with this module deferred.
+A downstream module could receive approved, immutable piece geometry, piece counts, usable width, grain and rotation allowances, piece spacing and directional fabric rules. A simple strip-packing baseline could be compared with a bounded constraint-aware search. A separate checker would confirm containment, separation, grain and required quantities. Hold the geometry, piece demand, roll width and time budget constant for comparisons. Evaluate marker performance in a separate later study.
 
 ## Open engineering risks
 

@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { CinematicHero } from './components/CinematicHero'
 import { EditorialSections } from './components/EditorialSections'
-import { GarmentStoryStage } from './components/GarmentStoryStage'
+import { projectTitle } from './examples'
 import { SiteHeader } from './components/SiteHeader'
-import { Workspace } from './Workspace'
 import type { StudioView } from './Workspace'
+
+const Workspace = lazy(() => import('./Workspace').then(({ Workspace }) => ({ default: Workspace })))
 
 interface StudioSeed {
   exampleId: string
@@ -35,7 +36,7 @@ export function App() {
   useEffect(() => {
     document.title = workspace
       ? 'Pattern Studio | PatternCompile-AI'
-      : 'PatternCompile-AI | From Sketch. To Structure.'
+      : projectTitle
     if (previousRoute.current === workspace) return
     previousRoute.current = workspace
     const target = workspace ? null : document.getElementById(window.location.hash.slice(1))
@@ -86,26 +87,22 @@ export function App() {
       </a>
 
       {workspace ? (
-        <Workspace
-          key={studioSeed.nonce}
-          mainRef={mainRef}
-          themeControl={themeControl}
-          initialExampleId={studioSeed.exampleId}
-          initialView={studioSeed.view}
-          onReturn={returnToLanding}
-        />
+        <Suspense fallback={<main id="main-content" className="studio-loading" tabIndex={-1} ref={mainRef}>Opening Pattern Studio…</main>}>
+          <Workspace
+            key={studioSeed.nonce}
+            mainRef={mainRef}
+            themeControl={themeControl}
+            initialExampleId={studioSeed.exampleId}
+            initialView={studioSeed.view}
+            onReturn={returnToLanding}
+          />
+        </Suspense>
       ) : (
         <>
           <SiteHeader onOpenStudio={() => openStudio('crew', 'pattern')} />
           <main id="main-content" ref={mainRef} tabIndex={-1}>
-            <CinematicHero onOpenStudio={() => openStudio('crew', 'pattern')} />
-            <GarmentStoryStage
-              onOpenStudioExample={(exampleId, view = 'pattern') => openStudio(exampleId, view)}
-            />
-            <EditorialSections
-              onOpenStudio={() => openStudio('crew', 'pattern')}
-              onOpenStudioExample={(exampleId, view = 'pattern') => openStudio(exampleId, view)}
-            />
+            <CinematicHero onOpenStudio={openStudio} />
+            <EditorialSections />
           </main>
         </>
       )}

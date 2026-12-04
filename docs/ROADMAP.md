@@ -12,7 +12,7 @@ All times are Bangladesh time. Functional work is scheduled for December 11, 202
 | Dec 16 | Fit the bounded parameters and expose residuals for inconsistent specifications. |
 | Dec 17 | Implement independent geometry checks with known-good and deliberately flawed examples. |
 | Dec 18 | Integrate the review flow. Validate at least one prioritized export with scale and unit checks. |
-| Dec 19 | Review held-out sketches and patterns. Attempt optional nesting only if the core workflow is stable. |
+| Dec 19 | Run the first sew-and-measure check on the initial crew-neck tee and document discrepancies. |
 | Dec 20 | Re-run acceptance checks, document results and failures, and freeze core scope by 11:59 PM. |
 
-Core milestone: one constrained knit-top workflow with explicit verification and manual review. If the image model or export compatibility is incomplete, demonstrate the verified path, report coverage limits, and keep unsupported cases explicit. On December 21, the rulebook permits final integration and UI polish from 10:00 AM to 12:30 PM, with code freeze at 2:00 PM.
+Core milestone: one short-sleeve crew-neck tee workflow with explicit verification and manual review. If the image model or export compatibility is incomplete, demonstrate the verified path, report coverage limits, and keep unsupported cases explicit. On December 21, the rulebook permits final integration and UI polish from 10:00 AM to 12:30 PM, with code freeze at 2:00 PM.
