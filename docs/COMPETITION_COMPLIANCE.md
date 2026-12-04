@@ -5,7 +5,7 @@ Reviewed December 4, 2026, Bangladesh time. Rules cited from the [official ruleb
 | Rule | Project evidence and status |
 | --- | --- |
 | Public GitHub repository created on or after November 25, 2026 (§§3.2, 5.3) | GitHub reports public creation on December 4, 2026 at 17:57 UTC (11:57 PM Bangladesh time). [Project repository](https://github.com/saamibaae/patterncompile-ai) |
-| Static frontend or wireframe for Round 1 (§§3.2, 5.3) | Browser interactions select prepared examples, switch views, highlight vector pieces and toggle the visual theme. Measurements, verification, markers and costs are fixed illustrative data. Planned formats have no download actions. |
+| Static frontend or wireframe for Round 1 (§§3.2, 5.3) | Browser interactions scroll through pre-authored garment transformation scenes, switch pipeline views, select prepared examples, highlight vector pieces and toggle the visual theme. Measurements, verification, markers and costs are fixed illustrative data. Planned formats have no download actions. |
 | Functional implementation opens December 11 at 12:00 PM (§§3.2, 5.1–5.3) | The current source contains UI state and static assets. Drafting, optimization, verification computation, file processing, APIs, databases and model work are proposed in prose. |
 | Public frontend link (§3.2) | [Public Vercel prototype](https://patterncompile-ai.vercel.app/) deployed from the connected GitHub `main` branch. Anonymous access and the redesigned workspace were verified. |
 | Open source and AI disclosure (§§7.1–7.2) | MIT license for original source. The README, notices and visible artwork credit disclose assistance. Screenshots are browser renders of the actual prototype. |

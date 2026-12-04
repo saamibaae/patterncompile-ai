@@ -8,8 +8,9 @@
 | Vite and its React plugin | Build tooling | [MIT · Vite](https://github.com/vitejs/vite/blob/main/LICENSE) · [MIT · React plugin](https://github.com/vitejs/vite-plugin-react/blob/main/LICENSE) |
 | TypeScript | Static type checking | [Apache 2.0 · TypeScript](https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt) |
 | React and React DOM type declarations | Build-time types | [MIT · DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped/blob/master/LICENSE) |
+| Space Grotesk, Inter, and JetBrains Mono (`@fontsource-variable/*`) | Bundled self-hosted typography | [OFL-1.1 · Fontsource](https://github.com/fontsource/font-files) |
 | Playwright and axe | Local QA tools | [Apache 2.0 · Playwright](https://github.com/microsoft/playwright/blob/main/LICENSE) · [MPL 2.0 · axe-core](https://github.com/dequelabs/axe-core/blob/develop/LICENSE) |
-| OpenAI Codex | AI assistance for code, documentation, prepared examples and SVG illustration code | [OpenAI Codex](https://openai.com/codex/) |
+| OpenAI Codex and Antigravity | AI assistance for frontend code, documentation, prepared examples, and SVG illustration/choreography code | [OpenAI Codex](https://openai.com/codex/) · Antigravity |
 | GarmentCode | Proposed parametric pattern framework | [MIT · upstream repository](https://github.com/maria-korosteleva/GarmentCode) |
 | GarmentCodeData v2, Maria Korosteleva et al. | Proposed synthetic sewing-pattern reference and dataset | [ETH Zürich record, download and CC BY 4.0 declaration](https://www.research-collection.ethz.ch/items/9d16a4da-0d30-4963-8842-af20fcf82899) · [Dataset paper](https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/07721.pdf) |
 | DeepFashion2, Yuying Ge et al. | Photo-domain reference for clothing attribute annotation | [Author repository and access instructions](https://github.com/switchablenorms/DeepFashion2#download-the-data) · [CVPR paper](https://openaccess.thecvf.com/content_CVPR_2019/papers/Ge_DeepFashion2_A_Versatile_Benchmark_for_Detection_Pose_Estimation_Segmentation_and_CVPR_2019_paper.pdf) |

@@ -55,6 +55,6 @@ The initial build proposes a lightweight transfer-learned multi-task vision mode
 
 ## AI assistance and license
 
-OpenAI Codex assisted with frontend code, documentation, prepared example data, and original vector illustration code. The on-site illustration credit identifies the assistance. Screenshots are direct browser captures. The published prototype uses React, TypeScript, Vite, Tailwind CSS and Lucide, with Playwright and axe used for local verification. GarmentCode and its dataset are cited as proposed build references. The current prototype ships no datasets, model weights, copied pattern assets or external API integrations.
+OpenAI Codex and Antigravity assisted with frontend code, scroll-choreographed presentation components, documentation, prepared example data, and original vector illustration code. The on-site artwork credits and disclosures identify the assistance. Screenshots are direct browser captures. The published prototype uses React, TypeScript, Vite, Tailwind CSS, Lucide, and self-hosted `@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` typography (OFL-1.1), with Playwright used for local verification. GarmentCode and its dataset are cited as proposed build references. The current prototype ships no datasets, model weights, copied pattern assets or external API integrations.
 
 Original project code is available under the [MIT License](LICENSE). Third-party dependencies retain their own terms. The team roster is pending publication approval.

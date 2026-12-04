@@ -75,7 +75,7 @@ export function ExportPreview({ example, next }: PreviewProps) {
   const selected = formats[format]
   return (
     <>
-      <div className="canvas-toolbar"><h2>Export preview</h2><span>Planned · no downloads</span></div>
+      <div className="canvas-toolbar"><h2>Export preview</h2><span>Planned · downloads unavailable</span></div>
       <div className="preview-surface">
         <article className="report-sheet">
           <header className="report-head"><p>Pattern handoff</p><h3>Export formats</h3><span>Illustrative settings for review</span></header>
