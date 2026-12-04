@@ -3,7 +3,7 @@ export type Outcome = 'review' | 'discrepancy' | 'abstain'
 
 export const prototypeNotice = 'Illustrative prototype — functional AI and manufacturing algorithms will be developed during the authorized competition build period.'
 
-type Example = {
+export type Example = {
   id: string
   label: string
   sketch: SketchKind

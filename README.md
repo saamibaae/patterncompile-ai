@@ -27,7 +27,7 @@ Actual renders captured from the production build.
 
 ![Desktop landing page showing a flat sketch and sample pattern drawing](docs/screenshots/home-desktop.png)
 
-[Pattern workspace](docs/screenshots/workspace-desktop.png) · [Measurement discrepancy](docs/screenshots/verification-desktop.png) · [Optional nesting](docs/screenshots/nesting-desktop.png) · [Mobile workspace](docs/screenshots/workspace-mobile.png)
+[Desktop workspace](docs/screenshots/workspace-desktop.png) · [Tablet workspace](docs/screenshots/workspace-tablet.png) · [Mobile workspace](docs/screenshots/workspace-mobile.png) · [Measurement discrepancy](docs/screenshots/verification-desktop.png) · [Optional nesting](docs/screenshots/nesting-desktop.png) · [Export preview](docs/screenshots/export-desktop.png)
 
 ## Run locally
 
