@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
+import { ActRail } from './components/ActRail'
 import { CinematicHero } from './components/CinematicHero'
 import { EditorialSections } from './components/EditorialSections'
 import { projectTitle } from './examples'
@@ -142,6 +143,7 @@ export function App() {
             <CinematicHero />
             <EditorialSections onOpenStudio={openStudio} />
           </main>
+          <ActRail />
         </>
       )}
     </div>

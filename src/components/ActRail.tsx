@@ -1,0 +1,52 @@
+import { useEffect, useState } from 'react'
+
+// Six chapters of the story. Sections that are not listed (the sample room,
+// market, business case and research register) stay inside the act before them.
+const acts = [
+  { id: 'overview', numeral: 'I', name: 'Unveil' },
+  { id: 'studio-reveal', numeral: 'II', name: 'Compile' },
+  { id: 'review', numeral: 'III', name: 'Verify' },
+  { id: 'families', numeral: 'IV', name: 'Platform' },
+  { id: 'impact', numeral: 'V', name: 'Material' },
+  { id: 'finale', numeral: 'VI', name: 'Finale' },
+] as const
+
+export function ActRail() {
+  const [active, setActive] = useState(0)
+
+  useEffect(() => {
+    let raf = 0
+    function measure() {
+      raf = 0
+      const line = window.innerHeight * .42
+      let next = 0
+      acts.forEach(({ id }, index) => {
+        const top = document.getElementById(id)?.getBoundingClientRect().top
+        if (top !== undefined && top <= line) next = index
+      })
+      setActive(next)
+    }
+    function schedule() {
+      if (!raf) raf = requestAnimationFrame(measure)
+    }
+    measure()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [])
+
+  return <nav className="act-rail" aria-label="Story chapters">
+    <ol>
+      {acts.map(({ id, numeral, name }, index) => <li key={id}>
+        <a href={'#' + id} aria-current={index === active ? 'location' : undefined} data-active={index === active}>
+          <span className="act-numeral" aria-hidden="true">{numeral}</span>
+          <span className="act-name"><span className="sr-only">Act {numeral}: </span>{name}</span>
+        </a>
+      </li>)}
+    </ol>
+  </nav>
+}

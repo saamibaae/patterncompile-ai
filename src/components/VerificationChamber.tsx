@@ -67,6 +67,11 @@ export function VerificationChamber({ onOpenStudio }: { onOpenStudio: OpenStudio
                 <rect className="inspection-aperture" x="216" y="125" width="149" height="48" />
                 <path d="M220 116v66m141-66v66" className="inspection-target" />
                 <path d={accepted ? 'M220 126v46m141-46v46m-141-23h141m-141 0 8-5m-8 5 8 5m133-5-8-5m8 5-8 5' : 'M213 126v46m155-46v46m-155-23h155m-155 0 8-5m-8 5 8 5m147-5-8-5m8 5-8 5'} className="ruler-actual" />
+                {!accepted && <g className="inspection-overshoot">
+                  <path d="M361 112v26m7-26v26M368 132h14" className="ruler-actual" />
+                  <text x="388" y="120" className="plate-label ruler-reading">+5 MM</text>
+                  <text x="388" y="136" className="plate-label muted overshoot-note">OVER UPPER LIMIT</text>
+                </g>}
                 <rect x="247" y="134" width="86" height="30" className="plate-label-backing" />
                 <text x="290" y="154" textAnchor="middle" className="plate-label ruler-reading">{accepted ? chestReview.target : chestReview.measured}</text>
               </g>}

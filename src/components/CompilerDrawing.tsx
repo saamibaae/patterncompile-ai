@@ -62,7 +62,7 @@ function pose(part: typeof art[number], progress: number, portrait = false) {
 
 const labels = [
   [92, 416, '01 FRONT'], [542, 416, '02 BACK'], [455, 83, '03 LEFT SLEEVE'],
-  [362, 366, '03 RIGHT SLEEVE'], [497, 439, '04 RIB NECKBAND'],
+  [362, 378, '03 RIGHT SLEEVE'], [497, 437, '04 RIB NECKBAND'],
 ] as const
 
 export function bindGarment(panel: HTMLElement) {
@@ -227,7 +227,7 @@ export function CompilerDrawing() {
       <g className="compiler-exported">
         <path className="compiler-export-trim" d="M44 64V35h29m674 0h29v29M44 403v29h29m674 0h29v-29M293 35v397m237-397v397M44 237h732" />
         <rect className="compiler-caption-chip" x="529" y="37" width="229" height="30" rx="2" />
-        <text className="plate-label" x="644" y="57" textAnchor="middle">JSON / SVG / TILED PDF · PROPOSED</text>
+        <text className="plate-label" x="644" y="57" textAnchor="middle" textLength="205" lengthAdjust="spacingAndGlyphs">JSON / SVG / TILED PDF · PROPOSED</text>
       </g>
       <g className="compiler-checked">
         <g className="compiler-readback">

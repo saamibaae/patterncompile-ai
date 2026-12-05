@@ -109,7 +109,7 @@ export function Sustainability() {
         </dl>
       </div>
     </section>
-    <section className="press-closer" aria-labelledby="closing-title">
+    <section id="finale" className="press-closer" aria-labelledby="closing-title">
       <div className="press-wrap closing-grid">
         <div>
           <p className="prototype-flag">Round 1 / Concept prototype</p>
