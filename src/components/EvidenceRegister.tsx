@@ -17,6 +17,13 @@ const evidence = [
   { by: 'Korosteleva et al. · 2024', title: 'GarmentCodeData: A Dataset of 3D Made-to-Measure Garments With Sewing Patterns', href: 'https://arxiv.org/abs/2405.17609', finding: 'Synthetic 3D garments and their parametric patterns supply a candidate geometry reference.', relevance: 'Record dataset rights and provenance. Validate against independently authored technical flats.' },
 ]
 
+/** The three findings the design leans on most, each tied to what the workflow does about it. */
+const keyFindings = [
+  { claim: 'Errors already reach the sample room.', finding: 'One Bangladesh order documented rejection of an initial size-set sample for incorrect measurements.', response: 'Check the spec and the draft before the first cut.', cites: [0] },
+  { claim: 'Detecting parts is not drafting a pattern.', finding: 'Lee and Kim report about 0.849 mAP50 for component detection, a detection metric only. Zhou et al. found typed, structured generation improved simulation success over their baselines.', response: 'The model only proposes. Typed rules draft the geometry.', cites: [2, 3] },
+  { claim: 'A plausible simulation can still sew badly.', finding: 'In published examples, a digital fitting that looked right performed poorly once sewn.', response: 'A patternmaker signs off, and a sewn sample is measured.', cites: [5] },
+]
+
 const engineeringPlan = [
   ['Perception', 'Frozen MobileNetV3-Small with lightweight supervised heads. Compare DINOv2, a simple contour or retrieval baseline, manual entry and competent existing CAD at matched information and coverage.'],
   ['Data', 'Plan for 200–400 synthetic parent designs, 40–60 development cases and a locked 40-case pilot. Group variants by parent, audit rights and provenance, and hold out independently drawn flats.'],
@@ -51,29 +58,34 @@ export function EvidenceRegister() {
         <div className="architecture-branches"><p><strong>NEEDS REVIEW</strong> · Unconfirmed inputs</p><p><strong>HOLD</strong> · Export fails a required check</p></div>
         <p className="physical-gate"><strong>After digital review</strong> Print at scale, then sew and measure before physical validation.</p>
       </div>
+      <div className="finding-cards">
+        {keyFindings.map(({ claim, finding, response, cites }, index) => <article className="finding-card" key={claim}>
+          <p className="press-kicker">Finding {String(index + 1).padStart(2, '0')}</p>
+          <h3>{claim}</h3>
+          <p>{finding}</p>
+          <p className="finding-response"><strong>So</strong> {response}</p>
+          <p className="finding-cite">{cites.map((i) => <a key={i} href={evidence[i].href}>{evidence[i].by.split(' · ').slice(0, 2).join(', ')} <ArrowUpRight size={13} aria-hidden="true" /></a>)}</p>
+        </article>)}
+      </div>
+      <details className="press-details all-sources">
+        <summary>All {evidence.length} sources, with what each one supports</summary>
+        <ol className="source-list">{evidence.map(({ by, title, href, finding, relevance }) => <li key={href}>
+          <a href={href}>{title} <ArrowUpRight size={13} aria-hidden="true" /></a><small>{by}</small><p>{finding} {relevance}</p>
+        </li>)}</ol>
+      </details>
       <div className="research-grid">
         <div>
           <h3>Proposed engineering plan</h3>
           {engineeringPlan.map(([label, value], index) => <details className="press-details" key={label} open={index === 0}><summary>{label}</summary><p>{value}</p></details>)}
           <a className="press-link" href={architectureDocUrl}>Architecture and dataset rights <ArrowUpRight size={15} aria-hidden="true" /></a>
-          <div id="roadmap" className="roadmap">
+        </div>
+        <div id="roadmap" className="roadmap">
             <h3>Authorized build roadmap</h3>
             <p>For confirmed teams, December 11 at noon through December 20 at 11:59 PM, Bangladesh time. Commits are required on at least eight build days.</p>
             <details className="press-details"><summary>Planned validation milestones</summary>
               <dl className="sprint-plan">{sprint.map(([date, step]) => <div key={date}><dt>{date}</dt><dd>{step}</dd></div>)}</dl>
             </details>
             <div className="press-actions"><a href={rulebookUrl} className="press-link">Official rulebook <ArrowUpRight size={15} aria-hidden="true" /></a><a href={roadmapDocUrl} className="press-link">Validation gates <ArrowUpRight size={15} aria-hidden="true" /></a></div>
-          </div>
-        </div>
-        <div>
-          <h3>Research evidence</h3>
-          {evidence.map(({ by, title, href, finding, relevance }, index) =>
-            <details className="press-details evidence-entry" key={href} open={index === 0}>
-              <summary><span>{title}<small>{by}</small></span></summary>
-              <p>{finding} {relevance}</p>
-              <a href={href} className="press-link">Read the source <ArrowUpRight size={15} aria-hidden="true" /></a>
-            </details>,
-          )}
         </div>
       </div>
     </div>
