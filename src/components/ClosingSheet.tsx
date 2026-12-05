@@ -20,9 +20,11 @@ export function ClosingSheet() {
     if (!el || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (el.getBoundingClientRect().top < window.innerHeight * .8) return
     setState('cut')
+    // Wait until most of the plate is on screen (or its top has passed the upper third, for
+    // plates taller than the window), so the reader actually sees the pieces step out.
     const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setState('sewn'); io.disconnect() }
-    }, { threshold: .45 })
+      if (entry.intersectionRatio >= .75 || (entry.isIntersecting && entry.boundingClientRect.top < window.innerHeight * .3)) { setState('sewn'); io.disconnect() }
+    }, { threshold: [.25, .5, .75, 1] })
     io.observe(el)
     return () => io.disconnect()
   }, [])
