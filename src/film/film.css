@@ -531,7 +531,7 @@
 }
 
 /* Fabric drain line (G1): a copper read-line passes down the tee as the fabric gives way to the drawing. */
-.film-drain-line { fill: none; stroke: var(--film-accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgba(239, 171, 123, .75)); }
+.film-drain-line { fill: none; stroke: var(--film-accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgba(239, 171, 123, .75)); }
 
 /* Depth (G3): a far field of registration dots drifts at a slower rate than the drawing and
    swells a little during the decomposition dolly. Cut lines are heavier than seamlines on the table. */
@@ -576,3 +576,15 @@
 .film-held-lock path, .film-held-lock rect { fill: none; stroke: #a33315; stroke-width: 2.2; vector-effect: non-scaling-stroke; }
 .film-held-lock rect { fill: rgba(163, 51, 21, .08); }
 .film-held-lock .film-held-label { fill: #a33315 !important; font-weight: 800; letter-spacing: .12em; }
+
+/* Decomposition depth (H2): a floor grid in the tilted plane, and a darker fabric edge under each panel. */
+.film-floorgrid {
+  position: absolute; inset: -25%; pointer-events: none;
+  background-image: linear-gradient(rgba(233, 223, 200, .13) 1px, transparent 1px), linear-gradient(90deg, rgba(233, 223, 200, .13) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  transform: translateZ(-60px);
+}
+.film-panel-edge { fill: #142a1e; stroke: none; }
+.film-stage[data-light="paper"] .film-panel-edge { fill: #d6cdb8; }

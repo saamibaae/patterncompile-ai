@@ -45,7 +45,7 @@ export const T = {
   lightSwitch: .566,
   lamp: [.548, .59] as const,
   light: [[.5, 0], [.585, 1]] as const,
-  flights: { back: [.49, .56], front: [.493, .563], left: [.5, .57], right: [.503, .573], band: [.508, .578] } as const,
+  flights: { back: [.49, .555], front: [.493, .558], left: [.512, .578], right: [.498, .565], band: [.505, .572] } as const,
   stitchDraw: [.06, .125] as const,
   fabricDrain: [.122, .192] as const,
   callouts: [.225, .27] as const,

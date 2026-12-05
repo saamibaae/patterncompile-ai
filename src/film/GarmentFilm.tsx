@@ -31,9 +31,9 @@ interface PieceSpec {
 const pieces: PieceSpec[] = [
   { id: 'back', label: '02 BACK', cut: 'CUT 1 · SINGLE JERSEY', cloth: backCloth, clothAnchor: anchors.body, paper: (e) => backCut(e), paperAnchor: anchors.body, explode: [210, -30, -170], roll: 6, arc: [10, -40] },
   { id: 'front', label: '01 FRONT', cut: 'CUT 1 · SINGLE JERSEY', cloth: frontCloth, clothAnchor: anchors.body, paper: (e) => frontCut(e), paperAnchor: anchors.body, explode: [-150, 10, 0], roll: -6, arc: [-20, -30] },
-  { id: 'left', label: '03 SLEEVE · LEFT', cut: 'CUT 1', cloth: sleeveCloth, clothAnchor: anchors.sleeveCloth, paper: () => sleeveCut, paperAnchor: anchors.sleeveCut, explode: [-300, -60, 90], roll: -24, arc: [20, -60] },
+  { id: 'left', label: '03 SLEEVE · LEFT', cut: 'CUT 1', cloth: sleeveCloth, clothAnchor: anchors.sleeveCloth, paper: () => sleeveCut, paperAnchor: anchors.sleeveCut, explode: [-300, -60, 90], roll: -24, arc: [40, -165] },
   { id: 'right', label: '03 SLEEVE · RIGHT', cut: 'CUT 1 · MIRROR OF LEFT', cloth: sleeveCloth, clothAnchor: anchors.sleeveCloth, paper: () => sleeveCut, paperAnchor: anchors.sleeveCut, mirror: true, explode: [420, -40, 90], roll: 24, arc: [30, 10] },
-  { id: 'band', label: '04 NECKBAND', cut: 'CUT 1 · RIB', cloth: bandCloth, clothAnchor: anchors.bandCloth, paper: () => bandCut, paperAnchor: anchors.bandCut, explode: [40, -260, 190], roll: 18, arc: [60, -40] },
+  { id: 'band', label: '04 NECKBAND', cut: 'CUT 1 · RIB', cloth: bandCloth, clothAnchor: anchors.bandCloth, paper: () => bandCut, paperAnchor: anchors.bandCut, explode: [40, -260, 190], roll: 18, arc: [150, -60] },
 ]
 
 const captions = [
@@ -62,6 +62,9 @@ function garmentPose(p: number, L: FilmLayout): Pose {
 
 const toWorld = (G: Pose, gx: number, gy: number) => [G.x + gx * G.s, G.y + (gy - 340) * G.s] as const
 const fmt = (n: number) => String(Math.round(n * 10) / 10)
+/** Knit loop row used as the leading edge of the fabric drain (piece-local units). */
+const LOOP = 20
+const loopEdge = 'M-640 0' + ('a' + LOOP / 2 + ' ' + LOOP / 2 + ' 0 0 1 ' + LOOP + ' 0').repeat(64) + 'V4000H-640Z'
 
 /** Leader-line callouts and dimensions on the technical flats, in world units. */
 function flatAnnotations(L: FilmLayout) {
@@ -135,7 +138,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const ex = track(p, T.explode)
     const rig = q('[data-rig]')
     // Short landscape windows: the tilted, exploded rig outgrows the frame, so it shrinks a little.
-    const rigScale = L.name === 'wide' ? 1 - clamp((760 - window.innerHeight) / 150) * .3 * ex : 1
+    const rigScale = L.name === 'wide' ? 1 - clamp((880 - window.innerHeight) / 260) * .3 * ex : 1
     if (rig) rig.style.transform = ex > .001 ? 'scale(' + rigScale.toFixed(4) + ') rotateX(' + fmt(52 * ex) + 'deg) rotateZ(' + fmt(-20 * ex) + 'deg)' : ''
     root.style.setProperty('--p', p.toFixed(4))
     // Far layer: drifts at a slower rate than the drawing and grows less during the dolly, for depth.
@@ -199,9 +202,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
         fabricPath.style.opacity = drain >= 1 ? '0' : ''
         if (drain > 0 && drain < 1) {
           const edge = (drainWorldY - y) / s
-          const grad = group.ownerSVGElement?.querySelector('[data-drain-grad]')
-          grad?.setAttribute('y1', fmt(edge - 46))
-          grad?.setAttribute('y2', fmt(edge))
+          group.ownerSVGElement?.querySelector('[data-drain-edge]')?.setAttribute('transform', 'translate(0 ' + fmt(edge) + ')')
           fabricPath.setAttribute('mask', 'url(#' + fabricPath.dataset.mask + ')')
         } else fabricPath.removeAttribute('mask')
       }
@@ -210,8 +211,15 @@ export function GarmentFilm({ onOpenStudio }: Props) {
         panelPath.style.fillOpacity = fmt(panelOpacity)
         panelPath.style.strokeOpacity = fmt(outlineOpacity)
       }
+      // The shadow falls further and softer while a piece is in the air, and sharpens as it lands.
       const shadow = group.querySelector<SVGPathElement>('[data-paper-shadow]')
-      if (shadow) shadow.style.opacity = fmt(Math.max(ex * .75 * (1 - f), lit * f))
+      if (shadow) {
+        shadow.style.opacity = fmt(Math.max(ex * .75 * (1 - f), lit * f, lift * .55))
+        shadow.setAttribute('transform', 'translate(' + fmt(7 + 34 * lift) + ' ' + fmt(11 + 46 * lift) + ')')
+        shadow.style.filter = lift > .02 ? 'blur(' + (lift * 7).toFixed(1) + 'px)' : ''
+      }
+      const edge = group.querySelector<SVGPathElement>('[data-edge]')
+      if (edge) edge.style.opacity = fmt(panelOpacity)
       const tag = group.querySelector<SVGGElement>('[data-explode-tag]')
       if (tag) tag.style.opacity = fmt(ramp(ex, .6, 1) * (1 - ramp(f, 0, .2)))
       const det = group.querySelector<SVGGElement>('[data-detail]')
@@ -325,8 +333,8 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     if (drainLine) {
       drainLine.style.opacity = fmt(Math.sin(Math.PI * drain))
       // Spans the sleeves near the top, then only the body below the armholes.
-      const half = mix(410, 272, ramp(drainGy, 200, 300))
-      drainLine.setAttribute('d', 'M' + fmt(-half) + ' ' + fmt(drainGy) + 'H' + fmt(half))
+      const half = Math.round(mix(410, 272, ramp(drainGy, 200, 300)) / LOOP) * LOOP
+      drainLine.setAttribute('d', 'M' + -half + ' ' + fmt(drainGy) + ('a' + LOOP / 2 + ' ' + LOOP / 2 + ' 0 0 1 ' + LOOP + ' 0').repeat(2 * half / LOOP))
     }
     const stitched = q('[data-stitched]')
     if (stitched) stitched.style.opacity = fmt(ramp(p, .07, .125) * stitchOut)
@@ -336,6 +344,9 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     if (guides) guides.style.opacity = fmt(1 - ramp(p, .03, .07))
     const fabricLight = qa('[data-fabric] [filter]')
     fabricLight.forEach((g) => { (g as SVGGElement).style.display = fabric > .01 ? '' : 'none' })
+    // A faint floor grid in the rig's plane: it tilts with the pieces, so the depth reads as space.
+    const floorGrid = q('[data-floorgrid]')
+    if (floorGrid) floorGrid.style.opacity = fmt(ex * (1 - lit))
     const floor = q('[data-floor]')
     if (floor) floor.style.opacity = fmt(1 - ramp(p, .12, .18))
 
@@ -482,6 +493,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
           {/* The build-time shell (scripts/prerender.mjs) carries only the copy; the drawing mounts with the app. */}
           {!import.meta.env.SSR && <div className="film-art">
             <div className="film-rig" data-rig>
+              <div className="film-floorgrid" data-floorgrid style={{ opacity: 0 }} />
               <div className="film-layer" data-layer="floor">
                 <svg {...svgProps}>
                   <defs>
@@ -526,11 +538,9 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                     <g data-piece={piece.id}>
                       <path data-shape data-paper-shadow className="film-paper-shadow" transform="translate(7 11)" style={{ opacity: 0 }} />
                       <defs>
-                        <linearGradient id={uid + piece.id + 'drain'} data-drain-grad gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-5000" y2="-4950">
-                          <stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" />
-                        </linearGradient>
+                        {/* The fabric that remains ends in a row of knit loops, not a soft band. */}
                         <mask id={uid + piece.id + 'drainmask'} maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000">
-                          <rect x="-4000" y="-4000" width="8000" height="8000" fill={'url(#' + uid + piece.id + 'drain)'} />
+                          <path data-drain-edge d={loopEdge} fill="#fff" transform="translate(0 -5000)" />
                         </mask>
                       </defs>
                       <g data-fabric data-mask={uid + piece.id + 'drainmask'}>
@@ -538,6 +548,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                         <path data-shape fill={'url(#' + uid + piece.id + 'knit)'} opacity=".6" className="film-knit" />
                         <FabricLight piece={piece.id} uid={uid + piece.id} />
                       </g>
+                      <path data-shape data-edge className="film-panel-edge" transform="translate(0 7)" style={{ opacity: 0 }} />
                       <path data-shape data-panel className="film-panel" style={{ fillOpacity: 0, strokeOpacity: 0 }} />
                       <g data-explode-tag style={{ opacity: 0 }}>
                         <text className="film-lbl film-tag" x={piece.mirror ? 0 : 0} y={piece.id === 'band' ? -70 : -230}
