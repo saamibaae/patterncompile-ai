@@ -2,17 +2,27 @@ import { useId, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowUpRight, ArrowDownRight, ArrowRight } from 'lucide-react'
 import { complianceDocUrl, eventUrl, repositoryUrl, sdgUrl } from '../links'
-import { PieceInk } from './PressDrawings'
-import { ProofArtwork } from './TextileArtwork'
-import type { Piece } from './PressDrawings'
+import { CutInk, cutBox } from '../film/CutInk'
+import type { CutPiece } from '../film/CutInk'
+import { ClosingSheet } from './ClosingSheet'
 
-const markerPositions: { piece: Piece; from: number; to: number; y: number }[] = [
-  { piece: 'front', from: 38, to: 38, y: 35 },
-  { piece: 'back', from: 214, to: 136, y: 35 },
-  { piece: 'sleeve', from: 382, to: 238, y: 35 },
-  { piece: 'sleeve', from: 489, to: 238, y: 115 },
-  { piece: 'band', from: 610, to: 331, y: 92 },
+const S = .2
+/** Prepared placements in roll units (one unit = 5 mm). Schematic: no saving is claimed. */
+const markerPositions: { piece: CutPiece; mirror?: boolean; from: [number, number]; to: [number, number] }[] = [
+  { piece: 'front', from: [34, 38], to: [34, 38] },
+  { piece: 'back', from: [160, 38], to: [146, 38] },
+  { piece: 'sleeve', from: [286, 38], to: [258, 38] },
+  { piece: 'sleeve', mirror: true, from: [380, 38], to: [258, 92] },
+  { piece: 'band', from: [474, 60], to: [259, 150] },
 ]
+const baselineEnd = 558
+const compactEnd = 344
+const rollStart = 21
+
+function place(piece: CutPiece, [x, y]: [number, number], mirror = false) {
+  const [left, top] = cutBox[piece]
+  return 'translate(' + (x - left * S) + ' ' + (y - top * S) + ') scale(' + (mirror ? -S : S) + ' ' + S + ')'
+}
 
 type Arrangement = 'scroll' | 'baseline' | 'compact'
 
@@ -41,7 +51,7 @@ function MarkerFilm() {
   ]
 
   return <figure className="marker-film" data-arrangement={shown} data-scroll-motion={automatic}>
-    <svg className="marker-plot" viewBox="0 0 722 221" role="img" aria-label="Prepared baseline and more compact placements of the same five pattern pieces, with unchanged grain direction and roll width.">
+    <svg className="marker-plot" viewBox="0 0 722 221" role="img" aria-label="Schematic: the same five pattern pieces placed in a row, then nested, with unchanged grain direction and roll width. No saving is claimed.">
       <defs>
         <pattern id={id + '-roll'} width="6" height="6" patternUnits="userSpaceOnUse">
           <path d="M6 0H0V6" fill="none" stroke="#b0c8b4" strokeOpacity=".2" />
@@ -54,22 +64,20 @@ function MarkerFilm() {
       <path d="M21 21H700V191H21Z" fill={'url(#' + id + '-roll)'} />
       <path className="marker-selvedge" d="M21 28h679M21 184h679M21 21v170M700 21v170" />
       <g className="marker-spaces">
-        <path d="M133 30h72v152h-72zM312 30h60v152h-60zM580 30h26v152h-26z" fill={'url(#' + id + '-hatch)'} />
+        <path d="M142 30h18v152h-18zM268 30h18v152h-18zM364 30h16v152h-16zM458 30h16v152h-16zM286 89h172v93H286z" fill={'url(#' + id + '-hatch)'} />
       </g>
-      <rect className="marker-free-length" x="428" y="24" width="271" height="164" fill={'url(#' + id + '-hatch)'} />
+      <rect className="marker-free-length" x={compactEnd} y="24" width={baselineEnd - compactEnd} height="164" fill={'url(#' + id + '-hatch)'} />
       <path className="plate-guide" d="M21 105H700" />
-      {markerPositions.map(({ piece, from, to, y }, index) =>
-        <g key={index} transform={'translate(' + from + ' ' + y + ')'}>
-          <g className="marker-shift" style={{ '--travel': (to - from) + 'px' } as CSSProperties}>
-            <g transform="scale(.45)"><PieceInk piece={piece} /></g>
-          </g>
+      {markerPositions.map(({ piece, mirror, from, to }, index) =>
+        <g key={index} className="marker-shift" style={{ '--travel': (to[0] - from[0]) + 'px', '--lift': (to[1] - from[1]) + 'px' } as CSSProperties}>
+          <g transform={place(piece, from, mirror)}><CutInk piece={piece} /></g>
         </g>,
       )}
-      <g className="marker-cut-edge">
-        <path d="M699 18v184m-4 0h8" />
+      <g className="marker-cut-edge" style={{ '--cut': (compactEnd - baselineEnd) + 'px' } as CSSProperties}>
+        <path d={'M' + baselineEnd + ' 18v184m-4 0h8'} />
       </g>
-      <path className="marker-length-reference" d="M21 204H700" />
-      <path className="marker-occupied-length" d="M21 204H699" />
+      <path className="marker-length-reference" d={'M' + rollStart + ' 204H700'} />
+      <path className="marker-occupied-length" d={'M' + rollStart + ' 204H' + baselineEnd} style={{ '--shrink': 1 - (compactEnd - rollStart) / (baselineEnd - rollStart) } as CSSProperties} />
     </svg>
     <figcaption>
       <div className="marker-key">
@@ -97,7 +105,7 @@ export function Sustainability() {
           <div className="marker-copy">
             <p className="press-kicker">Optional downstream work</p>
             <h3>Same pieces.<br />Less occupied roll length.</h3>
-            <p>Two prepared placements illustrate the objective. The width, piece count and grain direction are fixed, and spaces between pieces are visible. The diagrams are schematic.</p>
+            <p>Two prepared placements illustrate the objective. The roll width, piece count and grain direction stay fixed, and the pieces are drawn to proportion. The diagram is schematic: no fabric saving is claimed until it is measured.</p>
             <a className="press-link" href={sdgUrl}>UN Target 12.5 <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>
           <MarkerFilm />
@@ -119,8 +127,8 @@ export function Sustainability() {
           <div className="press-actions"><a className="press-button" href="#studio-reveal">Explore the concept <ArrowDownRight size={18} aria-hidden="true" /></a><a className="press-link" href="#research">Research evidence <ArrowUpRight size={15} aria-hidden="true" /></a></div>
         </div>
         <figure className="proof-poster">
-          <ProofArtwork />
-          <figcaption><strong>Before the first cut</strong><span>AI-assisted illustration · physical validation planned</span></figcaption>
+          <ClosingSheet />
+          <figcaption><strong>Before the first cut</strong><span>Prepared illustration · physical validation planned</span></figcaption>
         </figure>
       </div>
     </section>

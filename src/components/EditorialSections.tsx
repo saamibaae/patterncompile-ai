@@ -2,7 +2,8 @@ import { ArrowUpRight, RotateCcw } from 'lucide-react'
 import type { OpenStudio } from '../types'
 import { ComponentGallery } from './ComponentGallery'
 import { EvidenceRegister, industryCaseUrl, tradeSourceUrl } from './EvidenceRegister'
-import { PieceInk, SmallFlat } from './PressDrawings'
+import { SmallFlat } from './PressDrawings'
+import { CutInk } from '../film/CutInk'
 import { Sustainability } from './Sustainability'
 import { VerificationChamber } from './VerificationChamber'
 
@@ -21,7 +22,7 @@ function SampleRoomDrawing({ step }: { step: number }) {
         <path d="m13 38 10-9 7-2q5 9 10 0l7 2 10 9-6 8-6-4v20H25V42l-6 4Zm74 0 10-9 7-2q5 4 10 0l7 2 10 9-6 8-6-4v20H99V42l-6 4Z" className="plate-outline" />
       </svg>
     case 1:
-      return <svg viewBox="-5 0 205 310" aria-hidden="true"><PieceInk piece="front" /></svg>
+      return <svg viewBox="-290 -20 580 745" aria-hidden="true"><CutInk piece="front" /></svg>
     case 2:
       return <svg viewBox="0 0 144 104" aria-hidden="true">
         <path d="M24 18h75c20 0 21 39 1 40H30m69-40c-20 0-20 40 1 40M24 18C4 18 4 57 24 57h6v29h89V36H99" className="plate-outline" />
