@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && vite build && vite build --ssr src/entry-shell.tsx --outDir dist-shell --emptyOutDir --logLevel warn && node scripts/prerender.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -27,7 +27,7 @@ interface StudioSeed {
 
 export function App() {
   const [dark, setDark] = useState(false)
-  const [workspace, setWorkspace] = useState(() => window.location.hash === '#prototype')
+  const [workspace, setWorkspace] = useState(() => typeof window !== 'undefined' && window.location.hash === '#prototype')
   const [studioSeed, setStudioSeed] = useState<StudioSeed>({
     exampleId: 'crew',
     view: 'pattern',
