@@ -168,7 +168,13 @@
   color: var(--film-muted);
   transition: color .5s;
 }
-.film-hud-tag { padding: .42rem .6rem; border: 1px solid currentColor; color: var(--film-accent); }
+.film-hud-tag { padding: .42rem .6rem; border: 1px solid currentColor; color: var(--film-accent); white-space: nowrap; }
+.film-hud-short { display: none; }
+/* Mid-width desktops: keep the label on one line. */
+@media (min-width: 56.01rem) and (max-width: 68.75rem) and (min-aspect-ratio: 1/1) {
+  .film-hud-long { display: none; }
+  .film-hud-short { display: inline; }
+}
 .film-hud-count { margin-left: auto; }
 .film-hud-bar { position: relative; width: clamp(5rem, 10vw, 9rem); height: 2px; background: color-mix(in srgb, currentColor 30%, transparent); }
 .film-hud-bar span { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--p, 0)); background: var(--film-accent); }
@@ -365,8 +371,13 @@
 }
 .film-stage[data-light="paper"] .film-paper { --pool: 175%; opacity: 1; transition: --pool 1.1s cubic-bezier(.45, .05, .3, 1), opacity .12s ease; }
 .film-stage .film-caption > p, .film-stage .film-kicker, .film-stage .film-readout dt, .film-stage .film-spec dt { transition: color .4s ease; }
+/* While the pool edge crosses the copy column, each line keeps a soft halo of the light it was
+   written for (forest behind light text, paper behind dark text), and the swap itself is quick and
+   timed to the moment the edge passes, so no frame shows light text on bare paper. */
+.film-stage .film-caption h2, .film-stage .film-caption > p, .film-stage .film-kicker { text-shadow: 0 0 .45em rgba(12, 20, 15, .9), 0 0 1.1em rgba(12, 20, 15, .55); }
+.film-stage[data-light="paper"] .film-caption h2, .film-stage[data-light="paper"] .film-caption > p, .film-stage[data-light="paper"] .film-kicker { text-shadow: 0 0 .45em rgba(244, 239, 226, .9), 0 0 1.1em rgba(244, 239, 226, .55); }
 .film-stage[data-light="paper"] .film-copy, .film-stage[data-light="paper"] .film-caption h2,
-.film-stage[data-light="paper"] .film-caption > p, .film-stage[data-light="paper"] .film-kicker { transition-delay: .5s; }
+.film-stage[data-light="paper"] .film-caption > p, .film-stage[data-light="paper"] .film-kicker { transition: color .2s ease .3s, text-shadow .2s ease .3s; }
 .film-stage[data-light="paper"] .film-panel { transition-delay: .12s; }
 .film-stage [data-sheet-grid] { transition: opacity .5s ease; }
 .film-stage .film-copy, .film-stage .film-caption h2, .film-stage .film-hud, .film-acts button, .film-step { transition: color .45s ease, background-color .45s ease, border-color .45s ease; }

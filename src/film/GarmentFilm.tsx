@@ -196,7 +196,9 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const measured = Math.min(e, SIDE_DEVIATION * caliper)
     const width = 520 + 2 * measured / EXAGGERATE
     const verifyIn = ramp(p, .745, .775)
-    const overLimit = width > 525.001
+    // Decide on the same whole-millimetre value that is printed, so 525 never reads as a hold.
+    const shown = Math.round(width)
+    const overLimit = shown > 525
     const measuring = caliper < .999 && corrected < .001
     root.dataset.over = overLimit ? 'true' : 'false'
     for (const id of ['front', 'back'] as const) {
@@ -205,6 +207,9 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       g.querySelector('[data-seam]')?.setAttribute('d', toPath(id === 'front' ? frontSeam(e) : backSeam(e)))
       const verify = g.querySelector<SVGGElement>('[data-verify]')
       if (verify) verify.style.opacity = fmt(verifyIn)
+      // The grainline steps aside so it never strikes through the verifier's labels.
+      const grain = g.querySelector<SVGPathElement>('[data-grain]')
+      if (grain) grain.style.opacity = fmt(1 - verifyIn)
       g.querySelector('[data-over]')?.setAttribute('d', 'M260 280H' + fmt(260 + measured) + 'V680H260ZM-260 280H' + fmt(-260 - measured) + 'V680H-260Z')
     }
     const front = q('[data-piece="front"]')
@@ -212,7 +217,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const line = front.querySelector('[data-chest-line]')
       if (line) line.setAttribute('d', 'M' + fmt(-260 - measured) + ' 300H' + fmt(260 + measured) + 'M' + fmt(-260 - measured) + ' 284v32M' + fmt(260 + measured) + ' 284v32')
       const value = front.querySelector('[data-chest-value]')
-      if (value) value.textContent = Math.round(width) + ' MM'
+      if (value) value.textContent = shown + ' MM'
       const stamp = (el: SVGGElement | null, t: number) => {
         if (!el) return
         el.style.opacity = fmt(t)
@@ -222,10 +227,10 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       stamp(front.querySelector('[data-stamp="ok"]'), ramp(corrected, .55, .75))
     }
     const set = (key: string, text: string) => root.querySelectorAll(`[data-readout="${key}"]`).forEach((el) => { el.textContent = text })
-    set('export', Math.round(width) + ' mm')
-    const dev = Math.round(width - 520)
+    set('export', shown + ' mm')
+    const dev = shown - 520
     set('deviation', (dev > 0 ? '+' : '') + dev + ' mm')
-    set('status', overLimit ? 'HOLD · +' + Math.round(width - 525) + ' mm beyond 525' : measuring ? 'Measuring…' : 'Within tolerance · to patternmaker')
+    set('status', overLimit ? 'HOLD · +' + (shown - 525) + ' mm beyond 525' : measuring ? 'Measuring…' : 'Within tolerance · to patternmaker')
     root.querySelectorAll('[data-readout-status]').forEach((el) => { (el as HTMLElement).dataset.status = overLimit ? 'hold' : measuring ? 'measuring' : 'ok' })
     root.style.setProperty('--gauge', fmt(width))
 
@@ -498,7 +503,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
           </div>}
 
           <div className="film-hud" aria-hidden="true">
-            <span className="film-hud-tag">Prepared illustration<span className="film-hud-extra"> · not generated</span></span>
+            <span className="film-hud-tag"><span className="film-hud-long">Prepared illustration</span><span className="film-hud-short">Prepared</span><span className="film-hud-extra"> · not generated</span></span>
             <span className="film-hud-count">{beat === 0 ? 'Adult crew-neck knit tee' : String(beat).padStart(2, '0') + ' / 10'}</span>
             <span className="film-hud-bar"><span /></span>
           </div>
@@ -651,15 +656,17 @@ function PieceDetail({ piece, fontSize, tall }: { piece: PieceSpec; fontSize: nu
       <path d={sleeveSeamline} className="film-seamline" />
       <path d={d.notches + d.grain} className="film-mark" />
       <g transform={flip}>
-        <text x="0" y="158" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{tall ? piece.label.replace('03 SLEEVE · ', 'SLEEVE ') : piece.label}</text>
-        <text x="0" y={158 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * (tall ? .9 : .82) }}>{tall ? (piece.mirror ? 'MIRRORED' : 'CUT 1') : piece.cut}</text>
+        {/* Phone labels are large, so they say less and sit inside the sleeve, clear of the hem seam. */}
+        <text x="0" y={tall ? 148 : 158} textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{tall ? 'SLEEVE' : piece.label}</text>
+        <text x="0" y={tall ? 148 + fontSize * 1.02 : 158 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * (tall ? .9 : .82) }}>{tall ? (piece.mirror ? 'RIGHT' : 'LEFT') : piece.cut}</text>
       </g>
     </g>
   }
   const d = piece.id === 'front' ? draftDetail.front : draftDetail.back
   return <g data-detail style={{ opacity: 0 }} className="film-detail" transform="translate(0 -340)">
     <path d={toPath(piece.id === 'front' ? frontSeam() : backSeam())} className="film-seamline" data-seam />
-    <path d={d.notches + d.grain} className="film-mark" />
+    <path d={d.notches} className="film-mark" />
+    <path d={d.grain} className="film-mark" data-grain />
     <text x="0" y="600" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
     <text x="0" y={600 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * (tall ? .9 : .82) }}>{tall ? piece.cut.replace(' · SINGLE ', ' · ') : piece.cut}</text>
   </g>
@@ -676,8 +683,8 @@ function Verification({ fontSize, piece }: { fontSize: number; piece: 'front' | 
       <rect x={-fontSize * 3.4} y={300 - fontSize * 1.05} width={fontSize * 6.8} height={fontSize * 1.6} rx="2" className="film-chest-box" />
       <text data-chest-value x="0" y={300 + fontSize * .34} textAnchor="middle" className="film-lbl film-chest-value" style={{ fontSize }}>530 MM</text>
       <text x="0" y={300 + fontSize * 2.1} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .78 }}>FLAT CHEST · ALLOWED 515–525</text>
-      <text x="0" y="236" textAnchor="middle" className="film-lbl film-verify-key" style={{ fontSize: fontSize * .78 }}>GREEN = TARGET 520</text>
-      <text x="0" y={236 + fontSize * 1.1} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .7 }}>DEVIATION DRAWN ×{EXAGGERATE}</text>
+      <text x="0" y={300 - fontSize * 2.6} textAnchor="middle" className="film-lbl film-verify-key" style={{ fontSize: fontSize * .78 }}>GREEN = TARGET 520</text>
+      <text x="0" y={300 - fontSize * 1.55} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .7 }}>DEVIATION DRAWN ×{EXAGGERATE}</text>
       <g data-stamp="hold" className="film-stamp film-stamp-hold" style={{ opacity: 0 }}>
         <g transform="rotate(-4 0 470)">
           <rect x={-fontSize * 6.4} y={470 - fontSize * 2.2} width={fontSize * 12.8} height={fontSize * 3.9} rx="3" />
