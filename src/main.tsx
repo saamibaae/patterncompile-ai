@@ -7,6 +7,7 @@ import { App } from './App'
 import './styles.css'
 import './directors-cut.css'
 import './black-label.css'
+import './final-ascension.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
