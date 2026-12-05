@@ -199,12 +199,12 @@
 .film-hero .prototype-flag { color: var(--film-muted); margin: 0 0 1.4rem; }
 .film-hero h1 {
   margin: 0;
-  font: 560 clamp(3.2rem, 6.4vw, 6.9rem)/.86 var(--display);
-  letter-spacing: -.072em;
+  font: 560 clamp(2.5rem, 3.45vw, 4.2rem)/.94 var(--display);
+  letter-spacing: -.06em;
   color: var(--film-ink);
 }
-.film-hero h1 span { display: block; }
-.film-hero h1 em { display: block; font-style: normal; color: var(--film-accent); }
+.film-hero h1 span { display: block; white-space: nowrap; }
+.film-hero h1 em { display: block; white-space: nowrap; font-style: normal; color: var(--film-accent); }
 .film-lede { max-width: 30ch; margin: 1.6rem 0 0; font-size: clamp(1.02rem, 1.3vw, 1.2rem); line-height: 1.5; color: #d9d6c8; }
 .film-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.4rem; margin-top: 1.8rem; }
 .film-actions .press-button { border: 0; font: inherit; font-weight: 650; cursor: pointer; }
@@ -315,8 +315,8 @@
   .film-copy { left: 1rem; right: 1rem; width: auto; top: auto; bottom: 4.4rem; height: calc(100svh - var(--press-top) - 2.4rem - 47svh - 4.6rem); align-items: start; }
   .film-hero { align-self: end; }
   .film-hero .prototype-flag { display: none; }
-  .film-hero h1 { font-size: clamp(2.3rem, 10.4vw, 4.4rem); letter-spacing: -.065em; }
-  .film-hero h1 span { display: inline; }
+  .film-hero h1 { font-size: clamp(1.7rem, 7.6vw, 3.2rem); letter-spacing: -.055em; }
+  .film-hero h1 span { display: block; }
   .film-lede { margin-top: .8rem; font-size: .95rem; max-width: 36ch; }
   .film-actions { margin-top: 1rem; }
   .film-scope { display: none; }
@@ -345,7 +345,7 @@
   .film-caption > p:not(.film-kicker) { font-size: .86rem; }
 }
 @media (max-height: 40rem) and (min-aspect-ratio: 1/1) {
-  .film-hero h1 { font-size: clamp(2.4rem, 5vw, 4rem); }
+  .film-hero h1 { font-size: clamp(1.9rem, 4.2vw, 3.2rem); }
   .film-lede { margin-top: .8rem; }
   .film-scope { display: none; }
 }
@@ -420,7 +420,7 @@
 .film-copy { container-type: size; }
 @media (min-width: 56.01rem) and (min-aspect-ratio: 1/1) {
   .film-copy { align-items: safe center; bottom: calc(1.2rem + 2.6rem + 1.4rem); }
-  .film-hero h1 { font-size: clamp(2.1rem, min(6.4vw, calc((100cqh - 22rem) / 3.5)), 6.9rem); }
+  .film-hero h1 { font-size: clamp(2.1rem, min(3.45vw, calc((100cqh - 19rem) / 3.2)), 4.2rem); }
   .film-lede { font-size: clamp(.92rem, min(1.3vw, 3.4cqh), 1.2rem); margin-top: clamp(.6rem, 3cqh, 1.6rem); }
   .film-actions { margin-top: clamp(.7rem, 3.4cqh, 1.8rem); }
   .film-scope { margin-top: clamp(.6rem, 3cqh, 1.5rem); }
@@ -450,7 +450,7 @@
 
 /* Portrait: headline and caption type also follow the copy box height. */
 @media (max-width: 56rem), (max-aspect-ratio: 1/1) {
-  .film-hero h1 { font-size: clamp(1.9rem, min(10.4vw, 13cqh), 4.4rem); }
+  .film-hero h1 { font-size: clamp(1.6rem, min(7.6vw, 11cqh), 3.2rem); }
   .film-caption h2 { font-size: clamp(1.3rem, min(6.6vw, 9.5cqh), 2.2rem); }
   .film-spec div { padding-block: clamp(.16rem, 1cqh, .32rem); }
   .film-lede { font-size: clamp(.82rem, 4.2cqh, .95rem); }
@@ -464,7 +464,7 @@
 @media ((max-width: 56rem) or (max-aspect-ratio: 1/1)) and (max-height: 44rem) {
   .film-art { height: 36svh; }
   .film-copy { height: calc(100svh - var(--press-top) - 2.4rem - 36svh - 5.2rem); }
-  .film-hero h1 { font-size: clamp(1.9rem, min(9vw, 15cqh), 3.4rem); }
+  .film-hero h1 { font-size: clamp(1.6rem, min(7.6vw, 13cqh), 3rem); }
   .film-lede { font-size: .84rem; margin-top: .45rem; }
   .film-actions { margin-top: .6rem; }
   .film-caption h2 { font-size: clamp(1.3rem, min(6vw, 11cqh), 2rem); }

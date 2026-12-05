@@ -28,17 +28,17 @@ export function StitchChain() {
     return () => io.disconnect()
   }, [closed])
   return <div className="chain" ref={ref} data-closed={closed}>
-    <svg viewBox="0 0 1000 150" role="img" aria-label="A copper stitch with five knots, one per decision. A gap of five stitches closes at the end and a record seal appears. Prepared illustration.">
-      <path d="M40 60H960" className="chain-line" />
+    <svg viewBox="0 0 1000 100" role="img" aria-label="A copper stitch with five knots, one per decision. A gap of five stitches closes at the end and a record seal appears. Prepared illustration.">
+      <path d="M40 50H960" className="chain-line" />
       {Array.from({ length: N }, (_, i) => {
         const gap = GAP.includes(i)
-        return <path key={i} d={`M${sx(i) - 7} 60h14`} className={gap ? 'chain-stitch chain-gap' : 'chain-stitch'} style={gap ? { transitionDelay: (GAP.indexOf(i) * .11 + .25) + 's' } : undefined} />
+        return <path key={i} d={`M${sx(i) - 7} 50h14`} className={gap ? 'chain-stitch chain-gap' : 'chain-stitch'} style={gap ? { transitionDelay: (GAP.indexOf(i) * .11 + .25) + 's' } : undefined} />
       })}
       {[2, 9, 16, 26, 36].map((i, k) => <g key={i}>
-        <circle cx={sx(i)} cy="60" r="9" className="chain-knot" />
-        <text x={sx(i)} y="65" textAnchor="middle" className="chain-n">{k + 1}</text>
+        <circle cx={sx(i)} cy="50" r="9" className="chain-knot" />
+        <text x={sx(i)} y="55" textAnchor="middle" className="chain-n">{k + 1}</text>
       </g>)}
-      <g className="chain-seal" transform={`translate(${(sx(18) + sx(22)) / 2} 60)`}>
+      <g className="chain-seal" transform={`translate(${(sx(18) + sx(22)) / 2} 50)`}>
         <circle r="32" /><circle r="26" className="chain-seal-in" />
         <text y="-3" textAnchor="middle">CGR</text>
         <text y="12" textAnchor="middle" className="chain-seal-sm">{st014.id} · rev B</text>

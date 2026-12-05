@@ -108,3 +108,5 @@
   .rp-n, .rp-chain li + li .rp-n { top: .9rem; left: -.75rem; }
   .rp-sdg { grid-template-columns: 1fr; }
 }
+
+.closing-chain { padding-bottom: clamp(3rem, 7vw, 6rem); }

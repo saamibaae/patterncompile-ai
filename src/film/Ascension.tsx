@@ -42,17 +42,17 @@ function Paperwork() {
     </Sheet>
     <div className="asc-evidence" style={{ ['--ev' as string]: 'var(--ev1)' }} data-ev="1">
       <p className="asc-chip">External survey · Bangladesh</p>
-      <p><b>26% often · 55% sometimes · 19% never.</b> How often 223 supplier factories said buyers changed order specifications after production began (2016–17).</p>
+      <p><b>26% often · 55% sometimes · 19% never.</b><span className="asc-rest"> How often 223 supplier factories said buyers changed order specifications after production began (2016–17).</span></p>
       <p className="asc-not">Does not show: errors in a drafted pattern, or how often a tool would catch one.</p>
     </div>
     <div className="asc-evidence" style={{ ['--ev' as string]: 'var(--ev2)' }} data-ev="2">
       <p className="asc-chip">External survey · global</p>
-      <p><b>1,340 supplier ratings of 35 buyers.</b> Technical-pack accuracy and changing specifications are named as sources of delay and cost (Bangladesh 6.5% of suppliers).</p>
+      <p><b>1,340 supplier ratings of 35 buyers.</b><span className="asc-rest"> Technical-pack accuracy and changing specifications are named as sources of delay and cost (Bangladesh 6.5% of suppliers).</span></p>
       <p className="asc-not">Does not show: what any one factory loses, or the effect of a tool.</p>
     </div>
     <div className="asc-evidence" style={{ ['--ev' as string]: 'var(--ev3)' }} data-ev="3">
       <p className="asc-chip">Single case</p>
-      <p><b>One 73,890-piece order, one 45-day shipment extension.</b> Sizing was among several rework items.</p>
+      <p><b>One 73,890-piece order, one 45-day shipment extension.</b><span className="asc-rest"> Sizing was among several rework items.</span></p>
       <p className="asc-not">Does not show: a rate, or that this case is typical.</p>
     </div>
   </>
@@ -85,17 +85,17 @@ function Record() {
 function Drawing({ n }: { n: number }) {
   const common = { viewBox: '0 0 400 240', role: 'presentation' as const, focusable: false as const }
   if (n === 0) return <svg {...common}>
-    <text x="14" y="22" className="d-lbl">REV A</text><text x="232" y="22" className="d-lbl">REV B</text>
+    <text x="14" y="22" className="d-lbl">REV A</text><text x="222" y="22" className="d-lbl">REV B</text>
     {[['Body length', st014.body.revA + ' mm', st014.body.revB + ' mm', false], ['Sleeve length', st014.sleeve.revA + ' mm', st014.sleeve.revB + ' mm', false],
       ['Tolerance', st014.toleranceUnits.revA, st014.toleranceUnits.revB, true]].map(([name, a, b, flag], k) => <g key={String(name)} transform={`translate(0 ${42 + k * 42})`}>
       <text x="14" y="0" className="d-txt">{name}</text><text x="14" y="18" className="d-num">{a}</text>
-      <path d="M118 12H214" className="d-thread" /><path d="M208 7l7 5-7 5" className="d-thread" />
-      <text x="232" y="0" className="d-txt">{name}</text><text x="232" y="18" className="d-num">{b}</text>
-      {flag && <><circle cx="376" cy="8" r="13" className="d-hatch" /><text x="376" y="13" className="d-flag" textAnchor="middle">!</text></>}
+      <path d="M118 12H206" className="d-thread" /><path d="M200 7l7 5-7 5" className="d-thread" />
+      <text x="222" y="0" className="d-txt">{name}</text><text x="222" y="18" className="d-num">{b}</text>
+      {flag && <><circle cx="384" cy="8" r="11" className="d-hatch" /><text x="384" y="13" className="d-flag" textAnchor="middle">!</text></>}
     </g>)}
     <g transform="translate(0 172)"><text x="14" y="0" className="d-txt">Comment</text><text x="14" y="18" className="d-num">—</text>
-      <path d="M118 12H214" className="d-thread d-dash" /><text x="232" y="0" className="d-txt">Comment</text><text x="232" y="18" className="d-num">“{st014.ambiguousComment}”</text>
-      <circle cx="376" cy="8" r="13" className="d-abst" /><text x="376" y="13" className="d-flag" textAnchor="middle">?</text></g>
+      <path d="M118 12H206" className="d-thread d-dash" /><text x="222" y="0" className="d-txt">Comment</text><text x="222" y="18" className="d-num">“{st014.ambiguousComment}”</text>
+      <circle cx="384" cy="8" r="11" className="d-abst" /><text x="384" y="13" className="d-flag" textAnchor="middle">?</text></g>
     <text x="14" y="228" className="d-txt">! unit conflict held for a person · ? abstains, a person decides</text>
   </svg>
   if (n === 1) {
