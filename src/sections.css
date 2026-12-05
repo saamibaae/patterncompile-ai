@@ -93,3 +93,43 @@ html:has(.site.in-showcase), html:has(.site.in-showcase) body { background: var(
   .gate-diagram-tall .gate-flat path { stroke-width: 3.4; }
 }
 @media (max-width: 30rem) { .gate-plate .plate-heading span:last-child { display: none; } }
+
+/* ---------- Shared plate ink: forest pieces, not slate ---------- */
+.in-showcase .plate-outline { fill: #2a4334; stroke: #e6dfcc; }
+.in-showcase .plate-seam { stroke: #9fb5a4; }
+.in-showcase .plate-grain, .in-showcase .plate-dimension { stroke: #c9b48f; }
+.family-components svg .plate-outline { fill: #2f4a39; }
+
+/* ---------- Marker: pieces to proportion, nested on the same roll ---------- */
+.marker-film .marker-shift { transform: translate(calc(var(--travel) * var(--marker-progress)), calc(var(--lift, 0px) * var(--marker-progress))); }
+.marker-cut-edge { transform: translateX(calc(var(--cut) * var(--marker-progress))); }
+.marker-occupied-length { transform: scaleX(calc(1 - var(--shrink) * var(--marker-progress))); }
+.marker-roll { fill: #22382b; }
+
+/* ---------- Component architecture ---------- */
+.family-flat path { fill: #2a4334; stroke: #e6dfcc; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.family-flat .flat-detail { fill: none; stroke: #c9b48f; }
+.family-flat .flat-stitch { fill: none; stroke: #9fb5a4; stroke-dasharray: 4 3; }
+.family-section .plate-heading span:last-child { color: var(--press-copper); }
+.family-reuse { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--press-rule); }
+.family-reuse > div { padding: .85rem 1rem; }
+.family-reuse > div + div { border-left: 1px solid var(--press-rule); }
+.family-reuse dt { font: 700 .68rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--press-copper); margin-bottom: .35rem; }
+.family-reuse dd { margin: 0; color: var(--press-ivory); font-size: .9rem; line-height: 1.5; }
+@media (max-width: 40rem) {
+  .family-reuse { grid-template-columns: minmax(0, 1fr); }
+  .family-reuse > div + div { border-left: 0; border-top: 1px solid var(--press-rule); }
+}
+
+/* ---------- Closing plate ---------- */
+.closing-flat path { fill: #2a4334; stroke: #e6dfcc; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.closing-flat .flat-detail { fill: none; stroke: #c9b48f; }
+.closing-flat .flat-stitch { fill: none; stroke: #9fb5a4; stroke-dasharray: 4 3; }
+.proof-orbit-pieces .plate-outline { fill: #2f4a39; }
+.closing-stamp rect { fill: #132119; stroke: #8fc4a5; stroke-width: 1.2; }
+.closing-stamp text { fill: #8fc4a5; font: 700 9.5px var(--mono); letter-spacing: .12em; }
+.closing-stamp .closing-stamp-v { fill: #e6dfcc; font: 600 13px var(--sans); letter-spacing: 0; }
+@media (min-width: 64rem) { .press-closer h2 { font-size: clamp(4rem, 7.4vw, 7.4rem); } }
+.in-showcase .sample-section .plate-outline { fill: #d6dacc; stroke: #253d2d; }
+.in-showcase .sample-section .plate-seam { stroke: #4b6957; }
+.in-showcase .sample-section .plate-grain { stroke: #8c3f19; }

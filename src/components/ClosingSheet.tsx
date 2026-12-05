@@ -1,0 +1,60 @@
+import { useId } from 'react'
+import { CutInk } from '../film/CutInk'
+import { Flat } from '../film/Flat'
+
+/**
+ * Closing plate: the film's last frame, restated. The tee as a technical flat,
+ * its five cut pieces around it, the 520 mm chest guide and the release state.
+ * Everything is drawn from the shared millimetre geometry. Prepared, not measured.
+ */
+export function ClosingSheet() {
+  const id = useId()
+  const s = .48 // flat: mm to plate units
+  const chestY = 100 + 300 * s
+  return <svg className="proof-art" viewBox="0 0 690 565" role="img" aria-label="Closing plate: the crew-neck tee as a technical flat, its five cut pieces, a 520 millimetre chest guide, and the prepared release state, to patternmaker." focusable="false">
+    <defs>
+      <pattern id={id + '-grid'} width="22" height="22" patternUnits="userSpaceOnUse">
+        <path d="M22 0H0V22M9 11h4m-2-2v4" fill="none" stroke="#799487" strokeOpacity=".22" />
+      </pattern>
+      <pattern id={id + '-selvedge'} width="6" height="6" patternUnits="userSpaceOnUse">
+        <path d="M-1 1 1-1M0 6l6-6m-1 7 2-2" fill="none" stroke="#97b6a3" strokeOpacity=".32" />
+      </pattern>
+      <radialGradient id={id + '-field'} cx=".5" cy=".45" r=".6">
+        <stop stopColor="#26402f" /><stop offset=".7" stopColor="#18291f" /><stop offset="1" stopColor="#132119" />
+      </radialGradient>
+    </defs>
+    <rect className="proof-frame" x="10" y="12" width="670" height="540" rx="5" fill={'url(#' + id + '-field)'} />
+    <path d="M31 37H659V527H31Z" fill={'url(#' + id + '-grid)'} />
+    <path d="M31 485H659V513H31Z" fill={'url(#' + id + '-selvedge)'} />
+    <path className="proof-corners" d="M34 67V36h31m560 0h31v31M34 496v31h31m560 0h31v-31M31 485h628m-628 28h628" />
+
+    <g className="proof-orbit-pieces">
+      <g><g transform="translate(98 90) scale(.14)"><CutInk piece="front" /></g></g>
+      <g><g transform="translate(592 90) scale(.14)"><CutInk piece="back" /></g></g>
+      <g><g transform="translate(98 330) scale(.18)"><CutInk piece="sleeve" /></g></g>
+      <g><g transform="translate(592 330) scale(-.18 .18)"><CutInk piece="sleeve" /></g></g>
+      <g><g transform="translate(345 456) scale(.26)"><CutInk piece="band" /></g></g>
+    </g>
+
+    <g className="proof-material" transform={'translate(345 100) scale(' + s + ')'}>
+      <Flat className="closing-flat" />
+    </g>
+
+    <g className="proof-metrology">
+      <path className="hero-caliper" d={'M' + (345 - 260 * s) + ' ' + (chestY - 22) + 'v44M' + (345 + 260 * s) + ' ' + (chestY - 22) + 'v44M' + (345 - 260 * s) + ' ' + chestY + 'H' + (345 + 260 * s)} pathLength="1" />
+      <rect x="312" y={chestY - 12} width="66" height="24" rx="2" />
+      <text className="hero-technical-label" x="345" y={chestY + 5} textAnchor="middle">520 MM</text>
+    </g>
+
+    <g className="closing-stamp" transform="translate(488 420)">
+      <rect width="150" height="44" rx="2" />
+      <text x="12" y="18">RELEASE STATE</text>
+      <text x="12" y="35" className="closing-stamp-v">To patternmaker</text>
+    </g>
+
+    <text className="proof-legend" x="49" y="58">JERSEY + RIB · 5 CUTS</text>
+    <text className="proof-legend" x="641" y="58" textAnchor="end">PREPARED, NOT MEASURED</text>
+    <text className="proof-legend" x="49" y="505">GRAIN DIRECTION</text>
+    <path className="proof-corners" d="M201 499h425l-7-4m7 4-7 4" />
+  </svg>
+}
