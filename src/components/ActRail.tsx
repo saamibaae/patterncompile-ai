@@ -13,6 +13,7 @@ const acts = [
 
 export function ActRail() {
   const [active, setActive] = useState(0)
+  const [inFilm, setInFilm] = useState(true)
 
   useEffect(() => {
     let raf = 0
@@ -25,6 +26,9 @@ export function ActRail() {
         if (top !== undefined && top <= line) next = index
       })
       setActive(next)
+      // The film carries its own stage bar, so the rail steps aside while it plays.
+      const film = document.querySelector('.film')
+      setInFilm(film ? film.getBoundingClientRect().bottom > window.innerHeight * .6 : false)
     }
     function schedule() {
       if (!raf) raf = requestAnimationFrame(measure)
@@ -39,7 +43,7 @@ export function ActRail() {
     }
   }, [])
 
-  return <nav className="act-rail" aria-label="Story chapters">
+  return <nav className="act-rail" aria-label="Story chapters" data-in-film={inFilm}>
     <ol>
       {acts.map(({ id, numeral, name }, index) => <li key={id}>
         <a href={'#' + id} aria-current={index === active ? 'location' : undefined} data-active={index === active}>

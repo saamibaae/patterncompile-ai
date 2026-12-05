@@ -4,6 +4,7 @@ import { ActRail } from './components/ActRail'
 import { GarmentFilm } from './film/GarmentFilm'
 import { projectTitle } from './examples'
 import { SiteHeader } from './components/SiteHeader'
+import { installLinkNavigation } from './nav'
 import type { StudioView } from './Workspace'
 
 function loadWorkspace() {
@@ -34,6 +35,11 @@ export function App() {
   })
   const mainRef = useRef<HTMLElement>(null)
   const previousRoute = useRef(workspace)
+
+  useEffect(() => {
+    if (workspace) return
+    return installLinkNavigation((hash) => hash === '#prototype' || hash === '#main-content')
+  }, [workspace])
 
   useEffect(() => {
     function onHashChange() {

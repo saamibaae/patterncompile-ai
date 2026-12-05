@@ -333,3 +333,36 @@
   .film-actions { margin-top: .7rem; }
   .film-actions .press-button { min-height: 44px; }
 }
+
+/* Piece colours follow the room light with a short, time-based change, never a scroll-linked mud. */
+.film-stage { --panel-fill: #2c4a39; --panel-line: #e9dfc8; --shadow-ink: #020604; }
+.film-stage[data-light="paper"] { --panel-fill: #fbf7ed; --panel-line: #1c2a22; --shadow-ink: #3b3020; }
+.film-panel { fill: var(--panel-fill); stroke: var(--panel-line); transition: fill .45s ease, stroke .45s ease; }
+.film-paper-shadow { fill: var(--shadow-ink); fill-opacity: .2; transition: fill .45s ease; }
+.film-stitched { stroke: var(--panel-line); }
+.film-paper { -webkit-mask-image: none !important; mask-image: none !important; opacity: 0; transition: opacity .5s ease, transform .7s cubic-bezier(.2, .7, .1, 1); transform: scale(1.04); }
+.film-stage[data-light="paper"] .film-paper { opacity: 1; transform: none; }
+.film-stage [data-sheet-grid] { transition: opacity .5s ease; }
+.film-stage .film-copy, .film-stage .film-caption h2, .film-stage .film-hud, .film-acts button, .film-step { transition: color .45s ease, background-color .45s ease, border-color .45s ease; }
+.film-verify-key { fill: #1e634a !important; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) {
+  .film-panel, .film-paper, .film-paper-shadow { transition: none; }
+}
+
+/* Navigation veil (src/nav.ts): tinted with the destination background. */
+#nav-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: var(--veil, #0c140f);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(.3, 0, .2, 1);
+}
+#nav-veil[data-state="in"] { opacity: 1; transition-duration: 140ms; }
+.act-rail { transition: opacity .3s ease, transform .3s ease; }
+.act-rail[data-in-film="true"] { opacity: 0; transform: translateX(.75rem); pointer-events: none; visibility: hidden; transition: opacity .3s ease, transform .3s ease, visibility 0s .3s; }
+/* Hidden captions share the hero's grid cell; only the visible layer may take pointer input. */
+.film-captions, .film-caption { pointer-events: none; }
+.film-caption[data-active="true"] { pointer-events: auto; }
+.film-stage:not([data-beat="0"]) .film-hero > :not(h1) { visibility: hidden; transition: opacity .45s, transform .45s, visibility 0s .45s; }

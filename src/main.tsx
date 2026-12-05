@@ -9,6 +9,7 @@ import './directors-cut.css'
 import './black-label.css'
 import './final-ascension.css'
 import './film/film.css'
+import './sections.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

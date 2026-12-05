@@ -2,11 +2,12 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { chestReview } from '../examples'
 import {
-  anchors, backCut, backRib, backSeam, bandCloth, bandCut, draftDetail, frontCut, frontSeam, morph,
+  anchors, backCloth, backCut, backRib, backSeam, bandCloth, bandCut, draftDetail, frontCloth, frontCut, frontSeam, morph,
   sleeveCloth, sleeveCut, sleeveSeamline, stitches, toPath,
   type Outline, type Pt,
 } from './geometry'
 import { layouts, tallQuery, type FilmLayout, type PieceId, type Pose } from './layouts'
+import { navigateTo } from '../nav'
 import { acts, beatAt, beatRest, beats, clamp, mix, ramp, T, track, trackVec } from './timeline'
 
 /** Visual exaggeration of the +5 mm per-side export deviation, labelled on screen. */
@@ -28,11 +29,11 @@ interface PieceSpec {
 }
 
 const pieces: PieceSpec[] = [
-  { id: 'back', label: '02 BACK', cut: 'CUT 1 · SINGLE JERSEY', cloth: backSeam(), clothAnchor: anchors.body, paper: () => backCut, paperAnchor: anchors.body, explode: [0, -10, -170], roll: 6, arc: [10, -40] },
-  { id: 'front', label: '01 FRONT', cut: 'CUT 1 · SINGLE JERSEY', cloth: frontSeam(), clothAnchor: anchors.body, paper: (e) => frontCut(e), paperAnchor: anchors.body, explode: [0, 0, 0], roll: -6, arc: [-20, -30] },
-  { id: 'left', label: '03 SLEEVE', cut: 'CUT 2 · PAIR', cloth: sleeveCloth, clothAnchor: anchors.sleeveCloth, paper: () => sleeveCut, paperAnchor: anchors.sleeveCut, explode: [-150, -30, 90], roll: -24, arc: [20, -60] },
-  { id: 'right', label: '03 SLEEVE', cut: 'CUT 2 · PAIR', cloth: sleeveCloth, clothAnchor: anchors.sleeveCloth, paper: () => sleeveCut, paperAnchor: anchors.sleeveCut, mirror: true, explode: [150, -30, 90], roll: 24, arc: [30, 10] },
-  { id: 'band', label: '04 NECKBAND', cut: 'CUT 1 · RIB', cloth: bandCloth, clothAnchor: anchors.bandCloth, paper: () => bandCut, paperAnchor: anchors.bandCut, explode: [0, -150, 190], roll: 18, arc: [60, -40] },
+  { id: 'back', label: '02 BACK', cut: 'CUT 1 · SINGLE JERSEY', cloth: backCloth, clothAnchor: anchors.body, paper: (e) => backCut(e), paperAnchor: anchors.body, explode: [210, -30, -170], roll: 6, arc: [10, -40] },
+  { id: 'front', label: '01 FRONT', cut: 'CUT 1 · SINGLE JERSEY', cloth: frontCloth, clothAnchor: anchors.body, paper: (e) => frontCut(e), paperAnchor: anchors.body, explode: [-150, 10, 0], roll: -6, arc: [-20, -30] },
+  { id: 'left', label: '03 SLEEVE · LEFT', cut: 'CUT 1', cloth: sleeveCloth, clothAnchor: anchors.sleeveCloth, paper: () => sleeveCut, paperAnchor: anchors.sleeveCut, explode: [-300, -60, 90], roll: -24, arc: [20, -60] },
+  { id: 'right', label: '03 SLEEVE · RIGHT', cut: 'CUT 1 · MIRROR OF LEFT', cloth: sleeveCloth, clothAnchor: anchors.sleeveCloth, paper: () => sleeveCut, paperAnchor: anchors.sleeveCut, mirror: true, explode: [420, -40, 90], roll: 24, arc: [30, 10] },
+  { id: 'band', label: '04 NECKBAND', cut: 'CUT 1 · RIB', cloth: bandCloth, clothAnchor: anchors.bandCloth, paper: () => bandCut, paperAnchor: anchors.bandCut, explode: [40, -260, 190], roll: 18, arc: [60, -40] },
 ]
 
 const captions = [
@@ -47,13 +48,6 @@ const captions = [
   { kicker: '09 · Independent check', title: 'Generated is not the same as ready.', body: 'A separate verifier would read the exported geometry back against the confirmed specification. Here the prepared export is too wide at the chest, so the pattern is held before any fabric is cut.' },
   { kicker: '10 · Prepared correction', title: 'Corrected, then handed to a person.', body: 'In this prepared example the side seams return to 520 mm, inside the 515–525 mm interval. A digital pass is not physical proof: patternmaker approval and a sewn, measured sample still follow.' },
 ] as const
-
-const rgb = (a: readonly number[], b: readonly number[], t: number) =>
-  'rgb(' + a.map((v, i) => Math.round(mix(v, b[i], t))).join(' ') + ')'
-const INK_DARK = [233, 223, 200] as const
-const INK_PAPER = [28, 42, 34] as const
-const PANEL_DARK = [44, 74, 57] as const
-const PANEL_PAPER = [251, 247, 237] as const
 
 function garmentPose(p: number, L: FilmLayout): Pose {
   const [x, y, s] = trackVec(p, [
@@ -139,23 +133,19 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     qa('svg[data-world]').forEach((svg) => svg.setAttribute('viewBox', vb))
 
     const ex = track(p, T.explode)
-    const light = track(p, T.light)
     const rig = q('[data-rig]')
     if (rig) rig.style.transform = ex > .001 ? 'rotateX(' + fmt(52 * ex) + 'deg) rotateZ(' + fmt(-20 * ex) + 'deg)' : ''
-    root.style.setProperty('--light', fmt(light))
     root.style.setProperty('--p', p.toFixed(4))
-    root.dataset.light = light > .5 ? 'paper' : 'dark'
+    root.dataset.light = p >= T.lightSwitch ? 'paper' : 'dark'
 
     const G = garmentPose(p, L)
     const gT = 'translate(' + fmt(G.x) + ' ' + fmt(G.y) + ') scale(' + G.s.toFixed(4) + ') translate(0 -340)'
     qa('[data-garment-space]').forEach((g) => g.setAttribute('transform', gT))
 
     const fabric = track(p, T.fabricOut)
-    const ink = rgb(INK_DARK, INK_PAPER, light)
-    const panel = rgb(PANEL_DARK, PANEL_PAPER, light)
-    const panelOpacity = track(p, [[0, 0], [.36, 0], [.43, .9], [.5, .9], [.585, 1]])
+    const lit = p >= T.lightSwitch ? 1 : 0
+    const panelOpacity = track(p, [[0, 0], [.36, 0], [.43, .94], [.5, .94], [.56, 1]])
     const outlineOpacity = track(p, [[0, 0], [.125, 0], [.18, 1]])
-    const hold = ramp(p, ...T.hold)
     const corrected = ramp(p, ...T.correct)
     const e = SIDE_DEVIATION * (1 - corrected)
     const detail = ramp(p, ...T.detail)
@@ -177,54 +167,58 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const s = mix(G.s, target.s, f)
       group.setAttribute('transform', 'translate(' + fmt(x) + ' ' + fmt(y) + ') rotate(' + fmt(piece.roll * lift) + ') scale(' + ((piece.mirror ? -s : s).toFixed(4)) + ' ' + s.toFixed(4) + ')')
       layer.style.transform = ez * ex ? 'translateZ(' + fmt(ez * ex) + 'px)' : ''
-      const d = morph(piece.cloth, piece.clothAnchor, piece.paper(piece.id === 'front' ? e : 0), piece.paperAnchor, f)
+      // Sleeves and rib open while the garment comes apart; body panels flatten as they land.
+      const unfold = piece.id === 'front' || piece.id === 'back' ? f : Math.max(f, ramp(p, ...T.unfold))
+      const d = morph(piece.cloth, piece.clothAnchor, piece.paper(piece.id === 'front' || piece.id === 'back' ? e : 0), piece.paperAnchor, unfold)
       group.querySelectorAll('[data-shape]').forEach((path) => path.setAttribute('d', d))
       const fabricPath = group.querySelector<SVGGElement>('[data-fabric]')
       if (fabricPath) fabricPath.style.opacity = fmt(fabric)
       const panelPath = group.querySelector<SVGPathElement>('[data-panel]')
       if (panelPath) {
-        panelPath.style.fill = panel
         panelPath.style.fillOpacity = fmt(panelOpacity)
-        panelPath.style.stroke = ink
         panelPath.style.strokeOpacity = fmt(outlineOpacity)
       }
       const shadow = group.querySelector<SVGPathElement>('[data-paper-shadow]')
-      if (shadow) shadow.style.opacity = fmt(light * f * .9)
+      if (shadow) shadow.style.opacity = fmt(Math.max(ex * .75 * (1 - f), lit * f))
       const tag = group.querySelector<SVGGElement>('[data-explode-tag]')
       if (tag) tag.style.opacity = fmt(ramp(ex, .6, 1) * (1 - ramp(f, 0, .2)))
       const det = group.querySelector<SVGGElement>('[data-detail]')
       if (det) det.style.opacity = fmt(detail * f)
     }
 
-    // Exported front outline, its seamline, and the verification overlay.
+    // Exported outlines, seamlines and the verification overlay. One tween drives every number.
+    const width = 520 + 2 * e / EXAGGERATE
+    const verifyIn = ramp(p, .745, .775)
+    const overLimit = width > 525.001
+    for (const id of ['front', 'back'] as const) {
+      const g = q(`[data-piece="${id}"]`)
+      if (!g) continue
+      g.querySelector('[data-seam]')?.setAttribute('d', toPath(id === 'front' ? frontSeam(e) : backSeam(e)))
+      const verify = g.querySelector<SVGGElement>('[data-verify]')
+      if (verify) verify.style.opacity = fmt(verifyIn)
+      g.querySelector('[data-over]')?.setAttribute('d', 'M260 280H' + fmt(260 + e) + 'V680H260ZM-260 280H' + fmt(-260 - e) + 'V680H-260Z')
+    }
     const front = q('[data-piece="front"]')
     if (front) {
-      const seam = front.querySelector('[data-front-seam]')
-      if (seam) seam.setAttribute('d', toPath(frontSeam(e), 0, 340))
-      const verify = front.querySelector<SVGGElement>('[data-verify]')
-      if (verify) {
-        verify.style.opacity = fmt(ramp(p, .745, .775))
-        const over = front.querySelector('[data-over]')
-        if (over) over.setAttribute('d', 'M260 280H' + fmt(260 + e) + 'V680H260ZM-260 280H' + fmt(-260 - e) + 'V680H-260Z')
-        const line = front.querySelector('[data-chest-line]')
-        if (line) line.setAttribute('d', 'M' + fmt(-260 - e) + ' 300H' + fmt(260 + e) + 'M' + fmt(-260 - e) + ' 284v32M' + fmt(260 + e) + ' 284v32')
-        const value = front.querySelector('[data-chest-value]')
-        if (value) value.textContent = Math.round(520 + 2 * e / EXAGGERATE) + ' MM'
-        const stampHold = front.querySelector<SVGGElement>('[data-stamp="hold"]')
-        const stampOk = front.querySelector<SVGGElement>('[data-stamp="ok"]')
-        const landH = ramp(p, .78, .8) * (1 - ramp(p, .875, .9))
-        const landOk = ramp(p, .92, .945)
-        const stamp = (el: SVGGElement | null, t: number) => {
-          if (!el) return
-          el.style.opacity = fmt(t)
-          el.setAttribute('transform', 'translate(0 470) scale(' + (1.22 - .22 * t).toFixed(3) + ') translate(0 -470)')
-        }
-        stamp(stampHold, landH)
-        stamp(stampOk, landOk)
+      const line = front.querySelector('[data-chest-line]')
+      if (line) line.setAttribute('d', 'M' + fmt(-260 - e) + ' 300H' + fmt(260 + e) + 'M' + fmt(-260 - e) + ' 284v32M' + fmt(260 + e) + ' 284v32')
+      const value = front.querySelector('[data-chest-value]')
+      if (value) value.textContent = Math.round(width) + ' MM'
+      const stamp = (el: SVGGElement | null, t: number) => {
+        if (!el) return
+        el.style.opacity = fmt(t)
+        el.setAttribute('transform', 'translate(0 470) scale(' + (1.22 - .22 * t).toFixed(3) + ') translate(0 -470)')
       }
+      stamp(front.querySelector('[data-stamp="hold"]'), ramp(p, .78, .8) * (1 - ramp(corrected, .45, .5)))
+      stamp(front.querySelector('[data-stamp="ok"]'), ramp(corrected, .55, .75))
     }
-    root.style.setProperty('--gauge', fmt(530 - 10 * corrected))
-    root.style.setProperty('--hold', fmt(hold))
+    const set = (key: string, text: string) => root.querySelectorAll(`[data-readout="${key}"]`).forEach((el) => { el.textContent = text })
+    set('export', Math.round(width) + ' mm')
+    const dev = Math.round(width - 520)
+    set('deviation', (dev > 0 ? '+' : '') + dev + ' mm')
+    set('status', overLimit ? 'HOLD · +' + Math.round(width - 525) + ' mm beyond 525' : 'Within tolerance · to patternmaker')
+    root.querySelectorAll('[data-readout-status]').forEach((el) => { (el as HTMLElement).dataset.status = overLimit ? 'hold' : 'ok' })
+    root.style.setProperty('--gauge', fmt(width))
 
     // Back technical flat slides out from behind the garment, then returns.
     const bf = q('[data-backflat]')
@@ -248,10 +242,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       needle.style.opacity = fmt(track(p, [[.055, 0], [.065, 1], [.125, 1], [.15, 0]]))
     }
     const stitched = q('[data-stitched]')
-    if (stitched) {
-      stitched.style.opacity = fmt(ramp(p, .07, .125) * stitchOut)
-      stitched.style.stroke = ink
-    }
+    if (stitched) stitched.style.opacity = fmt(ramp(p, .07, .125) * stitchOut)
     const sweep = q('[data-sweep]')
     if (sweep) sweep.setAttribute('transform', 'translate(' + fmt(mix(-700, 700, ramp(p, .04, .13))) + ' 0) skewX(-18)')
     const guides = q('[data-hero-guides]')
@@ -272,7 +263,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const sheet = q('[data-sheet]')
     if (sheet) sheet.style.opacity = fmt(ramp(p, ...T.sheet) * (1 - ramp(p, .745, .77) * (1 - ramp(p, .95, .985))))
     const grid = q('[data-sheet-grid]')
-    if (grid) grid.style.opacity = fmt(light)
+    if (grid) grid.style.opacity = String(lit)
 
     const next = beatAt(p)
     if (next !== beatRef.current) {
@@ -362,16 +353,13 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const st = stage.current
     if (!el || !st) return
     const span = el.offsetHeight - st.offsetHeight
-    const top = el.getBoundingClientRect().top + window.scrollY + span * beatRest[index]
-    window.scrollTo({ top, behavior: Math.abs(top - window.scrollY) > window.innerHeight * 3 ? 'instant' : 'smooth' })
+    navigateTo(el.getBoundingClientRect().top + window.scrollY + span * beatRest[index], st)
   }
 
   const world = L.world
   const viewBox = '0 0 ' + world[0] + ' ' + world[1]
   const svgProps = { 'data-world': true, viewBox, preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': true, focusable: false } as const
   const lbl = L.lbl
-  const holdActive = beat >= 9
-  const correctedBeat = beat >= 10
   const actIndex = acts.reduce((active, act, index) => beat >= act.beat ? index : active, 0)
 
   return (
@@ -387,7 +375,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
         <span id="studio-reveal" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: beats[2] + .01 }} />
         <span id="review" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: beats[9] + .01 }} />
 
-        <div className="film-stage" ref={stage} data-beat={beat} data-light="dark">
+        <div className="film-stage" ref={stage} data-beat={beat}>
           <div className="film-room" aria-hidden="true">
             <div className="film-lamp" />
             <div className="film-paper" />
@@ -449,7 +437,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                           transform={piece.mirror ? 'scale(-1 1)' : undefined} textAnchor="middle" style={{ fontSize: lbl / L.explode.s }}>{piece.label}</text>
                       </g>
                       <PieceDetail piece={piece} fontSize={lbl / L.table[piece.id].s} />
-                      {piece.id === 'front' && <Verification fontSize={(L.name === 'tall' ? 9.5 : lbl) / L.table.front.s} />}
+                      {(piece.id === 'front' || piece.id === 'back') && <Verification piece={piece.id} fontSize={(L.name === 'tall' ? 9.5 : lbl) / L.table.front.s} />}
                     </g>
                   </svg>
                 </div>
@@ -511,7 +499,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
               <h1 id="hero-heading"><span>From design.</span> <span>To verified</span> <em>production.</em></h1>
               <p className="film-lede">AI-assisted garment pattern engineering for Bangladesh’s export industry, designed to catch avoidable errors before the first cut.</p>
               <div className="film-actions">
-                <button type="button" className="press-button" onClick={() => seek(1)} tabIndex={beat !== 0 ? -1 : undefined}>Watch it compile <ArrowDownRight size={19} aria-hidden="true" /></button>
+                <button type="button" className="press-button" onClick={() => seek(1)} tabIndex={beat !== 0 ? -1 : undefined}>Watch the walkthrough <ArrowDownRight size={19} aria-hidden="true" /></button>
                 <a className="press-link film-studio-link" href="#prototype" tabIndex={beat !== 0 ? -1 : undefined} onClick={(event) => { event.preventDefault(); onOpenStudio() }}>Open Pattern Studio <ArrowUpRight size={15} aria-hidden="true" /></a>
               </div>
               <p className="film-scope">Every frame below is a prepared illustration of the proposed workflow. Physical validation is planned.</p>
@@ -532,7 +520,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                   </dl>}
                   {index === 1 && <p className="film-note">Front view cannot show the back neck. That comes from the back flat, or the job goes to review.</p>}
                   {index === 7 && <p className="film-note">Formats are proposed. No file is produced on this site.</p>}
-                  {(index === 8 || index === 9) && <Gauge corrected={correctedBeat && index === 9} active={holdActive} />}
+                  {(index === 8 || index === 9) && <Gauge />}
                 </div>
               })}
             </div>
@@ -542,7 +530,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
             <button type="button" className="film-step" onClick={() => seek(beat - 1)} disabled={beat === 0} aria-label="Previous stage"><ChevronLeft size={18} aria-hidden="true" /></button>
             <div className="film-acts" role="group" aria-label="Jump to a stage of the prepared sequence">
               {acts.map((act, index) => <button key={act.label} type="button" aria-pressed={index === actIndex} onClick={() => seek(act.beat)}>
-                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{act.label}
+                <span aria-hidden="true">{act.range}</span>{act.label}
               </button>)}
             </div>
             <button type="button" className="film-step" onClick={() => seek(beat + 1)} disabled={beat === captions.length} aria-label="Next stage"><ChevronRight size={18} aria-hidden="true" /></button>
@@ -646,44 +634,50 @@ function PieceDetail({ piece, fontSize }: { piece: PieceSpec; fontSize: number }
   }
   if (piece.id === 'left' || piece.id === 'right') {
     const d = draftDetail.sleeve
-    return <g data-detail style={{ opacity: 0 }} className="film-detail" transform="translate(0 -113)">
+    return <g data-detail style={{ opacity: 0 }} className="film-detail" transform="translate(0 -118)">
       <path d={sleeveSeamline} className="film-seamline" />
       <path d={d.notches + d.grain} className="film-mark" />
       <g transform={flip}>
-        <text x="0" y="150" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
-        <text x="0" y={150 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.id === 'left' ? piece.cut : 'MIRRORED'}</text>
+        <text x="0" y="158" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
+        <text x="0" y={158 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.cut}</text>
       </g>
     </g>
   }
   const d = piece.id === 'front' ? draftDetail.front : draftDetail.back
   return <g data-detail style={{ opacity: 0 }} className="film-detail" transform="translate(0 -340)">
-    <path d={toPath(piece.id === 'front' ? frontSeam() : backSeam())} className="film-seamline" {...(piece.id === 'front' ? { 'data-front-seam': true } : {})} />
+    <path d={toPath(piece.id === 'front' ? frontSeam() : backSeam())} className="film-seamline" data-seam />
     <path d={d.notches + d.grain} className="film-mark" />
     <text x="0" y="600" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
     <text x="0" y={600 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.cut}</text>
   </g>
 }
 
-function Verification({ fontSize }: { fontSize: number }) {
+function Verification({ fontSize, piece }: { fontSize: number; piece: 'front' | 'back' }) {
+  const seam = toPath(piece === 'front' ? frontSeam() : backSeam())
   return <g data-verify style={{ opacity: 0 }} className="film-verify" transform="translate(0 -340)">
     <path d="M250 280h20v400h-20zM-250 280h-20v400h20z" className="film-tolerance" />
     <path data-over className="film-over" />
-    <path d={toPath(frontSeam())} className="film-target" />
-    <path data-chest-line className="film-chest" />
-    <rect x={-fontSize * 3.4} y={300 - fontSize * 1.05} width={fontSize * 6.8} height={fontSize * 1.6} rx="2" className="film-chest-box" />
-    <text data-chest-value x="0" y={300 + fontSize * .34} textAnchor="middle" className="film-lbl film-chest-value" style={{ fontSize }}>530 MM</text>
-    <text x="276" y="268" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .78 }}>TOLERANCE 515–525</text>
-    <text x="0" y="250" textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .78 }}>DASHED · TARGET 520 · DEVIATION DRAWN ×{EXAGGERATE}</text>
-    <g data-stamp="hold" className="film-stamp film-stamp-hold" style={{ opacity: 0 }}>
-      <rect x={-fontSize * 6} y={470 - fontSize * 2.2} width={fontSize * 12} height={fontSize * 3.9} rx="3" transform={'rotate(-4 0 470)'} />
-      <text x="0" y={470 + fontSize * .1} textAnchor="middle" transform={'rotate(-4 0 470)'} style={{ fontSize: fontSize * 2 }}>HOLD</text>
-      <text x="0" y={470 + fontSize * 1.25} textAnchor="middle" transform={'rotate(-4 0 470)'} style={{ fontSize: fontSize * .72 }}>+5 MM BEYOND UPPER LIMIT</text>
-    </g>
-    <g data-stamp="ok" className="film-stamp film-stamp-ok" style={{ opacity: 0 }}>
-      <rect x={-fontSize * 7.4} y={470 - fontSize * 2.2} width={fontSize * 14.8} height={fontSize * 3.9} rx="3" />
-      <text x="0" y={470 + fontSize * .1} textAnchor="middle" style={{ fontSize: fontSize * 1.35 }}>WITHIN TOLERANCE</text>
-      <text x="0" y={470 + fontSize * 1.25} textAnchor="middle" style={{ fontSize: fontSize * .72 }}>PREPARED · NEXT: PATTERNMAKER</text>
-    </g>
+    <path d={seam} className="film-target" />
+    {piece === 'front' && <>
+      <path data-chest-line className="film-chest" />
+      <rect x={-fontSize * 3.4} y={300 - fontSize * 1.05} width={fontSize * 6.8} height={fontSize * 1.6} rx="2" className="film-chest-box" />
+      <text data-chest-value x="0" y={300 + fontSize * .34} textAnchor="middle" className="film-lbl film-chest-value" style={{ fontSize }}>530 MM</text>
+      <text x="0" y={300 + fontSize * 2.1} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .78 }}>FLAT CHEST · ALLOWED 515–525</text>
+      <text x="0" y="236" textAnchor="middle" className="film-lbl film-verify-key" style={{ fontSize: fontSize * .78 }}>GREEN = TARGET 520</text>
+      <text x="0" y={236 + fontSize * 1.1} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .7 }}>DEVIATION DRAWN ×{EXAGGERATE}</text>
+      <g data-stamp="hold" className="film-stamp film-stamp-hold" style={{ opacity: 0 }}>
+        <g transform="rotate(-4 0 470)">
+          <rect x={-fontSize * 6.4} y={470 - fontSize * 2.2} width={fontSize * 12.8} height={fontSize * 3.9} rx="3" />
+          <text x="0" y={470 + fontSize * .1} textAnchor="middle" style={{ fontSize: fontSize * 2 }}>HOLD</text>
+          <text x="0" y={470 + fontSize * 1.25} textAnchor="middle" style={{ fontSize: fontSize * .72 }}>+5 MM OVER LIMIT</text>
+        </g>
+      </g>
+      <g data-stamp="ok" className="film-stamp film-stamp-ok" style={{ opacity: 0 }}>
+        <rect x={-fontSize * 9} y={470 - fontSize * 2.2} width={fontSize * 18} height={fontSize * 3.9} rx="3" />
+        <text x="0" y={470 + fontSize * .05} textAnchor="middle" style={{ fontSize: fontSize * 1.12 }}>WITHIN TOLERANCE</text>
+        <text x="0" y={470 + fontSize * 1.25} textAnchor="middle" style={{ fontSize: fontSize * .7 }}>PREPARED · TO PATTERNMAKER</text>
+      </g>
+    </>}
   </g>
 }
 
@@ -716,13 +710,11 @@ function SheetBlock({ L }: { L: FilmLayout }) {
   </g>
 }
 
-function Gauge({ corrected, active }: { corrected: boolean; active: boolean }) {
+function Gauge() {
   const ticks = [510, 515, 520, 525, 530, 535]
   const x = (mm: number) => 20 + (mm - 510) * 20
-  return <div className="film-gauge" data-active={active}>
-    <svg viewBox="0 0 540 92" role="img" aria-label={corrected
-      ? 'Prepared corrected width 520 millimetres, inside the 515 to 525 millimetre interval.'
-      : 'Prepared export width 530 millimetres, 5 millimetres above the 515 to 525 millimetre interval.'}>
+  return <div className="film-gauge">
+    <svg viewBox="0 0 540 92" aria-hidden="true">
       <rect x={x(515)} y="30" width={x(525) - x(515)} height="22" className="gauge-zone" />
       <path d={'M' + x(510) + ' 41H' + x(535)} className="gauge-axis" />
       {ticks.map((t) => <g key={t}>
@@ -734,10 +726,10 @@ function Gauge({ corrected, active }: { corrected: boolean; active: boolean }) {
     </svg>
     <dl className="film-readout">
       <div><dt>Target</dt><dd>{chestReview.target}</dd></div>
-      <div><dt>Tolerance</dt><dd>{chestReview.tolerance}</dd></div>
-      <div><dt>Prepared export</dt><dd>{corrected ? '520 mm' : chestReview.measured}</dd></div>
-      <div><dt>Deviation</dt><dd>{corrected ? '0 mm' : chestReview.deviation}</dd></div>
-      <div data-status={corrected ? 'ok' : 'hold'}><dt>Status</dt><dd>{corrected ? 'Within tolerance · to patternmaker' : 'HOLD · +5 mm beyond 525'}</dd></div>
+      <div><dt>Tolerance</dt><dd>{chestReview.tolerance} (515–525)</dd></div>
+      <div><dt>Prepared export</dt><dd data-readout="export">{chestReview.measured}</dd></div>
+      <div><dt>Deviation</dt><dd data-readout="deviation">{chestReview.deviation}</dd></div>
+      <div data-readout-status data-status="hold"><dt>Status</dt><dd data-readout="status">HOLD · +5 mm beyond 525</dd></div>
     </dl>
   </div>
 }

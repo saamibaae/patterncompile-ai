@@ -1,3 +1,4 @@
+import './studio/studio.css'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import {
@@ -15,7 +16,8 @@ import {
   SquareDashed,
 } from 'lucide-react'
 import { chestReview, examples, prototypeNotice, reviewCases } from './examples'
-import { DraftingGrid, MobilePieceDrawing, PatternBoard, pieceNumbers, Sketch } from './Illustrations'
+import { pieceNumbers, Sketch } from './Illustrations'
+import { StudioCanvas } from './studio/StudioCanvas'
 import { Inspector } from './Inspector'
 import { ExportPreview, MarkerPreview, VerificationPreview, EmptyDrawing } from './StudioPreviews'
 
@@ -48,6 +50,13 @@ export function Workspace({
   const [piece, setPiece] = useState(0)
   const [stitch, setStitch] = useState(true)
   const [dimensions, setDimensions] = useState(true)
+  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 48rem)').matches)
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 48rem)')
+    const update = () => setCompact(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
   const [inspectorOpen, setInspectorOpen] = useState(false)
   const viewButtons = useRef<Partial<Record<StudioView, HTMLButtonElement>>>({})
   useEffect(() => {
@@ -204,37 +213,20 @@ export function Workspace({
 
               {flagged && (
                 <p className="drawing-alert">
-                  <Info size={15} /> {reviewCases.mismatch.status} · {chestReview.measured} vs {chestReview.target} target, measured flat.
+                  <Info size={15} /> {reviewCases.mismatch.status} · prepared export {chestReview.measured} against {chestReview.target} ± 5, measured flat. Front and back side seams drawn wide, deviation ×4.
                 </p>
               )}
 
-              <div className="board" data-has-pieces={!!pieces}>
-                <DraftingGrid />
+              <div className="board studio-board" data-has-pieces={!!pieces}>
                 {pieces ? (
-                  <>
-                    <div className="canvas-ruler x-ruler" aria-hidden="true">
-                      <span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span><span>600</span>
-                    </div>
-                    <div className="canvas-ruler y-ruler" aria-hidden="true">
-                      <span>0</span><span>100</span><span>200</span><span>300</span><span>400</span>
-                    </div>
-                    <div className="drawing-sheet">
-                      <PatternBoard
-                        labels={pieces}
-                        selected={piece}
-                        stitch={stitch}
-                        dimensions={dimensions}
-                        discrepancy={flagged}
-                      />
-                    </div>
-                    <MobilePieceDrawing
-                      label={pieces[piece]}
-                      selected={piece}
-                      stitch={stitch}
-                      dimensions={dimensions}
-                      discrepancy={flagged}
-                    />
-                  </>
+                  <StudioCanvas
+                    selected={piece}
+                    onSelect={setPiece}
+                    stitch={stitch}
+                    dimensions={dimensions}
+                    discrepancy={flagged}
+                    compact={compact}
+                  />
                 ) : (
                   <EmptyDrawing title={reviewCases.missing.status}>
                     {reviewCases.missing.reason}
@@ -278,7 +270,7 @@ export function Workspace({
             ? 'Piece ' + pieceNumbers[piece] + ' / ' + pieces[piece]
             : views.find(({ id }) => id === view)?.label}
         </span>
-        <span>mm / drawing not to scale</span>
+        <span>mm · drawn to proportion</span>
       </footer>
     </main>
   )
