@@ -40,7 +40,7 @@ export function EvidenceRegister() {
     <span id="architecture" className="press-anchor" aria-hidden="true" />
     <div className="press-wrap">
       <header className="chapter-heading">
-        <p className="press-kicker">06 / 07 <span>Technology and feasibility</span></p>
+        <p className="press-kicker">Technology and feasibility</p>
         <h2 id="research-title">Learn. Compile.<br /><em>Validate. Scale.</em></h2>
         <p>AI proposes. The operator confirms. Deterministic rules compile. Independent verification checks.</p>
       </header>

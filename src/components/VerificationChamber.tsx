@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowUpRight, CircleCheck, CircleHelp, OctagonAlert } from 'lucide-react'
 import { chestReview, reviewCases } from '../examples'
 import type { OpenStudio } from './CompilerSequence'
-import { FlatInk } from './PressDrawings'
+import { FlatInk, PieceInk } from './PressDrawings'
 
 const cases = [
   { id: 'mismatch', button: 'Width discrepancy', title: 'HOLD', reason: reviewCases.mismatch.reason, icon: OctagonAlert },
@@ -56,15 +56,17 @@ export function VerificationChamber({ onOpenStudio }: { onOpenStudio: OpenStudio
         <p className="sr-only" role="status">{review.title}. {review.reason}</p>
         <div className="inspection-grid" key={review.id}>
           <figure className="inspection-drawing">
-            <svg viewBox="0 0 580 292" role="img" aria-label={missing ? 'Front technical flat supplied. Back view missing.' : 'Technical flat with a horizontal measurement guide across the chest.'}>
+            <svg viewBox="0 0 580 292" role="img" aria-label={missing ? 'Front technical flat supplied. Back view missing.' : 'Prepared front cutting piece with a horizontal measurement guide across the finished chest.'}>
               <path d="M32 33h516v223H32Zm0 110h516m-258-110v223" className="plate-guide" />
-              <g transform={missing ? 'translate(30 15) scale(.69)' : 'translate(99 -3) scale(.8)'}><FlatInk /></g>
+              {missing ? <g transform="translate(30 15) scale(.69)"><FlatInk /></g> : <g className="inspection-export" transform="translate(209 16) scale(.84)"><PieceInk piece="front" /></g>}
               {missing ? <g>
                 <rect x="328" y="48" width="186" height="198" className="plate-placeholder" />
                 <path d="m408 128 26 26m0-26-26 26" className="plate-accent" />
                 <text x="420" y="186" textAnchor="middle" className="plate-label copper">BACK VIEW MISSING</text>
               </g> : <g className="inspection-measure">
-                <path d="M219 124v49m143-49v49m-143-24h143m-143 0 8-5m-8 5 8 5m135-5-8-5m8 5-8 5" className="ruler-actual" />
+                <rect className="inspection-aperture" x="216" y="125" width="149" height="48" />
+                <path d="M220 116v66m141-66v66" className="inspection-target" />
+                <path d={accepted ? 'M220 126v46m141-46v46m-141-23h141m-141 0 8-5m-8 5 8 5m133-5-8-5m8 5-8 5' : 'M213 126v46m155-46v46m-155-23h155m-155 0 8-5m-8 5 8 5m147-5-8-5m8 5-8 5'} className="ruler-actual" />
                 <rect x="247" y="134" width="86" height="30" className="plate-label-backing" />
                 <text x="290" y="154" textAnchor="middle" className="plate-label ruler-reading">{accepted ? chestReview.target : chestReview.measured}</text>
               </g>}

@@ -17,7 +17,7 @@ export function CinematicHero() {
         </div>
         <figure className="prologue-artwork">
           <TextileArtwork />
-          <figcaption><strong>Crew-neck knit tee</strong><span>Illustrative textile study</span><span>520 mm finished chest</span></figcaption>
+          <figcaption><strong>Crew-neck knit tee</strong><span>AI-assisted textile illustration</span><span>520 mm finished chest</span></figcaption>
         </figure>
         <p className="premiere-scope">Prepared examples illustrate the proposed path to verified production. Physical validation is planned.</p>
       </div>

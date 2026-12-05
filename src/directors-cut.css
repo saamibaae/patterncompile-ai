@@ -119,16 +119,10 @@
 
 .compiler-section { background-color: #0f191e; }
 .compiler-section .chapter-heading { margin-bottom: 1.8rem; }
-.compiler-sequence { min-height: 342svh; }
 .compiler-frame {
   --progress: 0;
-  --body-open: 0;
-  --sleeve-open: 0;
-  --band-open: 0;
   --seam-detail: 0;
   --inspection-sweep: 0;
-  --flat: 1;
-  --pieces: 0;
   --cues: 0;
   --confirmed: 0;
   --exploded: 0;
@@ -141,30 +135,15 @@
 }
 .compiler-plate { background-image: var(--press-grid); background-size: 24px 24px; }
 .compiler-illustration { display: block; width: 100%; height: clamp(230px, calc(100svh - 300px), 562px); }
-.compiler-flats { opacity: var(--flat); }
 .compiler-viewport { overflow: clip; }
 .compiler-cues { opacity: var(--cues); }
 .compiler-confirmed { opacity: var(--confirmed); }
-.compiler-pieces { opacity: var(--pieces); }
-.compiler-piece {
-  --open: var(--body-open);
-  transform: translate(calc(var(--mx) * var(--open)), calc(var(--my) * var(--open))) rotate(calc(var(--rotation) * var(--open)));
-  transform-origin: 0 0;
-}
-.compiler-piece[data-piece="sleeve"] { --open: var(--sleeve-open); }
-.compiler-piece[data-piece="band"] { --open: var(--band-open); }
-.compiler-piece :is(.plate-seam, .plate-accent, .plate-grain) { opacity: var(--seam-detail); }
 
-.compiler-piece-label, .compiler-pin { opacity: var(--exploded); }
-.compiler-pin { display: none; }
-.compiler-pin rect { fill: #111e24; stroke: var(--press-copper); stroke-width: 1.1; vector-effect: non-scaling-stroke; }
-.compiler-pin text { fill: var(--press-copper); font: 660 25px var(--mono); }
 .compiler-exported { opacity: var(--exported); }
 .compiler-checked { opacity: var(--checked); }
 .compiler-readback { transform: translateY(calc(354px * var(--inspection-sweep))); opacity: calc(1 - var(--inspection-sweep)); }
-.compiler-readback-tip { fill: var(--press-mint); }
 .compiler-copy-stack { display: grid; min-width: 0; }
-.compiler-copy { grid-area: 1 / 1; transition: opacity 160ms ease-out; }
+.compiler-copy { grid-area: 1 / 1; }
 .compiler-copy[aria-hidden="true"] { visibility: hidden; opacity: 0; }
 .compiler-legend { display: none; }
 .compiler-caption { display: grid; grid-template-columns: auto 1fr; gap: .8rem 1.35rem; align-items: start; padding: .85rem 1.15rem; min-height: 97px; border-top: 1px solid var(--press-rule); }
@@ -284,18 +263,12 @@
 .marker-grid { display: grid; grid-template-columns: minmax(0, .76fr) minmax(0, 1.35fr); gap: clamp(1.2rem, 4vw, 4rem); }
 .marker-copy h3 { font: 610 clamp(1.5rem, 3vw, 2.6rem)/1.1 var(--display); margin: .55rem 0 .85rem; letter-spacing: -.045em; }
 .marker-copy p:not(.press-kicker) { color: var(--press-muted); max-width: 40ch; }
-.markers { display: grid; gap: .75rem; align-content: start; }
-.fabric-marker { margin: 0; border: 1px solid #677b7b; background: #101e22; padding: .6rem; }
-.fabric-marker figcaption { font: 550 .75rem var(--mono); color: var(--press-muted); margin: .25rem .72rem; }
-.fabric-marker svg { display: block; width: 100%; height: auto; max-height: min(34svh, 18rem); }
 .marker-hatch { stroke: #89d3b4; stroke-opacity: .38; }
-.marker-remainder { transform-box: fill-box; transform-origin: right center; }
 .marker-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .75rem; padding: .36rem .68rem .18rem; color: var(--press-muted); font: 540 .79rem/1.35 var(--mono); }
 .marker-key > span { display: flex; gap: .4rem; align-items: center; }
 .marker-key svg, .marker-key i { width: 15px; height: 15px; max-height: none; color: var(--press-copper); }
 .marker-key i { border: 1px dashed var(--press-mint); }
 .marker-roll { fill: #243a3e; stroke: #8caaa5; }
-.marker-end { stroke: var(--press-mint); fill: none; stroke-width: 2; stroke-dasharray: 5 4; }
 .impact-reads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.8rem; border-block: 1px solid var(--press-rule); }
 .impact-reads div { padding: .8rem .65rem .8rem 0; }
 .impact-reads div + div { border-left: 1px solid var(--press-rule); padding-left: .65rem; }
@@ -324,22 +297,6 @@
 }
 @keyframes reveal-loop { from { opacity: .4; transform: translateY(6px); } }
 @keyframes grow-bar { from { transform: scaleX(.12); } }
-/* The drawing waits until it fits between the sticky header and the bottom inset. */
-@supports (animation-timeline: view()) and (animation-range: contain 8% contain 74%) and (view-timeline-inset: 1px) {
-  @media (prefers-reduced-motion: no-preference) {
-    .compact-marker .marker-plot { view-timeline: --marker-reveal block; view-timeline-inset: var(--press-top) max(8px, 4svh); }
-    .compact-marker :is(.marker-piece, .marker-remainder) {
-      animation: var(--marker-motion) cubic-bezier(.3, 0, .55, 1) both;
-      animation-timeline: --marker-reveal;
-      animation-range: contain 8% contain 74%;
-    }
-    .compact-marker .marker-piece { --marker-motion: place-piece; }
-    .compact-marker .marker-remainder { --marker-motion: uncover-roll; }
-  }
-}
-@keyframes place-piece { from { transform: translateX(var(--entry-x)); } to { transform: translateX(0); } }
-@keyframes uncover-roll { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
 @media (max-width: 56rem) {
   .site.in-showcase { --press-top: 4.15rem; }
   .in-showcase .mobile-nav-drawer { background: var(--press-deep); }
@@ -348,7 +305,6 @@
   .press-closer h2 { font-size: clamp(3.3rem, 10.7vw, 6.25rem); }
   .premiere-lede { margin-block: 1rem .85rem; }
   .premiere-scope { margin-top: .6rem; }
-  .compiler-sequence { min-height: 285svh; }
   .compiler-illustration { height: auto; max-height: 54svh; }
   .family-art { grid-template-columns: .85fr 14px 2.4fr; }
 }
@@ -369,7 +325,6 @@
   .compiler-caption { padding: .58rem .66rem; grid-template-columns: minmax(0, 1fr); }
   .compiler-caption > .press-kicker { display: none; }
   .compiler-illustration { max-height: min(54svh, calc(100svh - 340px)); transform: scale(1.1); }
-  .compiler-pin { display: inline; }
   .compiler-legend { display: flex; flex-wrap: wrap; gap: .28rem .42rem; margin: .46rem 0 0; padding: 0; list-style: none; }
   .compiler-legend li { border-left: 1px solid var(--press-copper); background: #f6a46e10; padding: .14rem .32rem; color: var(--press-ivory); font: 580 .78rem/1.25 var(--sans); }
   .compiler-caption p:not(.press-kicker) { font-size: .86rem; }

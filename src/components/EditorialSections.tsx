@@ -39,7 +39,7 @@ function SampleRoom() {
     <span id="workflow" className="press-anchor" aria-hidden="true" />
     <div className="press-wrap">
       <header className="chapter-heading">
-        <p className="press-kicker">02 / 07 <span>The sample room</span></p>
+        <p className="press-kicker">The sample room</p>
         <h2 id="sample-title">Every avoidable<br /><em>recut has a cost.</em></h2>
         <p>When a specification or drafting error reaches the cutting table, the sample room can spend another round of fabric and expert time.</p>
       </header>
@@ -87,7 +87,7 @@ function MarketChapter() {
   return <section id="market" className="press-section market-section" aria-labelledby="market-title">
     <div className="press-wrap">
       <header className="chapter-heading">
-        <p className="press-kicker">04 / 07 <span>Market and differentiation</span></p>
+        <p className="press-kicker">Market and differentiation</p>
         <h2 id="market-title">Designed around<br /><em>Bangladesh’s export mix.</em></h2>
       </header>
       <figure className="trade-figure">
@@ -118,7 +118,7 @@ function BusinessChapter() {
   return <section id="business" className="press-section business-section" aria-labelledby="business-title">
     <div className="press-wrap">
       <header className="chapter-heading">
-        <p className="press-kicker">05 / 07 <span>Business and scalability</span></p>
+        <p className="press-kicker">Business and scalability</p>
         <h2 id="business-title">Pilot first.<br /><em>Scale through components.</em></h2>
         <p>Start with knitwear sample rooms and buying-house technical teams. Direct demos and referrals could lead to pilots, then to qualified woven, denim and sweater sample rooms.</p>
       </header>
@@ -133,9 +133,9 @@ function BusinessChapter() {
 
 export function EditorialSections({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
   return <>
-    <SampleRoom />
     <CompilerSequence />
     <VerificationChamber onOpenStudio={onOpenStudio} />
+    <SampleRoom />
     <ComponentGallery />
     <MarketChapter />
     <BusinessChapter />

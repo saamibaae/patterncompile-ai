@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowUpRight, ArrowDownRight, ArrowRight } from 'lucide-react'
 import { complianceDocUrl, eventUrl, repositoryUrl, sdgUrl } from '../links'
@@ -14,30 +14,72 @@ const markerPositions: { piece: Piece; from: number; to: number; y: number }[] =
   { piece: 'band', from: 610, to: 331, y: 92 },
 ]
 
-function Marker({ compact }: { compact?: boolean }) {
-  const hatch = useId()
-  return <figure className={compact ? 'fabric-marker compact-marker' : 'fabric-marker'}>
-    <figcaption>{compact ? 'B / More compact arrangement' : 'A / Baseline arrangement'}</figcaption>
-    <svg className="marker-plot" viewBox="0 11 722 190" role="img" aria-label={(compact ? 'The same five pieces grouped closer along the roll.' : 'Five pieces spread along the fabric roll.') + ' Fixed grain direction and visible gaps between pieces.'}>
+type Arrangement = 'scroll' | 'baseline' | 'compact'
+
+const motionQuery = '(prefers-reduced-motion: no-preference)'
+function subscribeToMotion(onChange: () => void) {
+  const motion = window.matchMedia(motionQuery)
+  motion.addEventListener('change', onChange)
+  return () => motion.removeEventListener('change', onChange)
+}
+function hasScrollMotion() {
+  return window.matchMedia(motionQuery).matches &&
+    CSS.supports('animation-timeline: view()') &&
+    CSS.supports('animation-range: contain 4% contain 75%') &&
+    typeof CSS.registerProperty === 'function'
+}
+
+function MarkerFilm() {
+  const id = useId()
+  const [arrangement, setArrangement] = useState<Arrangement>('scroll')
+  const automatic = useSyncExternalStore(subscribeToMotion, hasScrollMotion)
+  const shown = !automatic && arrangement === 'scroll' ? 'baseline' : arrangement
+  const options: { id: Arrangement; name: string }[] = [
+    { id: 'scroll', name: 'Follow scroll' },
+    { id: 'baseline', name: 'Baseline' },
+    { id: 'compact', name: 'More compact' },
+  ]
+
+  return <figure className="marker-film" data-arrangement={shown} data-scroll-motion={automatic}>
+    <svg className="marker-plot" viewBox="0 0 722 221" role="img" aria-label="Prepared baseline and more compact placements of the same five pattern pieces, with unchanged grain direction and roll width.">
       <defs>
-        <pattern id={hatch} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <pattern id={id + '-roll'} width="6" height="6" patternUnits="userSpaceOnUse">
+          <path d="M6 0H0V6" fill="none" stroke="#b0c8b4" strokeOpacity=".2" />
+        </pattern>
+        <pattern id={id + '-hatch'} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
           <path className="marker-hatch" d="M0 0V8" />
         </pattern>
       </defs>
       <path className="marker-roll" d="M21 21H700V191H21Z" />
-      {compact && <rect className="marker-remainder" x="428" y="21" width="271" height="170" fill={'url(#' + hatch + ')'} />}
-      <path className="plate-guide" d="M21 185H700m-678-160h676M21 105H700" />
+      <path d="M21 21H700V191H21Z" fill={'url(#' + id + '-roll)'} />
+      <path className="marker-selvedge" d="M21 28h679M21 184h679M21 21v170M700 21v170" />
+      <g className="marker-spaces">
+        <path d="M133 30h72v152h-72zM312 30h60v152h-60zM580 30h26v152h-26z" fill={'url(#' + id + '-hatch)'} />
+      </g>
+      <rect className="marker-free-length" x="428" y="24" width="271" height="164" fill={'url(#' + id + '-hatch)'} />
+      <path className="plate-guide" d="M21 105H700" />
       {markerPositions.map(({ piece, from, to, y }, index) =>
-        <g key={index} transform={'translate(' + (compact ? to : from) + ' ' + y + ')'}>
-          <g className="marker-piece" style={{ '--entry-x': (from - to) + 'px' } as CSSProperties}><g transform="scale(.45)"><PieceInk piece={piece} /></g></g>
+        <g key={index} transform={'translate(' + from + ' ' + y + ')'}>
+          <g className="marker-shift" style={{ '--travel': (to - from) + 'px' } as CSSProperties}>
+            <g transform="scale(.45)"><PieceInk piece={piece} /></g>
+          </g>
         </g>,
       )}
-      <path className={compact ? "marker-end marker-piece" : "marker-end"} style={{ '--entry-x': '271px' } as CSSProperties} d={compact ? 'M428 21v170' : 'M699 21v170'} />
+      <g className="marker-cut-edge">
+        <path d="M699 18v184m-4 0h8" />
+      </g>
+      <path className="marker-length-reference" d="M21 204H700" />
+      <path className="marker-occupied-length" d="M21 204H699" />
     </svg>
-    <div className="marker-key">
-      <span><ArrowRight size={15} aria-hidden="true" /> Roll length</span>
-      {compact ? <span><i aria-hidden="true" /> Unoccupied roll</span> : <span>Same width and grain</span>}
-    </div>
+    <figcaption>
+      <div className="marker-key">
+        <span><ArrowRight size={15} aria-hidden="true" /> Occupied roll length</span>
+        <span><i aria-hidden="true" /> Unoccupied fabric</span>
+      </div>
+      <div className="marker-controls press-switch" role="group" aria-label="Choose a prepared cutting layout">
+        {options.filter(option => automatic || option.id !== 'scroll').map(option => <button type="button" key={option.id} aria-pressed={shown === option.id} onClick={() => setArrangement(option.id)}>{option.name}</button>)}
+      </div>
+    </figcaption>
   </figure>
 }
 
@@ -47,7 +89,7 @@ export function Sustainability() {
       <span id="sustainability" className="press-anchor" aria-hidden="true" />
       <div className="press-wrap">
         <header className="chapter-heading">
-          <p className="press-kicker">07 / 07 <span>UN SDG 12.5</span></p>
+          <p className="press-kicker">UN SDG 12.5</p>
           <h2 id="impact-title">Prevent avoidable waste<br /><em>before the first cut.</em></h2>
           <p>Catch specification and drafting errors before sampling. Measure sample-room waste in a matched pilot and examine bulk-cutting layouts in a separate future study.</p>
         </header>
@@ -58,7 +100,7 @@ export function Sustainability() {
             <p>Two prepared placements illustrate the objective. The width, piece count and grain direction are fixed, and spaces between pieces are visible. The diagrams are schematic.</p>
             <a className="press-link" href={sdgUrl}>UN Target 12.5 <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>
-          <div className="markers"><Marker /><Marker compact /></div>
+          <MarkerFilm />
         </div>
         <dl className="impact-reads">
           <div><dt>Sample acceptance</dt><dd>First-pass acceptance and physical revisions.</dd></div>
@@ -78,7 +120,7 @@ export function Sustainability() {
         </div>
         <figure className="proof-poster">
           <ProofArtwork />
-          <figcaption><strong>Before the first cut</strong><span>Illustrative inspection · physical validation planned</span></figcaption>
+          <figcaption><strong>Before the first cut</strong><span>AI-assisted illustration · physical validation planned</span></figcaption>
         </figure>
       </div>
     </section>
