@@ -154,6 +154,8 @@ export function GarmentFilm({ onOpenStudio }: Props) {
   const [reduced, setReduced] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const beatRef = useRef(0)
+  /** True once scroll has passed the record act, so the film resuming at the tee belongs to the flats. */
+  const pastBench = useRef(false)
   const progressRef = useRef(0)
   const annotations = useMemo(() => flatAnnotations(L), [L])
 
@@ -414,7 +416,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     // After the six stations the film resumes at the stitched tee; that moment already belongs to
     // the flats that follow, so the garment caption (shown before the stations) is not repeated.
     const at = beatAt(p)
-    const next = at === 1 && p > P_AT + 1e-6 ? 2 : at
+    const next = at === 1 && (p > P_AT + 1e-6 || pastBench.current) ? 2 : at
     if (next !== beatRef.current) {
       beatRef.current = next
       setBeat(next)
@@ -425,6 +427,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
   const paintAll = useCallback((P: number) => {
     const root = stage.current
     if (!root) return
+    pastBench.current = P > uToGlobal(0.5)
     paint(toFilm(P))
     root.style.setProperty('--p', P.toFixed(4))
     const act = paintAscension(root, P)
