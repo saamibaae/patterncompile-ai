@@ -1,0 +1,743 @@
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { chestReview } from '../examples'
+import {
+  anchors, backCut, backRib, backSeam, bandCloth, bandCut, draftDetail, frontCut, frontSeam, morph,
+  sleeveCloth, sleeveCut, sleeveSeamline, stitches, toPath,
+  type Outline, type Pt,
+} from './geometry'
+import { layouts, tallQuery, type FilmLayout, type PieceId, type Pose } from './layouts'
+import { acts, beatAt, beatRest, beats, clamp, mix, ramp, T, track, trackVec } from './timeline'
+
+/** Visual exaggeration of the +5 mm per-side export deviation, labelled on screen. */
+const EXAGGERATE = 4
+const SIDE_DEVIATION = 5 * EXAGGERATE // +5 mm per side, drawn x4
+
+interface PieceSpec {
+  id: PieceId
+  label: string
+  cut: string
+  cloth: Outline
+  clothAnchor: Pt
+  paper: (e: number) => Outline
+  paperAnchor: Pt
+  mirror?: boolean
+  explode: readonly [number, number, number]
+  roll: number
+  arc: readonly [number, number]
+}
+
+const pieces: PieceSpec[] = [
+  { id: 'back', label: '02 BACK', cut: 'CUT 1 · SINGLE JERSEY', cloth: backSeam(), clothAnchor: anchors.body, paper: () => backCut, paperAnchor: anchors.body, explode: [0, -10, -170], roll: 6, arc: [10, -40] },
+  { id: 'front', label: '01 FRONT', cut: 'CUT 1 · SINGLE JERSEY', cloth: frontSeam(), clothAnchor: anchors.body, paper: (e) => frontCut(e), paperAnchor: anchors.body, explode: [0, 0, 0], roll: -6, arc: [-20, -30] },
+  { id: 'left', label: '03 SLEEVE', cut: 'CUT 2 · PAIR', cloth: sleeveCloth, clothAnchor: anchors.sleeveCloth, paper: () => sleeveCut, paperAnchor: anchors.sleeveCut, explode: [-150, -30, 90], roll: -24, arc: [20, -60] },
+  { id: 'right', label: '03 SLEEVE', cut: 'CUT 2 · PAIR', cloth: sleeveCloth, clothAnchor: anchors.sleeveCloth, paper: () => sleeveCut, paperAnchor: anchors.sleeveCut, mirror: true, explode: [150, -30, 90], roll: 24, arc: [30, 10] },
+  { id: 'band', label: '04 NECKBAND', cut: 'CUT 1 · RIB', cloth: bandCloth, clothAnchor: anchors.bandCloth, paper: () => bandCut, paperAnchor: anchors.bandCut, explode: [0, -150, 190], roll: 18, arc: [60, -40] },
+]
+
+const captions = [
+  { kicker: '01 · Garment', title: 'Read how it is built.', body: 'A knit tee is a few cut pieces joined by seams. Shoulder, armhole, neckband and hem stitching show its construction.' },
+  { kicker: '02 · Inputs', title: 'Front and back, as technical flats.', body: 'The workflow starts from paired flats. A front view alone cannot establish the back neckline or hidden construction.' },
+  { kicker: '03 · AI proposal', title: 'The model proposes. A person decides.', body: 'A frozen vision model would suggest visible attributes: rib neckband, short set-in sleeves, twin-needle hem. Material comes from the measured profile, never from the drawing. These highlights are prepared.' },
+  { kicker: '04 · Confirmation', title: 'The operator confirms the numbers.', body: 'Finished measurements come from the buyer’s specification and are confirmed by a person. Missing or conflicting values stop the job for review.' },
+  { kicker: '05 · Decomposition', title: 'Separate the cutting pieces.', body: 'A typed garment recipe names every component: front, back, a pair of set-in sleeves and a rib neckband.' },
+  { kicker: '06 · Compilation', title: 'Each component becomes a pattern piece.', body: 'Deterministic rules would draft each piece from the confirmed recipe. The folded sleeve opens around its cap and the rib straightens into a strip. The paths shown are pre-drawn.' },
+  { kicker: '07 · Drafting detail', title: 'Seams, notches and grain.', body: 'Each piece carries a seam allowance, matching notches (single at the front armhole, double at the back) and a grainline for cutting.' },
+  { kicker: '08 · Pattern sheet', title: 'One sheet you can inspect.', body: 'Proposed outputs: versioned JSON, editable SVG and an actual-size tiled PDF with a 100 mm calibration square.' },
+  { kicker: '09 · Independent check', title: 'Generated is not the same as ready.', body: 'A separate verifier would read the exported geometry back against the confirmed specification. Here the prepared export is too wide at the chest, so the pattern is held before any fabric is cut.' },
+  { kicker: '10 · Prepared correction', title: 'Corrected, then handed to a person.', body: 'In this prepared example the side seams return to 520 mm, inside the 515–525 mm interval. A digital pass is not physical proof: patternmaker approval and a sewn, measured sample still follow.' },
+] as const
+
+const rgb = (a: readonly number[], b: readonly number[], t: number) =>
+  'rgb(' + a.map((v, i) => Math.round(mix(v, b[i], t))).join(' ') + ')'
+const INK_DARK = [233, 223, 200] as const
+const INK_PAPER = [28, 42, 34] as const
+const PANEL_DARK = [44, 74, 57] as const
+const PANEL_PAPER = [251, 247, 237] as const
+
+function garmentPose(p: number, L: FilmLayout): Pose {
+  const [x, y, s] = trackVec(p, [
+    [0, [L.hero.x, L.hero.y, L.hero.s]],
+    [T.flatsIn[0], [L.hero.x, L.hero.y, L.hero.s]],
+    [T.flatsIn[1], [L.flatFront.x, L.flatFront.y, L.flatFront.s]],
+    [T.flatsOut[0], [L.flatFront.x, L.flatFront.y, L.flatFront.s]],
+    [T.flatsOut[1], [L.explode.x, L.explode.y, L.explode.s]],
+  ])
+  return { x, y, s }
+}
+
+const toWorld = (G: Pose, gx: number, gy: number) => [G.x + gx * G.s, G.y + (gy - 340) * G.s] as const
+const fmt = (n: number) => String(Math.round(n * 10) / 10)
+
+/** Leader-line callouts and dimensions on the technical flats, in world units. */
+function flatAnnotations(L: FilmLayout) {
+  const F = L.flatFront
+  const B = L.flatBack
+  const tall = L.name === 'tall'
+  const pt = (g: Pose, x: number, y: number) => toWorld(g, x, y)
+  const leader = (from: readonly [number, number], to: readonly [number, number]) => 'M' + fmt(from[0]) + ' ' + fmt(from[1]) + 'L' + fmt(to[0]) + ' ' + fmt(to[1])
+  const neck = pt(F, 40, 100)
+  const sleeve = pt(F, -300, 200)
+  const hem = pt(F, 120, 656)
+  const backNeck = pt(B, 0, 22)
+  const callouts = [
+    { at: neck, label: 'RIB NECKBAND', to: tall ? [neck[0] + 120, neck[1] - 46] as const : [neck[0] + 150, neck[1] - 92] as const, anchor: 'start' as const },
+    { at: sleeve, label: 'SHORT SET-IN SLEEVE', to: tall ? [sleeve[0] + 4, sleeve[1] + 74] as const : [sleeve[0] - 10, sleeve[1] + 168] as const, anchor: 'start' as const },
+    { at: hem, label: 'TWIN-NEEDLE HEM', to: tall ? [hem[0] + 64, hem[1] + 22] as const : [hem[0] + 60, hem[1] + 70] as const, anchor: 'start' as const },
+    { at: backNeck, label: 'BACK NECK · BACK VIEW ONLY', to: tall ? [backNeck[0] + 90, backNeck[1] + 30] as const : [backNeck[0] + 40, backNeck[1] - 110] as const, anchor: tall ? 'start' as const : 'middle' as const },
+  ]
+  const chestY = pt(F, 0, 300)[1]
+  const chestL = pt(F, -260, 300)[0]
+  const chestR = pt(F, 260, 300)[0]
+  const lenX = pt(F, -330, 0)[0]
+  const hps = pt(F, -100, 6)
+  const hemY = pt(F, 0, 680)[1]
+  const sa = pt(F, 242, 17)
+  const sb = pt(F, 427, 115.5)
+  const tick = 6
+  return {
+    callouts: callouts.map(({ at, to, label, anchor }) => ({
+      d: leader(at, to) + 'h' + (anchor === 'start' ? 6 : 0),
+      dot: at, text: to, label, anchor,
+    })),
+    dims: [
+      { d: 'M' + fmt(chestL) + ' ' + fmt(chestY) + 'H' + fmt(chestR) + 'M' + fmt(chestL) + ' ' + fmt(chestY - tick) + 'v' + tick * 2 + 'M' + fmt(chestR) + ' ' + fmt(chestY - tick) + 'v' + tick * 2,
+        label: '520 ± 5', x: (chestL + chestR) / 2, y: chestY - 8 },
+      { d: 'M' + fmt(lenX) + ' ' + fmt(hps[1]) + 'V' + fmt(hemY) + 'M' + fmt(lenX - tick) + ' ' + fmt(hps[1]) + 'H' + fmt(hps[0]) + 'M' + fmt(lenX - tick) + ' ' + fmt(hemY) + 'h' + tick * 2,
+        label: '680', x: lenX - 8, y: (hps[1] + hemY) / 2, vertical: true },
+      { d: 'M' + fmt(sa[0]) + ' ' + fmt(sa[1]) + 'L' + fmt(sb[0]) + ' ' + fmt(sb[1]),
+        label: '210', x: (sa[0] + sb[0]) / 2 + 6, y: (sa[1] + sb[1]) / 2 - 8 },
+    ],
+  }
+}
+
+interface Props { onOpenStudio: () => void }
+
+export function GarmentFilm({ onOpenStudio }: Props) {
+  const uid = useId().replace(/:/g, '')
+  const section = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const [layoutName, setLayoutName] = useState<'wide' | 'tall'>(() =>
+    typeof window !== 'undefined' && window.matchMedia(tallQuery).matches ? 'tall' : 'wide')
+  const L = layouts[layoutName]
+  const [beat, setBeat] = useState(0)
+  const [reduced, setReduced] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const beatRef = useRef(0)
+  const progressRef = useRef(0)
+  const annotations = useMemo(() => flatAnnotations(L), [L])
+
+  const paint = useCallback((p: number) => {
+    const root = stage.current
+    if (!root) return
+    progressRef.current = p
+    const q = (sel: string) => root.querySelector(sel) as (HTMLElement & SVGElement) | null
+    const qa = (sel: string) => root.querySelectorAll<SVGElement>(sel)
+
+    const cam = trackVec(p, L.camera.map(([at, box]) => [at, box] as const))
+    const vb = cam.map(fmt).join(' ')
+    qa('svg[data-world]').forEach((svg) => svg.setAttribute('viewBox', vb))
+
+    const ex = track(p, T.explode)
+    const light = track(p, T.light)
+    const rig = q('[data-rig]')
+    if (rig) rig.style.transform = ex > .001 ? 'rotateX(' + fmt(52 * ex) + 'deg) rotateZ(' + fmt(-20 * ex) + 'deg)' : ''
+    root.style.setProperty('--light', fmt(light))
+    root.style.setProperty('--p', p.toFixed(4))
+    root.dataset.light = light > .5 ? 'paper' : 'dark'
+
+    const G = garmentPose(p, L)
+    const gT = 'translate(' + fmt(G.x) + ' ' + fmt(G.y) + ') scale(' + G.s.toFixed(4) + ') translate(0 -340)'
+    qa('[data-garment-space]').forEach((g) => g.setAttribute('transform', gT))
+
+    const fabric = track(p, T.fabricOut)
+    const ink = rgb(INK_DARK, INK_PAPER, light)
+    const panel = rgb(PANEL_DARK, PANEL_PAPER, light)
+    const panelOpacity = track(p, [[0, 0], [.36, 0], [.43, .9], [.5, .9], [.585, 1]])
+    const outlineOpacity = track(p, [[0, 0], [.125, 0], [.18, 1]])
+    const hold = ramp(p, ...T.hold)
+    const corrected = ramp(p, ...T.correct)
+    const e = SIDE_DEVIATION * (1 - corrected)
+    const detail = ramp(p, ...T.detail)
+
+    for (const piece of pieces) {
+      const group = q(`[data-piece="${piece.id}"]`)
+      const layer = q(`[data-layer="${piece.id}"]`)
+      if (!group || !layer) continue
+      const [fa, fb] = T.flights[piece.id]
+      const f = ramp(p, fa, fb)
+      const lift = Math.sin(Math.PI * f)
+      const [edx, edy, ez] = piece.explode
+      const ax = (piece.mirror ? -piece.clothAnchor[0] : piece.clothAnchor[0]) + edx * ex
+      const ay = piece.clothAnchor[1] + edy * ex
+      const [wx, wy] = toWorld(G, ax, ay)
+      const target = L.table[piece.id]
+      const x = mix(wx, target.x, f) + piece.arc[0] * lift
+      const y = mix(wy, target.y, f) + piece.arc[1] * lift
+      const s = mix(G.s, target.s, f)
+      group.setAttribute('transform', 'translate(' + fmt(x) + ' ' + fmt(y) + ') rotate(' + fmt(piece.roll * lift) + ') scale(' + ((piece.mirror ? -s : s).toFixed(4)) + ' ' + s.toFixed(4) + ')')
+      layer.style.transform = ez * ex ? 'translateZ(' + fmt(ez * ex) + 'px)' : ''
+      const d = morph(piece.cloth, piece.clothAnchor, piece.paper(piece.id === 'front' ? e : 0), piece.paperAnchor, f)
+      group.querySelectorAll('[data-shape]').forEach((path) => path.setAttribute('d', d))
+      const fabricPath = group.querySelector<SVGGElement>('[data-fabric]')
+      if (fabricPath) fabricPath.style.opacity = fmt(fabric)
+      const panelPath = group.querySelector<SVGPathElement>('[data-panel]')
+      if (panelPath) {
+        panelPath.style.fill = panel
+        panelPath.style.fillOpacity = fmt(panelOpacity)
+        panelPath.style.stroke = ink
+        panelPath.style.strokeOpacity = fmt(outlineOpacity)
+      }
+      const shadow = group.querySelector<SVGPathElement>('[data-paper-shadow]')
+      if (shadow) shadow.style.opacity = fmt(light * f * .9)
+      const tag = group.querySelector<SVGGElement>('[data-explode-tag]')
+      if (tag) tag.style.opacity = fmt(ramp(ex, .6, 1) * (1 - ramp(f, 0, .2)))
+      const det = group.querySelector<SVGGElement>('[data-detail]')
+      if (det) det.style.opacity = fmt(detail * f)
+    }
+
+    // Exported front outline, its seamline, and the verification overlay.
+    const front = q('[data-piece="front"]')
+    if (front) {
+      const seam = front.querySelector('[data-front-seam]')
+      if (seam) seam.setAttribute('d', toPath(frontSeam(e), 0, 340))
+      const verify = front.querySelector<SVGGElement>('[data-verify]')
+      if (verify) {
+        verify.style.opacity = fmt(ramp(p, .745, .775))
+        const over = front.querySelector('[data-over]')
+        if (over) over.setAttribute('d', 'M260 280H' + fmt(260 + e) + 'V680H260ZM-260 280H' + fmt(-260 - e) + 'V680H-260Z')
+        const line = front.querySelector('[data-chest-line]')
+        if (line) line.setAttribute('d', 'M' + fmt(-260 - e) + ' 300H' + fmt(260 + e) + 'M' + fmt(-260 - e) + ' 284v32M' + fmt(260 + e) + ' 284v32')
+        const value = front.querySelector('[data-chest-value]')
+        if (value) value.textContent = Math.round(520 + 2 * e / EXAGGERATE) + ' MM'
+        const stampHold = front.querySelector<SVGGElement>('[data-stamp="hold"]')
+        const stampOk = front.querySelector<SVGGElement>('[data-stamp="ok"]')
+        const landH = ramp(p, .78, .8) * (1 - ramp(p, .875, .9))
+        const landOk = ramp(p, .92, .945)
+        const stamp = (el: SVGGElement | null, t: number) => {
+          if (!el) return
+          el.style.opacity = fmt(t)
+          el.setAttribute('transform', 'translate(0 470) scale(' + (1.22 - .22 * t).toFixed(3) + ') translate(0 -470)')
+        }
+        stamp(stampHold, landH)
+        stamp(stampOk, landOk)
+      }
+    }
+    root.style.setProperty('--gauge', fmt(530 - 10 * corrected))
+    root.style.setProperty('--hold', fmt(hold))
+
+    // Back technical flat slides out from behind the garment, then returns.
+    const bf = q('[data-backflat]')
+    if (bf) {
+      const [bx, by, bs] = trackVec(p, [
+        [T.flatsIn[0], [L.hero.x, L.hero.y, L.hero.s]],
+        [T.flatsIn[1], [L.flatBack.x, L.flatBack.y, L.flatBack.s]],
+        [T.flatsOut[0], [L.flatBack.x, L.flatBack.y, L.flatBack.s]],
+        [T.flatsOut[1], [L.explode.x, L.explode.y, L.explode.s]],
+      ])
+      bf.setAttribute('transform', 'translate(' + fmt(bx) + ' ' + fmt(by) + ') scale(' + bs.toFixed(4) + ') translate(0 -340)')
+      bf.style.opacity = fmt(track(p, [[T.flatsIn[0], 0], [T.flatsIn[0] + .03, 1], [T.flatsOut[0] + .03, 1], [T.flatsOut[1], 0]]))
+    }
+
+    // Stitching: a copper needle pass, then the stitched lines it leaves.
+    const sd = ramp(p, ...T.stitchDraw)
+    const stitchOut = 1 - ramp(p, .375, .41)
+    const needle = q('[data-needle]')
+    if (needle) {
+      needle.style.strokeDashoffset = fmt(1 - sd)
+      needle.style.opacity = fmt(track(p, [[.055, 0], [.065, 1], [.125, 1], [.15, 0]]))
+    }
+    const stitched = q('[data-stitched]')
+    if (stitched) {
+      stitched.style.opacity = fmt(ramp(p, .07, .125) * stitchOut)
+      stitched.style.stroke = ink
+    }
+    const sweep = q('[data-sweep]')
+    if (sweep) sweep.setAttribute('transform', 'translate(' + fmt(mix(-700, 700, ramp(p, .04, .13))) + ' 0) skewX(-18)')
+    const guides = q('[data-hero-guides]')
+    if (guides) guides.style.opacity = fmt(1 - ramp(p, .03, .07))
+    const fabricLight = qa('[data-fabric] [filter]')
+    fabricLight.forEach((g) => { (g as SVGGElement).style.display = fabric > .01 ? '' : 'none' })
+    const floor = q('[data-floor]')
+    if (floor) floor.style.opacity = fmt(1 - ramp(p, .12, .18))
+
+    const callouts = q('[data-callouts]')
+    if (callouts) callouts.style.opacity = fmt(ramp(p, ...T.callouts) * (1 - ramp(p, .288, .305)))
+    const dims = q('[data-dims]')
+    if (dims) {
+      const dd = ramp(p, ...T.dims)
+      dims.style.opacity = fmt(Math.min(1, dd * 3) * (1 - ramp(p, .36, .385)))
+      dims.style.setProperty('--draw', fmt(1 - dd))
+    }
+    const sheet = q('[data-sheet]')
+    if (sheet) sheet.style.opacity = fmt(ramp(p, ...T.sheet) * (1 - ramp(p, .745, .77) * (1 - ramp(p, .95, .985))))
+    const grid = q('[data-sheet-grid]')
+    if (grid) grid.style.opacity = fmt(light)
+
+    const next = beatAt(p)
+    if (next !== beatRef.current) {
+      beatRef.current = next
+      setBeat(next)
+    }
+  }, [L])
+
+  // Track the layout and motion preference.
+  useEffect(() => {
+    const tall = window.matchMedia(tallQuery)
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onTall = () => setLayoutName(tall.matches ? 'tall' : 'wide')
+    const onMotion = () => setReduced(motion.matches)
+    tall.addEventListener('change', onTall)
+    motion.addEventListener('change', onMotion)
+    return () => {
+      tall.removeEventListener('change', onTall)
+      motion.removeEventListener('change', onMotion)
+    }
+  }, [])
+
+  // Without pinning, chapter links still open their stage.
+  useEffect(() => {
+    if (!reduced) return
+    const open = () => {
+      const target = { '#studio-reveal': 2, '#review': 9, '#overview': 0 }[window.location.hash]
+      if (target === undefined) return
+      beatRef.current = target
+      setBeat(target)
+      paint(beatRest[target])
+    }
+    open()
+    window.addEventListener('hashchange', open)
+    return () => window.removeEventListener('hashchange', open)
+  }, [reduced, paint])
+
+  // Scroll-linked painting.
+  useLayoutEffect(() => {
+    const el = section.current
+    const st = stage.current
+    if (!el || !st) return
+    if (reduced) {
+      paint(beatRest[beatRef.current])
+      return
+    }
+    let raf = 0
+    let last = -1
+    let near = true
+    const measure = () => {
+      raf = 0
+      if (!near) return
+      const rect = el.getBoundingClientRect()
+      const span = Math.max(1, el.offsetHeight - st.offsetHeight)
+      const p = clamp(-rect.top / span)
+      if (Math.abs(p - last) < 1e-5) return
+      last = p
+      paint(p)
+    }
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(measure) }
+    const io = new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting
+      if (near) schedule()
+    }, { rootMargin: '200px 0px' })
+    io.observe(el)
+    last = -1
+    measure()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(raf)
+      io.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [paint, reduced])
+
+  function seek(target: number) {
+    const index = Math.max(0, Math.min(captions.length, target))
+    if (reduced) {
+      beatRef.current = index
+      setBeat(index)
+      paint(beatRest[index])
+      return
+    }
+    const el = section.current
+    const st = stage.current
+    if (!el || !st) return
+    const span = el.offsetHeight - st.offsetHeight
+    const top = el.getBoundingClientRect().top + window.scrollY + span * beatRest[index]
+    window.scrollTo({ top, behavior: Math.abs(top - window.scrollY) > window.innerHeight * 3 ? 'instant' : 'smooth' })
+  }
+
+  const world = L.world
+  const viewBox = '0 0 ' + world[0] + ' ' + world[1]
+  const svgProps = { 'data-world': true, viewBox, preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': true, focusable: false } as const
+  const lbl = L.lbl
+  const holdActive = beat >= 9
+  const correctedBeat = beat >= 10
+  const actIndex = acts.reduce((active, act, index) => beat >= act.beat ? index : active, 0)
+
+  return (
+    <>
+      <section
+        id="overview"
+        ref={section}
+        className={'film' + (reduced ? ' film-reduced' : '')}
+        aria-labelledby="hero-heading"
+        data-layout={L.name}
+      >
+        <span id="home" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: 0 }} />
+        <span id="studio-reveal" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: beats[2] + .01 }} />
+        <span id="review" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: beats[9] + .01 }} />
+
+        <div className="film-stage" ref={stage} data-beat={beat} data-light="dark">
+          <div className="film-room" aria-hidden="true">
+            <div className="film-lamp" />
+            <div className="film-paper" />
+          </div>
+
+          <div className="film-art">
+            <div className="film-rig" data-rig>
+              <div className="film-layer" data-layer="floor">
+                <svg {...svgProps}>
+                  <defs>
+                    <radialGradient id={uid + 'floor'}><stop stopColor="#020604" stopOpacity=".78" /><stop offset="1" stopColor="#020604" stopOpacity="0" /></radialGradient>
+                    <pattern id={uid + 'grid'} width="29" height="29" patternUnits="userSpaceOnUse">
+                      <path d="M29 0H0V29" fill="none" stroke="#b7ae98" strokeOpacity=".5" strokeWidth=".6" />
+                    </pattern>
+                    <pattern id={uid + 'gridMajor'} width="145" height="145" patternUnits="userSpaceOnUse">
+                      <path d="M145 0H0V145" fill="none" stroke="#9a907a" strokeOpacity=".55" strokeWidth=".9" />
+                    </pattern>
+                  </defs>
+                  <g data-sheet-grid style={{ opacity: 0 }}>
+                    <rect x={-world[0]} y={-world[1]} width={world[0] * 3} height={world[1] * 3} fill={'url(#' + uid + 'grid)'} />
+                    <rect x={-world[0]} y={-world[1]} width={world[0] * 3} height={world[1] * 3} fill={'url(#' + uid + 'gridMajor)'} />
+                  </g>
+                  <g data-floor>
+                    <g data-garment-space>
+                      <ellipse cx="0" cy="712" rx="430" ry="34" fill={'url(#' + uid + 'floor)'} />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+
+              <div className="film-layer" data-layer="backflat">
+                <svg {...svgProps}>
+                  <g data-backflat style={{ opacity: 0 }} className="film-flat-ink">
+                    <path d={toPath(backSeam())} />
+                    <path d={toPath(sleeveCloth)} />
+                    <path d={toPath(sleeveCloth)} transform="scale(-1 1)" />
+                    <path d={backRib} className="film-rib" />
+                    <path d="M-100 6C-96 30 96 30 100 6" />
+                    <path d={stitches.hem + stitches.sleeveHems} className="film-stitch-line" />
+                    <text x="0" y="760" textAnchor="middle" className="film-lbl" style={{ fontSize: lbl / L.flatBack.s }}>BACK VIEW</text>
+                  </g>
+                </svg>
+              </div>
+
+              {pieces.map((piece) => (
+                <div className="film-layer" data-layer={piece.id} key={piece.id}>
+                  <svg {...svgProps}>
+                    <FabricDefs uid={uid + piece.id} clip={piece.id === 'front' ? uid + 'clip' : undefined} />
+                    <g data-piece={piece.id}>
+                      <path data-shape data-paper-shadow className="film-paper-shadow" transform="translate(7 11)" style={{ opacity: 0 }} />
+                      <g data-fabric>
+                        <path data-shape fill={'url(#' + uid + piece.id + (piece.id === 'band' ? 'rib' : piece.id === 'back' ? 'back' : piece.id === 'front' ? 'jersey' : 'sleeve') + ')'} />
+                        <path data-shape fill={'url(#' + uid + piece.id + 'knit)'} opacity=".55" />
+                        <FabricLight piece={piece.id} uid={uid + piece.id} />
+                      </g>
+                      <path data-shape data-panel className="film-panel" style={{ fillOpacity: 0, strokeOpacity: 0 }} />
+                      <g data-explode-tag style={{ opacity: 0 }}>
+                        <text className="film-lbl film-tag" x={piece.mirror ? 0 : 0} y={piece.id === 'band' ? -70 : -230}
+                          transform={piece.mirror ? 'scale(-1 1)' : undefined} textAnchor="middle" style={{ fontSize: lbl / L.explode.s }}>{piece.label}</text>
+                      </g>
+                      <PieceDetail piece={piece} fontSize={lbl / L.table[piece.id].s} />
+                      {piece.id === 'front' && <Verification fontSize={(L.name === 'tall' ? 9.5 : lbl) / L.table.front.s} />}
+                    </g>
+                  </svg>
+                </div>
+              ))}
+
+              <div className="film-layer" data-layer="ink">
+                <svg {...svgProps}>
+                  <g data-garment-space>
+                    <g data-hero-guides className="film-hero-guides">
+                      <path d="M0-70V770M-470 300h-40M470 300h40M-500 -60v24h24M500 -60v24h-24M-500 740v-24h24M500 740v-24h-24" className="film-guide" />
+                      <path d="M-260 236v34M260 236v34M-260 253H260M-250 247l-10 6 10 6M250 247l10 6-10 6" className="film-caliper" />
+                      <rect x="-56" y="236" width="112" height="34" rx="3" className="film-caliper-box" />
+                      <text x="0" y="259" textAnchor="middle" className="film-lbl film-caliper-lbl" style={{ fontSize: lbl / L.hero.s }}>520 MM</text>
+                      <text x="-500" y="-74" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>FRONT · FINISHED GARMENT</text>
+                      <text x="500" y="-74" textAnchor="end" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>SINGLE JERSEY · RIB</text>
+                    </g>
+                    <g data-needle className="film-needle">
+                      {Object.entries(stitches).filter(([key]) => key !== 'ribTicks' && key !== 'centre').map(([key, d]) =>
+                        <path key={key} d={d} pathLength={1} />)}
+                    </g>
+                    <g data-stitched className="film-stitched" style={{ opacity: 0 }}>
+                      <path d={stitches.shoulders + stitches.armholes + stitches.neckSeam} className="film-stitch-line" />
+                      <path d={stitches.hem + stitches.sleeveHems} className="film-stitch-line" />
+                      <path d={stitches.ribTicks} className="film-rib-ticks" />
+                    </g>
+                  </g>
+                  <g data-callouts style={{ opacity: 0 }} className="film-callouts">
+                    <text x={L.flatFront.x} y={L.name === 'tall' ? 52 : 92} textAnchor="middle" className="film-lbl film-lbl-accent" style={{ fontSize: lbl }}>AI PROPOSAL · PREPARED EXAMPLE</text>
+                    {annotations.callouts.map(({ d, dot, text, label, anchor }) => <g key={label}>
+                      <path d={d} />
+                      <circle cx={dot[0]} cy={dot[1]} r={3.2} />
+                      <text x={text[0] + (anchor === 'start' ? 10 : 0)} y={text[1] + (anchor === 'start' ? 4 : -8)} textAnchor={anchor} className="film-lbl" style={{ fontSize: lbl }}>{label}</text>
+                    </g>)}
+                    {L.name === 'wide' && <text x={L.flatBack.x} y={640} textAnchor="middle" className="film-lbl film-lbl-muted" style={{ fontSize: lbl * .92 }}>MATERIAL · FROM MEASURED PROFILE, NOT THE DRAWING</text>}
+                  </g>
+                  <g data-dims style={{ opacity: 0 }} className="film-dims">
+                    <text x={L.flatFront.x} y={L.name === 'tall' ? 52 : 92} textAnchor="middle" className="film-lbl film-lbl-accent" style={{ fontSize: lbl }}>CONFIRMED SPECIFICATION · MM</text>
+                    {annotations.dims.map(({ d, label, x, y, vertical }) => <g key={label}>
+                      <path d={d} pathLength={1} />
+                      <text x={x} y={y} textAnchor="middle" className="film-dim-label" style={{ fontSize: lbl * 1.15 }}
+                        transform={vertical ? 'rotate(-90 ' + x + ' ' + y + ')' : undefined}>{label}</text>
+                    </g>)}
+                  </g>
+                  <SheetBlock L={L} />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className="film-hud" aria-hidden="true">
+            <span className="film-hud-tag">Prepared illustration<span className="film-hud-extra"> · not generated</span></span>
+            <span className="film-hud-count">{beat === 0 ? 'Adult crew-neck knit tee' : String(beat).padStart(2, '0') + ' / 10'}</span>
+            <span className="film-hud-bar"><span /></span>
+          </div>
+
+          <div className="film-copy">
+            <div className="film-hero">
+              <p className="prototype-flag">Round 1 / Concept prototype</p>
+              <h1 id="hero-heading"><span>From design.</span> <span>To verified</span> <em>production.</em></h1>
+              <p className="film-lede">AI-assisted garment pattern engineering for Bangladesh’s export industry, designed to catch avoidable errors before the first cut.</p>
+              <div className="film-actions">
+                <button type="button" className="press-button" onClick={() => seek(1)} tabIndex={beat !== 0 ? -1 : undefined}>Watch it compile <ArrowDownRight size={19} aria-hidden="true" /></button>
+                <a className="press-link film-studio-link" href="#prototype" tabIndex={beat !== 0 ? -1 : undefined} onClick={(event) => { event.preventDefault(); onOpenStudio() }}>Open Pattern Studio <ArrowUpRight size={15} aria-hidden="true" /></a>
+              </div>
+              <p className="film-scope">Every frame below is a prepared illustration of the proposed workflow. Physical validation is planned.</p>
+            </div>
+
+            <div className="film-captions" aria-live={reduced ? 'polite' : undefined}>
+              {captions.map((caption, index) => {
+                const active = beat === index + 1
+                return <div key={caption.kicker} className="film-caption" data-active={active} aria-hidden={!active}>
+                  <p className="film-kicker">{caption.kicker}</p>
+                  <h2>{caption.title}</h2>
+                  <p>{caption.body}</p>
+                  {index === 3 && <dl className="film-spec">
+                    <div><dt>Finished chest, flat</dt><dd>520 mm ± 5</dd></div>
+                    <div><dt>Body length, HPS</dt><dd>680 mm</dd></div>
+                    <div><dt>Sleeve length</dt><dd>210 mm</dd></div>
+                    <div><dt>Material</dt><dd>Measured jersey + rib</dd></div>
+                  </dl>}
+                  {index === 1 && <p className="film-note">Front view cannot show the back neck. That comes from the back flat, or the job goes to review.</p>}
+                  {index === 7 && <p className="film-note">Formats are proposed. No file is produced on this site.</p>}
+                  {(index === 8 || index === 9) && <Gauge corrected={correctedBeat && index === 9} active={holdActive} />}
+                </div>
+              })}
+            </div>
+          </div>
+
+          <div className="film-nav">
+            <button type="button" className="film-step" onClick={() => seek(beat - 1)} disabled={beat === 0} aria-label="Previous stage"><ChevronLeft size={18} aria-hidden="true" /></button>
+            <div className="film-acts" role="group" aria-label="Jump to a stage of the prepared sequence">
+              {acts.map((act, index) => <button key={act.label} type="button" aria-pressed={index === actIndex} onClick={() => seek(act.beat)}>
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{act.label}
+              </button>)}
+            </div>
+            <button type="button" className="film-step" onClick={() => seek(beat + 1)} disabled={beat === captions.length} aria-label="Next stage"><ChevronRight size={18} aria-hidden="true" /></button>
+          </div>
+        </div>
+      </section>
+      <div className="film-transcript press-wrap">
+        <details className="press-details">
+          <summary>Read the full sequence as text</summary>
+          <ol>{captions.map(({ kicker, title, body }) => <li key={kicker}><strong>{kicker.replace(/^\d+ · /, '')}: {title}</strong> {body}</li>)}</ol>
+        </details>
+      </div>
+    </>
+  )
+}
+
+function FabricDefs({ uid, clip }: { uid: string; clip?: string }) {
+  return <defs>
+    <linearGradient id={uid + 'jersey'} x1="0" y1="0" x2="1" y2="1">
+      <stop stopColor="#2a3c32" /><stop offset=".22" stopColor="#7f9783" /><stop offset=".42" stopColor="#4e6a5a" />
+      <stop offset=".66" stopColor="#30493c" /><stop offset="1" stopColor="#172a20" />
+    </linearGradient>
+    <linearGradient id={uid + 'back'} x1="0" y1="0" x2="1" y2="1">
+      <stop stopColor="#1a2b22" /><stop offset=".5" stopColor="#2b4135" /><stop offset="1" stopColor="#101c15" />
+    </linearGradient>
+    <linearGradient id={uid + 'sleeve'} x1=".1" y1=".1" x2=".9" y2=".9">
+      <stop stopColor="#2f4337" /><stop offset=".45" stopColor="#728b77" /><stop offset=".7" stopColor="#425f4e" /><stop offset="1" stopColor="#17291f" />
+    </linearGradient>
+    <linearGradient id={uid + 'rib'} x1="0" y1="0" x2="0" y2="1">
+      <stop stopColor="#1b2f24" /><stop offset=".6" stopColor="#57765f" /><stop offset="1" stopColor="#a5a684" />
+    </linearGradient>
+    <linearGradient id={uid + 'fold'} x1="0" y1="0" x2="1" y2="0">
+      <stop stopColor="#0d1d14" stopOpacity="0" /><stop offset=".35" stopColor="#0d1d14" stopOpacity=".55" />
+      <stop offset=".65" stopColor="#b9c2a6" stopOpacity=".28" /><stop offset="1" stopColor="#b9c2a6" stopOpacity="0" />
+    </linearGradient>
+    <filter id={uid + 'soft'} filterUnits="userSpaceOnUse" x="-600" y="-200" width="1200" height="1100"><feGaussianBlur stdDeviation="11" /></filter>
+    <radialGradient id={uid + 'glow'}>
+      <stop stopColor="#f4f0d6" stopOpacity=".26" /><stop offset=".55" stopColor="#c9d5bd" stopOpacity=".08" /><stop offset="1" stopColor="#c9d5bd" stopOpacity="0" />
+    </radialGradient>
+    <linearGradient id={uid + 'sweep'} x1="0" y1="0" x2="1" y2="0">
+      <stop stopColor="#fff6df" stopOpacity="0" /><stop offset=".5" stopColor="#fff6df" stopOpacity=".2" /><stop offset="1" stopColor="#fff6df" stopOpacity="0" />
+    </linearGradient>
+    <pattern id={uid + 'knit'} width="5" height="6.5" patternUnits="userSpaceOnUse">
+      <path d="M.6 0Q.6 2.6 2.5 5.4Q4.4 2.6 4.4 0" fill="none" stroke="#e6e2bd" strokeOpacity=".34" strokeWidth=".7" />
+      <path d="M1.2 0l1.3 3.6L3.8 0" fill="none" stroke="#06110a" strokeOpacity=".45" strokeWidth=".55" />
+    </pattern>
+    {clip && <clipPath id={clip}><path d={toPath(frontSeam())} /></clipPath>}
+  </defs>
+}
+
+/** Light, drape and edge shading for the garment, drawn once in garment millimetres. */
+function FabricLight({ piece, uid }: { piece: PieceId; uid: string }) {
+  if (piece === 'band') return <g transform={'translate(0 -' + anchors.bandCloth[1] + ')'}>
+    <path d="M-100 6C-96 145 96 145 100 6" fill="none" stroke="#06100a" strokeOpacity=".5" strokeWidth="4" />
+    <path d="M-80-2C-76 112 76 112 80-2" fill="none" stroke="#e8eed8" strokeOpacity=".22" strokeWidth="3" />
+  </g>
+  if (piece === 'back') return <g transform="translate(0 -340)">
+    <path d={backRib} fill="none" stroke={'url(#' + uid + 'rib)'} strokeWidth="18" />
+    <path d="M-80-2C-76 40 76 40 80-2" fill="none" stroke="#030805" strokeOpacity=".5" strokeWidth="26" />
+  </g>
+  if (piece === 'left' || piece === 'right') return <g transform={'translate(' + -anchors.sleeveCloth[0] + ' ' + -anchors.sleeveCloth[1] + ')'}>
+    <clipPath id={uid + 'sclip'}><path d={toPath(sleeveCloth)} /></clipPath>
+    <g clipPath={'url(#' + uid + 'sclip)'}>
+      <g filter={'url(#' + uid + 'soft)'}>
+        <path d={toPath(sleeveCloth)} fill="none" stroke="#020805" strokeOpacity=".55" strokeWidth="44" />
+        <path d="M-240 52-400 140" stroke="#e8eed8" strokeOpacity=".22" strokeWidth="22" />
+        <path d="M-236 60C-226 130-232 240-262 282" fill="none" stroke="#020805" strokeOpacity=".5" strokeWidth="30" />
+        <path d="M-290 210Q-340 240-380 236" fill="none" stroke="#06100a" strokeOpacity=".35" strokeWidth="14" strokeLinecap="round" />
+      </g>
+    </g>
+  </g>
+  return <g transform="translate(0 -340)" clipPath={'url(#' + uid.replace(/front$/, '') + 'clip)'}>
+    <ellipse cx="-60" cy="200" rx="300" ry="260" fill={'url(#' + uid + 'glow)'} />
+    <g filter={'url(#' + uid + 'soft)'}>
+      <path d={toPath(frontSeam())} fill="none" stroke="#020805" strokeOpacity=".62" strokeWidth="58" />
+      <path d="M-100 6C-96 150 96 150 100 6" fill="none" stroke="#020805" strokeOpacity=".5" strokeWidth="26" transform="translate(0 14)" />
+      <path d="M-236 290Q-186 440-170 690" fill="none" stroke="#06120b" strokeOpacity=".55" strokeWidth="20" />
+      <path d="M-214 286Q-160 440-142 690" fill="none" stroke="#e6ecd4" strokeOpacity=".16" strokeWidth="14" />
+      <path d="M238 296Q196 440 186 690" fill="none" stroke="#06120b" strokeOpacity=".45" strokeWidth="18" />
+      <path d="M-30 170Q-58 420-34 690" fill="none" stroke="#06120b" strokeOpacity=".28" strokeWidth="16" />
+      <path d="M-6 170Q-34 420-10 690" fill="none" stroke="#e6ecd4" strokeOpacity=".13" strokeWidth="14" />
+      <path d="M76 340Q100 520 88 690" fill="none" stroke="#06120b" strokeOpacity=".26" strokeWidth="14" />
+      <path d="M-150 60Q-60 40 40 70" fill="none" stroke="#eef3df" strokeOpacity=".14" strokeWidth="30" />
+      <path d="M-262 640Q-120 668 0 646T262 640" fill="none" stroke="#06120b" strokeOpacity=".28" strokeWidth="14" />
+    </g>
+    <g data-sweep><rect x="-140" y="-40" width="130" height="800" fill={'url(#' + uid + 'sweep)'} /></g>
+  </g>
+}
+
+function PieceDetail({ piece, fontSize }: { piece: PieceSpec; fontSize: number }) {
+  const flip = piece.mirror ? 'scale(-1 1)' : undefined
+  if (piece.id === 'band') {
+    const d = draftDetail.band
+    return <g data-detail style={{ opacity: 0 }} className="film-detail">
+      <path d={d.seam} className="film-seamline" />
+      <path d={d.fold} className="film-fold" />
+      <path d={d.notches + d.grain} className="film-mark" />
+      <text x="-176" y={-36} className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
+      <text x="176" y={-36} textAnchor="end" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.cut}</text>
+    </g>
+  }
+  if (piece.id === 'left' || piece.id === 'right') {
+    const d = draftDetail.sleeve
+    return <g data-detail style={{ opacity: 0 }} className="film-detail" transform="translate(0 -113)">
+      <path d={sleeveSeamline} className="film-seamline" />
+      <path d={d.notches + d.grain} className="film-mark" />
+      <g transform={flip}>
+        <text x="0" y="150" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
+        <text x="0" y={150 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.id === 'left' ? piece.cut : 'MIRRORED'}</text>
+      </g>
+    </g>
+  }
+  const d = piece.id === 'front' ? draftDetail.front : draftDetail.back
+  return <g data-detail style={{ opacity: 0 }} className="film-detail" transform="translate(0 -340)">
+    <path d={toPath(piece.id === 'front' ? frontSeam() : backSeam())} className="film-seamline" {...(piece.id === 'front' ? { 'data-front-seam': true } : {})} />
+    <path d={d.notches + d.grain} className="film-mark" />
+    <text x="0" y="600" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
+    <text x="0" y={600 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.cut}</text>
+  </g>
+}
+
+function Verification({ fontSize }: { fontSize: number }) {
+  return <g data-verify style={{ opacity: 0 }} className="film-verify" transform="translate(0 -340)">
+    <path d="M250 280h20v400h-20zM-250 280h-20v400h20z" className="film-tolerance" />
+    <path data-over className="film-over" />
+    <path d={toPath(frontSeam())} className="film-target" />
+    <path data-chest-line className="film-chest" />
+    <rect x={-fontSize * 3.4} y={300 - fontSize * 1.05} width={fontSize * 6.8} height={fontSize * 1.6} rx="2" className="film-chest-box" />
+    <text data-chest-value x="0" y={300 + fontSize * .34} textAnchor="middle" className="film-lbl film-chest-value" style={{ fontSize }}>530 MM</text>
+    <text x="276" y="268" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .78 }}>TOLERANCE 515–525</text>
+    <text x="0" y="250" textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .78 }}>DASHED · TARGET 520 · DEVIATION DRAWN ×{EXAGGERATE}</text>
+    <g data-stamp="hold" className="film-stamp film-stamp-hold" style={{ opacity: 0 }}>
+      <rect x={-fontSize * 6} y={470 - fontSize * 2.2} width={fontSize * 12} height={fontSize * 3.9} rx="3" transform={'rotate(-4 0 470)'} />
+      <text x="0" y={470 + fontSize * .1} textAnchor="middle" transform={'rotate(-4 0 470)'} style={{ fontSize: fontSize * 2 }}>HOLD</text>
+      <text x="0" y={470 + fontSize * 1.25} textAnchor="middle" transform={'rotate(-4 0 470)'} style={{ fontSize: fontSize * .72 }}>+5 MM BEYOND UPPER LIMIT</text>
+    </g>
+    <g data-stamp="ok" className="film-stamp film-stamp-ok" style={{ opacity: 0 }}>
+      <rect x={-fontSize * 7.4} y={470 - fontSize * 2.2} width={fontSize * 14.8} height={fontSize * 3.9} rx="3" />
+      <text x="0" y={470 + fontSize * .1} textAnchor="middle" style={{ fontSize: fontSize * 1.35 }}>WITHIN TOLERANCE</text>
+      <text x="0" y={470 + fontSize * 1.25} textAnchor="middle" style={{ fontSize: fontSize * .72 }}>PREPARED · NEXT: PATTERNMAKER</text>
+    </g>
+  </g>
+}
+
+function SheetBlock({ L }: { L: FilmLayout }) {
+  const [x, y, w, h] = L.sheet
+  const f = L.lbl
+  const tall = L.name === 'tall'
+  const sq = 100 * L.table.front.s
+  const cells = tall
+    ? [['SHEET', 'Crew-neck knit tee'], ['PIECES', '4 components · 5 cuts'], ['UNITS', 'mm · allowance incl.'], ['STATUS', 'Prepared illustration']]
+    : [['PATTERN SHEET', 'Adult crew-neck knit tee'], ['PIECES', '4 components · 5 cuts'], ['UNITS', 'mm · seam allowance incl.'], ['PROPOSED OUTPUT', 'JSON · SVG · tiled PDF'], ['STATUS', 'Prepared illustration']]
+  const cw = (w - sq - 24) / (tall ? 2 : cells.length)
+  return <g data-sheet style={{ opacity: 0 }} className="film-sheet">
+    <rect x={x} y={y} width={w} height={h} className="film-sheet-frame" />
+    {cells.map(([k, v], i) => {
+      const col = tall ? i % 2 : i
+      const row = tall ? Math.floor(i / 2) : 0
+      const cx = x + 12 + col * cw
+      const cy = y + 22 + row * (h / 2)
+      return <g key={k}>
+        <text x={cx} y={cy} className="film-lbl film-sheet-k" style={{ fontSize: f * .78 }}>{k}</text>
+        <text x={cx} y={cy + f * 1.5} className="film-sheet-v" style={{ fontSize: f * 1.08 }}>{v}</text>
+      </g>
+    })}
+    <g transform={'translate(' + (x + w - sq - 14) + ' ' + (y + (h - sq) / 2) + ')'}>
+      <rect width={sq} height={sq} className="film-calib" />
+      <path d={'M0 ' + sq / 2 + 'h' + sq + 'M' + sq / 2 + ' 0v' + sq} className="film-calib-cross" />
+      <text x={sq / 2} y={sq / 2 - 5} textAnchor="middle" className="film-lbl" style={{ fontSize: f * .72 }}>100 MM</text>
+    </g>
+  </g>
+}
+
+function Gauge({ corrected, active }: { corrected: boolean; active: boolean }) {
+  const ticks = [510, 515, 520, 525, 530, 535]
+  const x = (mm: number) => 20 + (mm - 510) * 20
+  return <div className="film-gauge" data-active={active}>
+    <svg viewBox="0 0 540 92" role="img" aria-label={corrected
+      ? 'Prepared corrected width 520 millimetres, inside the 515 to 525 millimetre interval.'
+      : 'Prepared export width 530 millimetres, 5 millimetres above the 515 to 525 millimetre interval.'}>
+      <rect x={x(515)} y="30" width={x(525) - x(515)} height="22" className="gauge-zone" />
+      <path d={'M' + x(510) + ' 41H' + x(535)} className="gauge-axis" />
+      {ticks.map((t) => <g key={t}>
+        <path d={'M' + x(t) + ' 34v14'} className="gauge-axis" />
+        <text x={x(t)} y="72" textAnchor="middle" className="gauge-tick">{t}</text>
+      </g>)}
+      <path d={'M' + x(520) + ' 22v40'} className="gauge-target" />
+      <g className="gauge-marker"><path d="M0 18v46" /><path d="M-6 12h12L0 20Z" /></g>
+    </svg>
+    <dl className="film-readout">
+      <div><dt>Target</dt><dd>{chestReview.target}</dd></div>
+      <div><dt>Tolerance</dt><dd>{chestReview.tolerance}</dd></div>
+      <div><dt>Prepared export</dt><dd>{corrected ? '520 mm' : chestReview.measured}</dd></div>
+      <div><dt>Deviation</dt><dd>{corrected ? '0 mm' : chestReview.deviation}</dd></div>
+      <div data-status={corrected ? 'ok' : 'hold'}><dt>Status</dt><dd>{corrected ? 'Within tolerance · to patternmaker' : 'HOLD · +5 mm beyond 525'}</dd></div>
+    </dl>
+  </div>
+}
