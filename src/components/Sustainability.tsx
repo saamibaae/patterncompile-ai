@@ -1,10 +1,11 @@
 import { useId, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
-import { ArrowUpRight, ArrowDownRight, ArrowRight } from 'lucide-react'
+import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import { complianceDocUrl, eventUrl, repositoryUrl, sdgUrl } from '../links'
 import { CutInk, cutBox } from '../film/CutInk'
 import type { CutPiece } from '../film/CutInk'
 import { ClosingSheet } from './ClosingSheet'
+import type { OpenStudio } from '../types'
 
 const S = .2
 /** Prepared placements in roll units (one unit = 5 mm). Schematic: no saving is claimed. */
@@ -91,7 +92,7 @@ function MarkerFilm() {
   </figure>
 }
 
-export function Sustainability() {
+export function Sustainability({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
   return <>
     <section className="press-section sustainability-section" id="impact" aria-labelledby="impact-title">
       <span id="sustainability" className="press-anchor" aria-hidden="true" />
@@ -124,7 +125,7 @@ export function Sustainability() {
           <h2 id="closing-title">Cut smarter.<br />Waste less.<br /><em>Prove it.</em></h2>
           <p className="closing-name">PatternCompile-AI</p>
           <p>From design to independent review, with physical validation still ahead.</p>
-          <div className="press-actions"><a className="press-button" href="#studio-reveal">Explore the concept <ArrowDownRight size={18} aria-hidden="true" /></a><a className="press-link" href="#research">Research evidence <ArrowUpRight size={15} aria-hidden="true" /></a></div>
+          <div className="press-actions"><a className="press-button" href="#prototype" onClick={(event) => { event.preventDefault(); onOpenStudio('crew', 'pattern') }}>Open the tee in Pattern Studio <ArrowUpRight size={18} aria-hidden="true" /></a><a className="press-link" href="#research">Research evidence <ArrowUpRight size={15} aria-hidden="true" /></a></div>
         </div>
         <figure className="proof-poster">
           <ClosingSheet />

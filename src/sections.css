@@ -126,9 +126,13 @@ html:has(.site.in-showcase), html:has(.site.in-showcase) body { background: var(
 .closing-flat .flat-detail { fill: none; stroke: #c9b48f; }
 .closing-flat .flat-stitch { fill: none; stroke: #9fb5a4; stroke-dasharray: 4 3; }
 .proof-orbit-pieces .plate-outline { fill: #2f4a39; }
-.closing-stamp rect { fill: #132119; stroke: #8fc4a5; stroke-width: 1.2; }
+.closing-stamp > rect { fill: #17382a; stroke: #8fc4a5; stroke-width: 1.2; }
 .closing-stamp text { fill: #8fc4a5; font: 700 9.5px var(--mono); letter-spacing: .12em; }
-.closing-stamp .closing-stamp-v { fill: #e6dfcc; font: 600 13px var(--sans); letter-spacing: 0; }
+.closing-stamp .closing-stamp-v { fill: #e6dfcc; font: 650 15px var(--sans); letter-spacing: 0; }
+.closing-stamp-lock rect, .closing-stamp-lock path { fill: none; stroke: #8fc4a5; stroke-width: 1.6; }
+/* The release stamp presses in one beat after the tee is sewn: the finale's held frame. */
+.proof-art[data-state="sewn"] .closing-stamp { transform-box: fill-box; transform-origin: center; animation: closing-stamp-press .5s cubic-bezier(.3, .7, .4, 1) 1.25s both; }
+@keyframes closing-stamp-press { 0% { opacity: 0; scale: 1.5; } 60% { opacity: 1; scale: .97; } 100% { opacity: 1; scale: 1; } }
 @media (min-width: 64rem) { .press-closer h2 { font-size: clamp(4rem, 7.4vw, 7.4rem); } }
 .in-showcase .sample-section .plate-outline { fill: #d6dacc; stroke: #253d2d; }
 .in-showcase .sample-section .plate-seam { stroke: #4b6957; }
@@ -138,7 +142,7 @@ html:has(.site.in-showcase), html:has(.site.in-showcase) body { background: var(
 @media (max-width: 40rem) {
   .closing-chest, .closing-stamp { transform-box: fill-box; }
   .closing-chest { transform-origin: center; transform: scale(1.5); }
-  .closing-stamp { transform-origin: right bottom; transform: scale(1.9); }
+  .proof-art .closing-stamp, .proof-art[data-state] .closing-stamp { transform-origin: right bottom; transform: scale(1.6); }
 }
 
 /* Finale callback: the cut pieces start laid over the tee at its own scale, then step out to
@@ -157,5 +161,5 @@ html:has(.site.in-showcase), html:has(.site.in-showcase) body { background: var(
 .proof-art[data-state="cut"] .proof-metrology { opacity: 0; }
 .proof-art[data-state="cut"] .proof-orbit-pieces .plate-outline { fill: #34523f; }
 @media (prefers-reduced-motion: reduce) {
-  .proof-orbit-pieces > g, .proof-material, .proof-art .closing-stamp, .proof-art .proof-metrology { transition: none; }
+  .proof-orbit-pieces > g, .proof-material, .proof-art .closing-stamp, .proof-art .proof-metrology { transition: none; animation: none; }
 }

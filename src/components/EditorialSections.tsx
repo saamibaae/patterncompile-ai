@@ -139,6 +139,6 @@ export function EditorialSections({ onOpenStudio }: { onOpenStudio: OpenStudio }
     <MarketChapter />
     <BusinessChapter />
     <EvidenceRegister />
-    <Sustainability />
+    <Sustainability onOpenStudio={onOpenStudio} />
   </>
 }

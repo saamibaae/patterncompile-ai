@@ -81,7 +81,7 @@ function flatAnnotations(L: FilmLayout) {
     { at: neck, label: 'RIB NECKBAND', to: tall ? [neck[0] + 92, neck[1] - 46] as const : [neck[0] + 150, neck[1] - 92] as const, anchor: 'start' as const },
     { at: sleeve, label: 'SHORT SET-IN SLEEVE', to: tall ? [sleeve[0] + 4, sleeve[1] + 74] as const : [sleeve[0] - 10, sleeve[1] + 168] as const, anchor: 'start' as const },
     { at: hem, label: 'TWIN-NEEDLE HEM', to: tall ? [hem[0] + 24, hem[1] + 22] as const : [hem[0] + 60, hem[1] + 70] as const, anchor: 'start' as const },
-    { at: backNeck, abstain: true, label: tall ? 'BACK NECK ?' : 'BACK NECK · NEEDS BACK VIEW', to: tall ? [backNeck[0] + 34, backNeck[1] + 34] as const : [backNeck[0] + 40, backNeck[1] - 110] as const, anchor: tall ? 'start' as const : 'middle' as const },
+    { at: backNeck, abstain: true, label: tall ? 'BACK NECK ?' : 'BACK NECK DEPTH\nMODEL ABSTAINS\nREAD FROM BACK VIEW', to: tall ? [backNeck[0] + 34, backNeck[1] + 34] as const : [backNeck[0] - 22, backNeck[1] - 108] as const, anchor: tall ? 'start' as const : 'end' as const },
   ]
   const chestY = pt(F, 0, 300)[1]
   const chestL = pt(F, -260, 300)[0]
@@ -588,15 +588,22 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                     </g>
                   </g>
                   <g data-callouts style={{ opacity: 0 }} className="film-callouts">
-                    <text x={L.flatFront.x} y={L.name === 'tall' ? 52 : 92} textAnchor="middle" className="film-lbl film-lbl-accent" style={{ fontSize: lbl }}>AI PROPOSAL · PREPARED EXAMPLE</text>
+                    <text x={L.flatFront.x} y={L.name === 'tall' ? 52 : 92} textAnchor="middle" className="film-lbl film-lbl-accent" style={{ fontSize: lbl * (L.name === 'wide' ? 1.15 : 1) }}>AI PROPOSAL · PREPARED EXAMPLE</text>
                     {/* Confidence states: filled = proposed; dashed and hollow = the model abstains. */}
-                    <text x={L.flatFront.x} y={(L.name === 'tall' ? 52 : 92) + lbl * 1.5} textAnchor="middle" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * .95 }}>● PROPOSED   ◌ ABSTAINS · NEEDS ANOTHER VIEW</text>
-                    {annotations.callouts.map(({ d, dot, text, label, anchor, abstain }) => <g key={label} className={abstain ? 'film-abstain' : undefined}>
-                      <path d={d} />
-                      <circle cx={dot[0]} cy={dot[1]} r={abstain ? 4.2 : 3.2} />
-                      <text x={text[0] + (anchor === 'start' ? 10 : 0)} y={text[1] + (anchor === 'start' ? 4 : -8)} textAnchor={anchor} className="film-lbl" style={{ fontSize: lbl }}>{label}</text>
-                    </g>)}
-                    {L.name === 'wide' && <text x={L.flatBack.x} y={640} textAnchor="middle" className="film-lbl film-lbl-muted" style={{ fontSize: lbl * .92 }}>MATERIAL · FROM MEASURED PROFILE, NOT THE DRAWING</text>}
+                    <text x={L.flatFront.x} y={(L.name === 'tall' ? 52 : 92) + lbl * 1.65} textAnchor="middle" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * 1.1 }}>● PROPOSED   ◌ MODEL ABSTAINS · READ FROM ANOTHER VIEW</text>
+                    {annotations.callouts.map(({ d, dot, text, label, anchor, abstain }) => {
+                      // The abstention cue is the honest part of the proposal, so it reads larger than the rest.
+                      const size = lbl * (L.name === 'wide' ? abstain ? 1.4 : 1.15 : 1)
+                      const lines = label.split('\n')
+                      return <g key={label} className={abstain ? 'film-abstain' : undefined}>
+                        <path d={d} />
+                        <circle cx={dot[0]} cy={dot[1]} r={abstain ? 4.2 : 3.2} />
+                        <text x={text[0] + (anchor === 'start' ? 10 : 0)} y={text[1] + (anchor === 'start' ? 4 : -8) - (lines.length - 1) * size * 1.3} textAnchor={anchor} className="film-lbl" style={{ fontSize: size }}>
+                          {lines.map((line, i) => <tspan key={line} x={text[0] + (anchor === 'start' ? 10 : 0)} dy={i ? size * 1.3 : 0}>{line}</tspan>)}
+                        </text>
+                      </g>
+                    })}
+                    {L.name === 'wide' && <text x={L.flatBack.x} y={640} textAnchor="middle" className="film-lbl film-lbl-muted" style={{ fontSize: lbl * 1.1 }}>MATERIAL · FROM MEASURED PROFILE, NOT THE DRAWING</text>}
                   </g>
                   <g data-dims style={{ opacity: 0 }} className="film-dims">
                     <text x={L.flatFront.x} y={L.name === 'tall' ? 52 : 92} textAnchor="middle" className="film-lbl film-lbl-accent" style={{ fontSize: lbl }}>CONFIRMED SPECIFICATION · MM</text>

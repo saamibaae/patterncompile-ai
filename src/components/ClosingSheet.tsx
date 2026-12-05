@@ -33,7 +33,7 @@ export function ClosingSheet() {
     const k = s / scale
     return { '--lay': 'translate(' + (target[0] - k * orbit[0]) + 'px, ' + (target[1] - k * orbit[1]) + 'px) scale(' + k + ')' } as React.CSSProperties
   }
-  return <svg ref={ref} data-state={state} className="proof-art" viewBox="0 0 690 565" role="img" aria-label="Closing plate: the crew-neck tee as a technical flat, its five cut pieces, a 520 millimetre chest guide, and the prepared release state, to patternmaker." focusable="false">
+  return <svg ref={ref} data-state={state} className="proof-art" viewBox="0 0 690 565" role="img" aria-label="Closing plate: the crew-neck tee as a technical flat, its five cut pieces, a 520 millimetre chest guide, and the prepared release state: release to patternmaker, open." focusable="false">
     <defs>
       <pattern id={id + '-grid'} width="22" height="22" patternUnits="userSpaceOnUse">
         <path d="M22 0H0V22M9 11h4m-2-2v4" fill="none" stroke="#799487" strokeOpacity=".22" />
@@ -70,11 +70,16 @@ export function ClosingSheet() {
       </g>
     </g>
 
-    <g transform="translate(488 420)">
+    {/* Echo of the film's release gate: the same chip, now open, once the corrected tee is sewn. */}
+    <g transform="translate(446 416)">
       <g className="closing-stamp">
-        <rect width="150" height="44" rx="2" />
-        <text x="12" y="18">RELEASE STATE</text>
-        <text x="12" y="35" className="closing-stamp-v">To patternmaker</text>
+        <rect width="196" height="50" rx="2" />
+        <text x="12" y="19">RELEASE · TO PATTERNMAKER</text>
+        <g className="closing-stamp-lock" transform="translate(12 27) scale(1.05)">
+          <rect x="3" y="7" width="10" height="7.5" rx="1" />
+          <path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" transform="translate(3.5 -2.5) rotate(14 11.5 7)" />
+        </g>
+        <text x="34" y="42" className="closing-stamp-v">Open</text>
       </g>
     </g>
 
