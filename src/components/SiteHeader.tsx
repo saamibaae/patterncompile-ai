@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { repositoryUrl } from '../links'
 
@@ -7,12 +7,43 @@ const navItems = [
   { href: '#bench', label: 'Six modules' },
   { href: '#review', label: 'Verification' },
   { href: '#economics', label: 'Economics' },
+  { href: '#research', label: 'Research' },
   { href: '#impact', label: 'Impact' },
 ] as const
+
+/** The section under the reading line, so the header can mark where the visitor is. */
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null)
+  useEffect(() => {
+    let raf = 0
+    const measure = () => {
+      raf = 0
+      const line = window.innerHeight * .42
+      let next: string | null = null
+      for (const { href } of navItems) {
+        const top = document.getElementById(href.slice(1))?.getBoundingClientRect().top
+        if (top !== undefined && top <= line) next = href
+      }
+      // The finale sits below Impact; past the end of Impact nothing in the header is current.
+      const finale = document.getElementById('finale')?.getBoundingClientRect().top
+      if (finale !== undefined && finale <= line) next = null
+      setActive(next)
+    }
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(measure) }
+    measure()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    const mo = new MutationObserver(schedule)
+    mo.observe(document.getElementById('main-content') ?? document.body, { childList: true })
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); mo.disconnect() }
+  }, [])
+  return active
+}
 
 export function SiteHeader({ onOpenStudio, onStudioIntent }: { onOpenStudio: () => void; onStudioIntent: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuToggle = useRef<HTMLButtonElement>(null)
+  const active = useActiveSection()
 
   return (
     <header className="site-header" onKeyDown={(event) => {
@@ -28,7 +59,7 @@ export function SiteHeader({ onOpenStudio, onStudioIntent }: { onOpenStudio: () 
         </a>
 
         <nav className="header-nav" aria-label="Primary navigation">
-          {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+          {navItems.map((item) => <a key={item.href} href={item.href} aria-current={active === item.href ? 'location' : undefined}>{item.label}</a>)}
         </nav>
 
         <div className="header-actions">
@@ -54,7 +85,7 @@ export function SiteHeader({ onOpenStudio, onStudioIntent }: { onOpenStudio: () 
       </div>
 
       <nav id="mobile-nav-drawer" className="mobile-nav-drawer" aria-label="Mobile navigation" hidden={!menuOpen}>
-        {navItems.map((item) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
+        {navItems.map((item) => <a key={item.href} href={item.href} aria-current={active === item.href ? 'location' : undefined} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
         <a href={repositoryUrl} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
           GitHub repository <ArrowUpRight size={14} aria-hidden="true" />
         </a>

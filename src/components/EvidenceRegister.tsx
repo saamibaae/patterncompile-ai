@@ -1,80 +1,205 @@
-import { ArrowUpRight } from 'lucide-react'
-import { architectureDocUrl, roadmapDocUrl, rulebookUrl } from '../links'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { ArrowUpRight, Search } from 'lucide-react'
+import { architectureDocUrl, repositoryUrl, roadmapDocUrl, rulebookUrl } from '../links'
+import { categories, evidence, kinds, moduleNames, statuses } from '../content/evidence'
+import type { Category, Evidence, Status } from '../content/evidence'
+import { navigateToElement, whenMounted } from '../nav'
+import '../research.css'
 
 export const industryCaseUrl = 'https://eujournal.org/index.php/esj/article/view/12685'
 export const tradeSourceUrl = 'https://bgmea.com.bd/page/Export_Performance'
+export const evidenceDocUrl = `${repositoryUrl}/blob/main/docs/EVIDENCE_INVENTORY.md`
 
-const evidence = [
-  { by: 'Sabbir Ahmed Abir · 2020', title: 'Study on Factors Delaying Lead Time in the Apparel Supply Chain Management', href: industryCaseUrl, finding: 'One Bangladesh order documented rejection of an initial size-set sample for incorrect measurements. Several factors contributed to the delay.', relevance: 'Motivates early checks for preventable specification and drafting errors.' },
-  { by: 'Datta et al. · 2022', title: 'The Benefits of using Computerized system over Manual System in Apparel Production', href: 'https://www.banglajol.info/index.php/GUBJSE/article/view/62330', finding: 'Timed T-shirt drafting favored existing CAD over manual work in the study.', relevance: 'Benchmark against a competent patternmaker using current CAD.' },
-  { by: 'Yoo-Jeong Lee and Sungmin Kim · 2026 issue · abstract reviewed', title: 'Development of AI-based garment design process integrating flat sketch and pattern making', href: 'https://doi.org/10.1108/IJCST-03-2025-0048', finding: 'The authors report approximately 0.849 mAP50 for component detection. That metric measures detection in their study.', relevance: 'Supports trying a learned interpreter for visible cues. Fit and buyer acceptance require separate tests.' },
-  { by: 'Zhou et al. · CVPR 2025', title: 'Design2GarmentCode: Turning Design Concepts to Tangible Garments Through Program Synthesis', href: 'https://openaccess.thecvf.com/content/CVPR2025/papers/Zhou_Design2GarmentCode_Turning_Design_Concepts_to_Tangible_Garments_Through_Program_Synthesis_CVPR_2025_paper.pdf', finding: 'Structured generation improved simulation success against the study’s selected baselines. Its benchmark evaluated simulation.', relevance: 'Use typed recipes and test physical manufacturing separately.' },
-  { by: 'Li et al. · 2026', title: 'PatternGSL: A Structured Specification Language for Template-Free and Simulation-Ready 3D Garments', href: 'https://arxiv.org/abs/2606.24564', finding: 'The study reports valid JSON outputs, while some required geometry-related handling for simulation.', relevance: 'Independently reread the serialized geometry before release.' },
-  { by: 'Zangue et al. · 2020', title: 'Virtual Fit vs. Physical Fit: How Well Does 3D Simulation Represent the Physical Reality?', href: 'https://proc.3dbody.tech/papers/2020/2021zangue.pdf', finding: 'In published examples, a plausible digital fitting could still perform poorly when sewn.', relevance: 'Retain patternmaker sign-off and a physical sampling gate.' },
-  { by: 'Habib, Sayeed and Akter · 2026', title: 'From sketch to garment: a digital-first workflow for women’s trouser development utilizing CLO3D', href: 'https://medcraveonline.com/JTEFT/JTEFT-12-00459.pdf', finding: 'One Bangladesh example was sewn successfully without a preliminary toile. Material savings were estimated for that case.', relevance: 'Measure fabric use under matched pilot conditions before extrapolating.' },
-  { by: 'Iqbal and Ferdous · 2025', title: '3D Virtual Technology Adoption in Apparel Manufacturing: A TOE Framework Approach', href: 'https://www.iastatedigitalpress.com/itaa/article/id/18651/', finding: 'Practitioners identified factors including accuracy, training and buyer acceptance.', relevance: 'Pilot with sample-room operators and record adoption barriers.' },
-  { by: 'Korosteleva and Sorkine-Hornung · 2023', title: 'GarmentCode: Programming Parametric Sewing Patterns', href: 'https://doi.org/10.1145/3618351', finding: 'A published language composes parametric sewing patterns from reusable parts.', relevance: 'Evaluate component interoperability and first-block qualification before adopting it.' },
-  { by: 'Korosteleva et al. · 2024', title: 'GarmentCodeData: A Dataset of 3D Made-to-Measure Garments With Sewing Patterns', href: 'https://arxiv.org/abs/2405.17609', finding: 'Synthetic 3D garments and their parametric patterns supply a candidate geometry reference.', relevance: 'Record dataset rights and provenance. Validate against independently authored technical flats.' },
-]
+const total = evidence.length
+const PREVIEW = 12
+const tally = (pick: (e: Evidence) => boolean) => evidence.filter(pick).length
+const external = tally((e) => e.kind !== 'project')
+const peer = tally((e) => e.kind === 'peer')
+const checked = tally((e) => e.status === 'checked')
+const hypotheses = tally((e) => e.status === 'model')
 
-const engineeringPlan = [
-  ['Perception', 'Frozen MobileNetV3-Small with lightweight supervised heads. Compare DINOv2, a simple contour or retrieval baseline, manual entry and competent existing CAD at matched information and coverage.'],
-  ['Data', 'Plan for 200–400 synthetic parent designs, 40–60 development cases and a locked 40-case pilot. Group variants by parent, audit rights and provenance, and hold out independently drawn flats.'],
-  ['Geometry', 'Evaluate CPU-based GarmentCode first, with explicit typed component blocks as the fallback. An independent reader checks the serialized geometry. The tiled PDF also needs a print-scale check.'],
-  ['Physical test', 'Check print scale, sew the first tee in measured jersey and rib, check seams and buyer-defined finished points of measure, and record patternmaker review. Expand only after the initial block passes.'],
-  ['Hardware and budget', 'Plan around an RTX 3050 with 4 GB VRAM and 16 GB system RAM, with no required cloud GPU. BDT 2,000 target and BDT 3,000 ceiling for prototype validation.'],
-]
+const keyFindings = [
+  { id: 'B1', figure: '26 · 55 · 19 %', line: 'of 223 Bangladesh suppliers said buyers often, sometimes or never change specifications after production starts (2016–17).' },
+  { id: 'B2', figure: '1,340 ratings', line: 'of 35 buyers name tech-pack accuracy and changing specifications as causes of delay and cost (global, 2025).' },
+  { id: 'B3', figure: '25 vs 14 days', line: 'for one size set that failed first approval on incorrect measurements, in a 73,890-piece order.' },
+  { id: 'B6', figure: 'Digital ≠ sewn', line: 'a virtual fit looked acceptable while the sewn jacket could not close. Physical gates stay.' },
+] as const
+
+const roles = [
+  ['AI proposes', 'Reads tables and scans, normalises measurement names, parses buyer comments, suggests visible cues on flats. Abstains when unsure.', 'Only where it beats a template baseline'],
+  ['Software calculates', 'Units, tolerances, size progression, cost arithmetic, piece geometry, seam pairs, file fingerprints.', 'Exact and repeatable'],
+  ['Independent check verifies', 'A separate verifier re-reads the exported file and the marker, built by a different person from the compiler.', 'Checks the file, not the model'],
+  ['People confirm and approve', 'Every field, every correction, every release. An approval names the exact file it covers.', 'Authority never moves to the software'],
+  ['Physical validation', 'Printed 100 mm square, a sewn sample measured, patternmaker sign-off. Fit and fabric are never inferred.', 'Required before any fit claim'],
+] as const
+
+const levels = [
+  ['L1', 'Today', 'Static, prepared concept: this site and Pattern Studio. Nothing runs.'],
+  ['L2', 'Build target, Dec 20', 'Each module runs end to end on prepared and synthetic data, with its limits written down.'],
+  ['L3', 'Qualified', 'Passes stated thresholds on an independent, fingerprinted reference set.'],
+  ['L4', 'In use', 'A real site on real documents, measured against its current process.'],
+] as const
 
 const sprint = [
-  ['Dec 11–12', 'Qualify the first component block and six draft/export test cases.'],
-  ['Dec 13–14', 'Train lightweight heads, compare baselines and test the print round-trip.'],
-  ['Dec 15–16', 'Sew and measure the first tee. Decide whether expansion can proceed.'],
-  ['Dec 17–18', 'If qualified, test long sleeves and relaxed torso; evaluate further expansion eligibility.'],
-  ['Dec 19–20', 'Complete locked evaluation, freeze evidence and rehearse.'],
-  ['Dec 21', '10:00 AM–12:30 PM for setup, final integration and UI polish. Submission and code freeze at 2:00 PM.'],
-]
+  ['Dec 11', 'Contracts frozen, model benchmarks on the RTX 3050, licence scan.'],
+  ['Dec 12', 'Deterministic cores: units and tolerances, grading audit, cost ledger, tee geometry. Synthetic pack set v1.'],
+  ['Dec 13', 'Checkpoint 1: pack → source-linked proposals → confirmation → record → sample HOLD, end to end.'],
+  ['Dec 14', 'Revision diff and ambiguity flags; tee compile and SVG export; independent reference by a second person.'],
+  ['Dec 15', 'Printed scale test (±1 mm); sew-out only if the digital gates pass.'],
+  ['Dec 16', 'Checkpoint 2: all six modules at L2 smoke on the same style and revision.'],
+  ['Dec 17', 'Benchmarks against baselines, verifier mutation tests, measure the sewn sample.'],
+  ['Dec 18', 'Hardening, claims register review, feature freeze.'],
+  ['Dec 19–20', 'Bug fixes, maturity levels assigned from evidence, release candidate.'],
+  ['Dec 21', 'Demo Day. Code freeze at 2:00 PM.'],
+] as const
+
+const catOrder = Object.keys(categories) as Category[]
+const inCat = (e: Evidence, c: Category) => e.cat === c || (e.also?.includes(c) ?? false)
+
+function Entry({ e, open, onToggle }: { e: Evidence; open: boolean; onToggle: (open: boolean) => void }) {
+  return <details className="ev-entry" id={'ev-' + e.id} open={open} data-status={e.status} onToggle={(event) => onToggle((event.currentTarget as HTMLDetailsElement).open)}>
+    <summary>
+      <span className="ev-id" aria-hidden="true">{e.id}</span>
+      <span className="ev-head"><span className="ev-title">{e.title}</span><small>{e.by} · {e.year}</small></span>
+      <span className="ev-tags"><span className="ev-kind" data-kind={e.kind}>{kinds[e.kind]}</span><span className="ev-status" data-status={e.status}>{statuses[e.status].name}</span></span>
+    </summary>
+    <div className="ev-body">
+      <dl>
+        <div><dt>Finding</dt><dd>{e.finding}</dd></div>
+        <div><dt>Why it matters here</dt><dd>{e.relevance}</dd></div>
+        <div className="ev-limits"><dt>Limits</dt><dd>{e.limits}</dd></div>
+      </dl>
+      <p className="ev-meta">
+        {e.locator && <span>Where: {e.locator}</span>}
+        <span>Modules: {e.modules.map((m) => m === 0 ? 'Record' : '0' + m).join(', ')}</span>
+        <span>Register: {e.ref}</span>
+        <span title={statuses[e.status].note}>{statuses[e.status].note}</span>
+      </p>
+      {e.url && <a className="press-link" href={e.url} target="_blank" rel="noreferrer">Open the source <ArrowUpRight size={15} aria-hidden="true" /></a>}
+    </div>
+  </details>
+}
+
+function EvidenceBrowser() {
+  const [query, setQuery] = useState('')
+  const [cat, setCat] = useState<Category | 'all'>('all')
+  const [mod, setMod] = useState(-1)
+  const [status, setStatus] = useState<Status | 'all'>('all')
+  const [opened, setOpened] = useState<Set<string>>(() => new Set())
+  const [everything, setEverything] = useState(false)
+  const deferred = useDeferredValue(query)
+  const shown = useMemo(() => {
+    const words = deferred.toLowerCase().split(/\s+/).filter(Boolean)
+    return evidence.filter((e) => (cat === 'all' || inCat(e, cat)) && (mod < 0 || e.modules.includes(mod)) && (status === 'all' || e.status === status) &&
+      words.every((w) => (e.id + ' ' + e.title + ' ' + e.by + ' ' + e.year + ' ' + e.finding + ' ' + e.relevance + ' ' + e.limits + ' ' + kinds[e.kind]).toLowerCase().includes(w)))
+  }, [deferred, cat, mod, status])
+  const toggle = (id: string, open: boolean) => setOpened((prev) => { const next = new Set(prev); if (open) next.add(id); else next.delete(id); return next })
+  const reset = () => { setQuery(''); setCat('all'); setMod(-1); setStatus('all') }
+  const filtered = shown.length !== total
+  const visible = filtered || everything ? shown : shown.slice(0, PREVIEW)
+
+  // A key-finding card asks for its entry: show it (whatever the filters), open it, then go to it.
+  useEffect(() => {
+    const onReveal = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail
+      setQuery(''); setCat('all'); setMod(-1); setStatus('all'); setEverything(true)
+      setOpened((prev) => new Set(prev).add(id))
+      whenMounted('ev-' + id, (el) => navigateToElement(el))
+    }
+    window.addEventListener('ev-reveal', onReveal)
+    return () => window.removeEventListener('ev-reveal', onReveal)
+  }, [])
+
+  return <div className="ev-browser" id="evidence-register">
+    <div className="ev-controls">
+      <label className="ev-search"><Search size={16} aria-hidden="true" /><span className="sr-only">Search the evidence register</span>
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search titles, findings, limits…" /></label>
+      <label className="ev-select"><span>Module</span>
+        <select value={mod} onChange={(event) => setMod(Number(event.target.value))}>
+          <option value={-1}>All modules</option>
+          {moduleNames.map((name, i) => <option key={name} value={i}>{i === 0 ? name : '0' + i + ' ' + name}</option>)}
+        </select></label>
+      <label className="ev-select"><span>Status</span>
+        <select value={status} onChange={(event) => setStatus(event.target.value as Status | 'all')}>
+          <option value="all">Any status</option>
+          {(Object.keys(statuses) as Status[]).map((s) => <option key={s} value={s}>{statuses[s].name}</option>)}
+        </select></label>
+    </div>
+    <div className="ev-cats" role="group" aria-label="Filter by research category">
+      <button type="button" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>All <b>{total}</b></button>
+      {catOrder.map((c) => <button type="button" key={c} aria-pressed={cat === c} onClick={() => setCat(c)} title={categories[c].name}>
+        <span aria-hidden="true">{c}</span> {categories[c].short} <b>{tally((e) => inCat(e, c))}</b></button>)}
+    </div>
+    <p className="ev-count" aria-live="polite">{shown.length === total ? `All ${total} entries` : `${shown.length} of ${total} entries`}{cat !== 'all' && ` · ${categories[cat].name}`}
+      {(shown.length !== total) && <button type="button" className="ev-reset" onClick={reset}>Clear filters</button>}</p>
+    <div className="ev-list">
+      {visible.map((e) => <Entry key={e.id} e={e} open={opened.has(e.id)} onToggle={(open) => toggle(e.id, open)} />)}
+      {visible.length < shown.length && <button type="button" className="ev-more" onClick={() => setEverything(true)} aria-controls="evidence-register">Show all {total} entries</button>}
+      {shown.length === 0 && <p className="ev-empty">No entry matches. <button type="button" className="ev-reset" onClick={reset}>Clear filters</button></p>}
+    </div>
+  </div>
+}
 
 export function EvidenceRegister() {
+  const openEntry = (id: string) => { window.dispatchEvent(new CustomEvent('ev-reveal', { detail: id })) }
   return <section className="press-section research-section" id="research" aria-labelledby="research-title">
     <span id="technology" className="press-anchor" aria-hidden="true" />
-    <span id="architecture" className="press-anchor" aria-hidden="true" />
     <div className="press-wrap">
       <header className="chapter-heading">
-        <p className="press-kicker">Technology and feasibility</p>
-        <h2 id="research-title">Learn. Compile.<br /><em>Validate. Scale.</em></h2>
-        <p>AI proposes. The operator confirms. Deterministic rules compile. Independent verification checks.</p>
+        <p className="press-kicker">Research &amp; Evidence</p>
+        <h2 id="research-title">Every claim,<br /><em>traced to its source.</em></h2>
+        <p>One register behind the whole proposal: who said it, where, what it shows, and what it does not. Peer-reviewed research, industry and official sources, vendor claims and our own hypotheses are labelled differently and never mixed.</p>
       </header>
-      <div className="architecture-graphic" aria-label="Proposed architecture">
-        <ol>
-          {['Paired flats + spec', 'AI proposal', 'Operator confirmation', 'Typed geometry', 'Serialized output', 'Independent check'].map((item) => <li key={item}>{item}</li>)}
-        </ol>
-        <div className="architecture-branches"><p><strong>NEEDS REVIEW</strong> · Unconfirmed inputs</p><p><strong>HOLD</strong> · Export fails a required check</p></div>
-        <p className="physical-gate"><strong>After digital review</strong> Print at scale, then sew and measure before physical validation.</p>
+
+      <dl className="ev-stats">
+        <div><dt>Register entries</dt><dd>{total}</dd></div>
+        <div><dt>External sources</dt><dd>{external}</dd></div>
+        <div><dt>Peer-reviewed</dt><dd>{peer}</dd></div>
+        <div><dt>Source checked</dt><dd>{checked}</dd></div>
+        <div><dt>Our hypotheses, labelled</dt><dd>{hypotheses}</dd></div>
+      </dl>
+
+      <ol className="ev-keys" aria-label="Key findings">
+        {keyFindings.map(({ id, figure, line }) => {
+          const e = evidence.find((x) => x.id === id)!
+          return <li key={id}>
+            <p className="ev-key-figure">{figure}</p>
+            <p>{line}</p>
+            <p className="ev-key-src">{e.by.split(',')[0]} · {e.year}</p>
+            <button type="button" className="press-link" onClick={() => openEntry(id)}>Entry {id}, with its limits <ArrowUpRight size={14} aria-hidden="true" /></button>
+          </li>
+        })}
+      </ol>
+
+      <div className="arch3" id="architecture">
+        <header>
+          <p className="press-kicker">Architecture · 3.0</p>
+          <h3>One record in the middle. Clear duties around it.</h3>
+          <p>PatternCompile-AI sits beside a factory’s CAD, ERP, PLM and quality tools. It does not replace them and holds no production authority.</p>
+        </header>
+        <div className="arch3-hub">
+          <div className="arch3-core"><b>Confirmed Garment Record</b><span>one per style · every value confirmed by a person · linked to its source page · versioned by revision</span></div>
+          <ol className="arch3-mods">{moduleNames.slice(1).map((name, i) => <li key={name}><span>0{i + 1}</span>{name}</li>)}</ol>
+        </div>
+        <ol className="arch3-roles">{roles.map(([who, what, rule]) => <li key={who}><b>{who}</b><span>{what}</span><i>{rule}</i></li>)}</ol>
+        <ol className="arch3-levels" aria-label="Maturity levels">{levels.map(([level, when, what], i) => <li key={level} data-current={i === 0 ? 'true' : undefined}><b>{level}</b><span>{when}</span><p>{what}</p></li>)}</ol>
+        <div className="press-actions"><a className="press-link" href={architectureDocUrl}>Architecture and dataset rights <ArrowUpRight size={15} aria-hidden="true" /></a></div>
       </div>
-      <div className="research-grid">
-        <div>
-          <h3>Proposed engineering plan</h3>
-          {engineeringPlan.map(([label, value], index) => <details className="press-details" key={label} open={index === 0}><summary>{label}</summary><p>{value}</p></details>)}
-          <a className="press-link" href={architectureDocUrl}>Architecture and dataset rights <ArrowUpRight size={15} aria-hidden="true" /></a>
-          <div id="roadmap" className="roadmap">
-            <h3>Authorized build roadmap</h3>
-            <p>For confirmed teams, December 11 at noon through December 20 at 11:59 PM, Bangladesh time. Commits are required on at least eight build days.</p>
-            <details className="press-details"><summary>Planned validation milestones</summary>
-              <dl className="sprint-plan">{sprint.map(([date, step]) => <div key={date}><dt>{date}</dt><dd>{step}</dd></div>)}</dl>
-            </details>
-            <div className="press-actions"><a href={rulebookUrl} className="press-link">Official rulebook <ArrowUpRight size={15} aria-hidden="true" /></a><a href={roadmapDocUrl} className="press-link">Validation gates <ArrowUpRight size={15} aria-hidden="true" /></a></div>
-          </div>
-        </div>
-        <div>
-          <h3>Research evidence</h3>
-          {evidence.map(({ by, title, href, finding, relevance }, index) =>
-            <details className="press-details evidence-entry" key={href} open={index === 0}>
-              <summary><span>{title}<small>{by}</small></span></summary>
-              <p>{finding} {relevance}</p>
-              <a href={href} className="press-link">Read the source <ArrowUpRight size={15} aria-hidden="true" /></a>
-            </details>,
-          )}
-        </div>
+
+      <div className="ev-register-head">
+        <h3>The evidence register</h3>
+        <p>Search or filter by research area, product module or how far a source was checked. Open an entry for its finding, its limits and a direct link.</p>
+      </div>
+      <EvidenceBrowser />
+      <p className="ev-note">Excluded from the register: claims we could not open or verify (an Inspectorio capability seen only in search snippets, and two unconfirmed factory leads). The full inventory, including merged duplicates and exclusions, is <a href={evidenceDocUrl}>in the repository</a>.</p>
+
+      <div id="roadmap" className="roadmap ev-roadmap">
+        <h3>Authorised build, Dec 11–20</h3>
+        <p>Allowed only after Round 1, from December 11 at noon (Bangladesh time), with commits on at least eight build days. Each day has exit criteria; a failed gate stops expansion.</p>
+        <details className="press-details"><summary>Day-by-day plan and gates</summary>
+          <dl className="sprint-plan">{sprint.map(([date, step]) => <div key={date}><dt>{date}</dt><dd>{step}</dd></div>)}</dl>
+        </details>
+        <div className="press-actions"><a href={rulebookUrl} className="press-link">Official rulebook <ArrowUpRight size={15} aria-hidden="true" /></a><a href={roadmapDocUrl} className="press-link">Validation gates <ArrowUpRight size={15} aria-hidden="true" /></a></div>
       </div>
     </div>
   </section>

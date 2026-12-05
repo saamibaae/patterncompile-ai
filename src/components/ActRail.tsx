@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-// Seven chapters of the story. Sections that are not listed (the sample room,
+// Eight chapters of the story. Sections that are not listed (the sample room,
 // market, business case and research register) stay inside the act before them.
 const acts = [
   { id: 'overview', numeral: 'I', name: 'Garment' },
@@ -8,8 +8,9 @@ const acts = [
   { id: 'bench', numeral: 'III', name: 'Stations' },
   { id: 'review', numeral: 'IV', name: 'Verify' },
   { id: 'economics', numeral: 'V', name: 'Economics' },
-  { id: 'impact', numeral: 'VI', name: 'Material' },
-  { id: 'finale', numeral: 'VII', name: 'Finale' },
+  { id: 'research', numeral: 'VI', name: 'Research' },
+  { id: 'impact', numeral: 'VII', name: 'Material' },
+  { id: 'finale', numeral: 'VIII', name: 'Finale' },
 ] as const
 
 export function ActRail() {

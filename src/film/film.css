@@ -401,9 +401,9 @@
   background: var(--veil, #0c140f);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms cubic-bezier(.3, 0, .2, 1);
+  transition: opacity 240ms cubic-bezier(.2, 0, .2, 1);
 }
-#nav-veil[data-state="in"] { opacity: 1; transition-duration: 140ms; }
+#nav-veil[data-state="flash"] { opacity: .42; transition: none; }
 .act-rail { transition: opacity .3s ease, transform .3s ease; }
 .act-rail[data-in-film="true"] { opacity: 0; transform: translateX(.75rem); pointer-events: none; visibility: hidden; transition: opacity .3s ease, transform .3s ease, visibility 0s .3s; }
 /* Hidden captions share the hero's grid cell; only the visible layer may take pointer input. */
