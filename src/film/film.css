@@ -353,13 +353,26 @@
 .film-panel { fill: var(--panel-fill); stroke: var(--panel-line); transition: fill .45s ease, stroke .45s ease; }
 .film-paper-shadow { fill: var(--shadow-ink); fill-opacity: .2; transition: fill .45s ease; }
 .film-stitched { stroke: var(--panel-line); }
-.film-paper { -webkit-mask-image: none !important; mask-image: none !important; opacity: 0; transition: opacity .5s ease, transform .7s cubic-bezier(.2, .7, .1, 1); transform: scale(1.04); }
-.film-stage[data-light="paper"] .film-paper { opacity: 1; transform: none; }
+/* The lamp comes on as a pool of light that spreads from the table centre (time-based, about
+   .8 s, so no half-lit frame is ever held on scroll). Without @property support it simply switches. */
+@property --pool { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.film-paper {
+  --pool: 0%;
+  -webkit-mask-image: radial-gradient(circle at 64% 46%, #000 calc(var(--pool) - 28%), transparent var(--pool)) !important;
+  mask-image: radial-gradient(circle at 64% 46%, #000 calc(var(--pool) - 28%), transparent var(--pool)) !important;
+  opacity: 0;
+  transition: --pool .5s cubic-bezier(.5, 0, .9, .4), opacity .25s ease .3s;
+}
+.film-stage[data-light="paper"] .film-paper { --pool: 175%; opacity: 1; transition: --pool 1.1s cubic-bezier(.45, .05, .3, 1), opacity .12s ease; }
+.film-stage .film-caption > p, .film-stage .film-kicker, .film-stage .film-readout dt, .film-stage .film-spec dt { transition: color .4s ease; }
+.film-stage[data-light="paper"] .film-copy, .film-stage[data-light="paper"] .film-caption h2,
+.film-stage[data-light="paper"] .film-caption > p, .film-stage[data-light="paper"] .film-kicker { transition-delay: .5s; }
+.film-stage[data-light="paper"] .film-panel { transition-delay: .12s; }
 .film-stage [data-sheet-grid] { transition: opacity .5s ease; }
 .film-stage .film-copy, .film-stage .film-caption h2, .film-stage .film-hud, .film-acts button, .film-step { transition: color .45s ease, background-color .45s ease, border-color .45s ease; }
 .film-verify-key { fill: #1e634a !important; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) {
-  .film-panel, .film-paper, .film-paper-shadow { transition: none; }
+  .film-panel, .film-paper, .film-paper-shadow, .film-stage[data-light="paper"] .film-paper { transition: none; }
 }
 
 /* Navigation veil (src/nav.ts): tinted with the destination background. */
@@ -447,4 +460,28 @@
 @media ((max-width: 56rem) or (max-aspect-ratio: 1/1)) and (max-height: 36rem) {
   .film-art { height: 31svh; }
   .film-copy { height: calc(100svh - var(--press-top) - 2.4rem - 31svh - 5.2rem); }
+}
+
+/* Verification climax: the reading turns from ink to hold red as it crosses 525, the limit
+   flashes once, and the gauge marker follows the caliper. */
+.film-verify .film-chest-value { transition: fill .2s; }
+.film-stage[data-over="false"] .film-verify .film-chest-value { fill: var(--film-paper-ink); }
+.film-stage[data-over="false"] .film-chest-box, .film-stage[data-over="false"] .film-chest { stroke: #1e634a; }
+.film-stage[data-over="true"] .film-tolerance, .film-stage[data-over="true"] .gauge-zone { animation: film-limit-flash .7s ease-out 1; }
+@keyframes film-limit-flash {
+  0%, 30% { fill: rgba(176, 58, 24, .45); stroke: #b03a18; stroke-width: 2.4; }
+  100% { fill: rgba(30, 99, 74, .16); stroke: #1e634a; }
+}
+.film-readout [data-status="measuring"] dd { color: var(--film-muted); font-weight: 600; }
+.film-stage[data-over="false"] .gauge-marker path:first-child { stroke: #1e634a; }
+.film-stage[data-over="false"] .gauge-marker path:last-child { fill: #1e634a; }
+@media (prefers-reduced-motion: reduce) {
+  .film-stage[data-over="true"] .film-tolerance, .film-stage[data-over="true"] .gauge-zone { animation: none; }
+}
+/* Tall layouts: the lamp sits over the table, which is in the upper half. */
+@media (max-width: 56rem), (max-aspect-ratio: 1/1) {
+  .film-paper {
+    -webkit-mask-image: radial-gradient(circle at 50% 32%, #000 calc(var(--pool) - 28%), transparent var(--pool)) !important;
+    mask-image: radial-gradient(circle at 50% 32%, #000 calc(var(--pool) - 28%), transparent var(--pool)) !important;
+  }
 }
