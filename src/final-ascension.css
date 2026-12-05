@@ -108,3 +108,6 @@
 
 /* The hero caption ran over the back-flat linework; give it a quiet backing. */
 .prologue-artwork figcaption { padding: .4rem .65rem; background: #0f1812c7; border-left: 1px solid #efab7b88; text-shadow: none; }
+@media (max-width: 700px) {
+  .prologue-artwork figcaption { padding: 0; background: none; border-left: 0; text-shadow: 0 1px 4px #0c1711; }
+}
