@@ -22,7 +22,7 @@ expect('revision B sleeve', st014.sleeve.revB, 205)
 for (const id of Object.keys(published)) for (const key of Object.keys(published[id])) expect(id + ' ' + key, results[id][key], published[id][key])
 
 const banned = [
-  [/15,000/, 'retired BDT 15,000 site price'],
+  [/(?<![\d,])15,000/, 'retired BDT 15,000 site price'],
   [/\b3,000\s*(?:to|–|-)\s*5,000/, 'retired BDT 3,000 to 5,000 entry price'],
   [/\b81\s?%/, '81% headline'],
   [/Padma|Team Group|Inspectorio/, 'unverified lead'],

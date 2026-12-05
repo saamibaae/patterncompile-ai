@@ -64,7 +64,8 @@ export const statuses: Record<Status, { name: string; note: string }> = {
   model: { name: 'Project hypothesis', note: 'Our own plan or model. Every input is assumed; nothing is measured.' },
 }
 
-export const moduleNames = ['Confirmed Garment Record', 'Specification Intelligence', 'Sample Verification', 'Cost Intelligence', 'Grading and Measurement', 'Fabric and Consumption', 'Pattern Engineering']
+/** V3 product specification names (03_PRODUCT_SPECIFICATION_V3 §2). Index 0 is the shared record. */
+export const moduleNames = ['Confirmed Garment Record', 'Specification Intelligence', 'Sample Verification Intelligence', 'Cost Intelligence', 'Grading and Measurement Intelligence', 'Fabric and Consumption Intelligence', 'Generalized Pattern Engineering Intelligence']
 
 export const evidence: Evidence[] = [
   // ---------- A. Bangladesh RMG industry and market ----------
@@ -72,7 +73,7 @@ export const evidence: Evidence[] = [
     finding: 'Apparel exports US$38.70 bn; knitwear US$20.62 bn; T-shirts and knitted shirts US$8.14 bn.',
     relevance: 'Shows why a knit tee is a sensible first garment for a Bangladesh pilot.',
     limits: 'Trade value is not a software market. Factory revenue, export value and what a factory would pay for software are different numbers.', modules: [0] },
-  { id: 'A2', ref: 'S11', cat: 'A', title: 'CED Annual Report 2025', by: 'Centre for Entrepreneurship Development, BRAC University', year: '2025', kind: 'institutional', status: 'checked', url: 'https://ced.bracu.ac.bd/wp-content/uploads/2026/05/CED-Annual-Report-2025_Revised.pdf#page=69', locator: 'Printed p.67',
+  { id: 'A2', ref: 'S11 / E25', cat: 'A', title: 'CED Annual Report 2025', by: 'Centre for Entrepreneurship Development, BRAC University', year: '2025', kind: 'institutional', status: 'checked', url: 'https://ced.bracu.ac.bd/wp-content/uploads/2026/05/CED-Annual-Report-2025_Revised.pdf#page=69', locator: 'Printed p.67',
     finding: '3,320 export-oriented factories mapped (at least 80% of output exported).',
     relevance: 'A broad screening frame for pilot sites.',
     limits: 'Says nothing about sample rooms, repeat tee styles, CAD use or willingness to pay.', modules: [0] },
@@ -225,7 +226,7 @@ export const evidence: Evidence[] = [
   { id: 'H7', ref: 'S05 / E08', cat: 'H', also: ['I'], title: 'The Benefits of using Computerized System over Manual System in Apparel Production', by: 'Datta, Uddiin, Rahman and Helal, GUB Journal of Science and Engineering', year: '2022', kind: 'peer', status: 'checked', url: 'https://doi.org/10.3329/gubjse.v8i1.62330', locator: 'Figure 6',
     finding: 'Drafting a short-sleeve tee took 83.11 min by hand and 27.35 min in Lectra Modaris in one exercise.',
     relevance: 'The fair baseline is a competent patternmaker with existing CAD, not hand drafting.',
-    limits: 'One exercise, repeats not established. Not project ROI.', modules: [6] },
+    limits: 'One exercise, repeats not established. Not a return estimate for this project.', modules: [6] },
   { id: 'H8', ref: 'S33', cat: 'H', title: 'Scalable Vector Graphics (SVG) 2: Coordinate Systems, Transformations and Units', by: 'W3C', year: '2018–', kind: 'standard', status: 'checked', url: 'https://www.w3.org/TR/SVG2/coords.html', locator: '§§8.6, 8.9',
     finding: 'Defines viewBox and unit rules that a file must follow to print at true scale.',
     relevance: 'The verifier checks scale from the exported bytes, plus a printed 100 mm square.',

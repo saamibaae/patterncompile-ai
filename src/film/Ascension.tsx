@@ -164,7 +164,7 @@ function Drawing({ n }: { n: number }) {
 function Bench() {
   return <div className="asc-bench" data-bench>
     <aside className="asc-ghost" aria-hidden="true">
-      <p className="asc-ghost-title">CGR<br />{st014.id} · rev B</p>
+      <p className="asc-ghost-title">CGR<br />{st014.id}<br />rev B</p>
       <ul>{['revision diff', 'sample HOLD', 'cost view', 'grading flag', 'layout check', 'pattern file'].map((t, i) => <li key={t} style={{ opacity: `var(--ret${i})` }}>{t}</li>)}</ul>
     </aside>
     <div className="asc-track" style={{ transform: 'translateX(calc(var(--bx) * -90cqw))' }}>

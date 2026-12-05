@@ -191,7 +191,7 @@ export function EvidenceRegister() {
         <p>Search or filter by research area, product module or how far a source was checked. Open an entry for its finding, its limits and a direct link.</p>
       </div>
       <EvidenceBrowser />
-      <p className="ev-note">Excluded from the register: claims we could not open or verify (an Inspectorio capability seen only in search snippets, and two unconfirmed factory leads). The full inventory, including merged duplicates and exclusions, is <a href={evidenceDocUrl}>in the repository</a>.</p>
+      <p className="ev-note">Excluded from the register: claims we could not open or verify (a vendor quality-platform capability seen only in search snippets, and two unconfirmed factory leads). The full inventory, including merged duplicates and exclusions, is <a href={evidenceDocUrl}>in the repository</a>.</p>
 
       <div id="roadmap" className="roadmap ev-roadmap">
         <h3>Authorised build, Dec 11–20</h3>

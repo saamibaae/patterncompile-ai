@@ -63,8 +63,8 @@ export function StitchChain() {
     </div>
     <div className="chain-foot">
       <dl className="chain-id">
-        <div><dt>Record</dt><dd>{st014.id} · rev B</dd><span>Style {st014.id}, buyer revision B: the confirmed version every module reads.</span></div>
-        <div><dt>File fingerprint</dt><dd>9f3a…c1</dd><span>A short code worked out from the file’s exact contents. Change one value and the code changes, so an approval cannot quietly move to a different file. Illustrative: no code is computed and nothing is signed on this site.</span></div>
+        <div><dt>Record</dt><dd>{st014.id} · rev B</dd><dd className="chain-id-note">Style {st014.id}, buyer revision B: the confirmed version every module reads.</dd></div>
+        <div><dt>File fingerprint</dt><dd>9f3a…c1</dd><dd className="chain-id-note">A short code worked out from the file’s exact contents. Change one value and the code changes, so an approval cannot quietly move to a different file. Illustrative: no code is computed and nothing is signed on this site.</dd></div>
       </dl>
       <div className="chain-gates">
         <p className="chain-gates-title">Four gates, not one. A digital pass is not proof of fit.</p>

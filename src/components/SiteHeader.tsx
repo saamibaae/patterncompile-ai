@@ -30,12 +30,11 @@ function useActiveSection() {
       setActive(next)
     }
     const schedule = () => { if (!raf) raf = requestAnimationFrame(measure) }
-    measure()
+    // No measuring during the first load: the page starts at the top (nothing current), and any jump
+    // to a chapter fires a scroll event that measures then.
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
-    const mo = new MutationObserver(schedule)
-    mo.observe(document.getElementById('main-content') ?? document.body, { childList: true })
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); mo.disconnect() }
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule) }
   }, [])
   return active
 }

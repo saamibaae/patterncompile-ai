@@ -79,7 +79,7 @@
 .ev-meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .8rem 0 .5rem; font: 500 .76rem/1.5 var(--mono); color: var(--press-muted); }
 .ev-empty { padding: 1rem 0; color: var(--press-muted); }
 .ev-note { margin: 1rem 0 0; font-size: .85rem; color: var(--press-muted); max-width: 80ch; }
-.ev-note a { color: var(--press-copper); }
+.ev-note a { color: var(--press-copper); text-decoration: underline; text-underline-offset: .18em; }
 .ev-roadmap { margin-top: clamp(2rem, 4vw, 3rem); padding-top: 1.4rem; border-top: 1px solid var(--press-rule); max-width: 60rem; }
 
 @media (max-width: 64rem) {
