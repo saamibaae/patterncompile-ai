@@ -6,3 +6,4 @@ dist/
 *.key
 *.log
 .DS_Store
+dist-shell/

@@ -390,7 +390,8 @@ export function GarmentFilm({ onOpenStudio }: Props) {
             <div className="film-paper" />
           </div>
 
-          <div className="film-art">
+          {/* The build-time shell (scripts/prerender.mjs) carries only the copy; the drawing mounts with the app. */}
+          {!import.meta.env.SSR && <div className="film-art">
             <div className="film-rig" data-rig>
               <div className="film-layer" data-layer="floor">
                 <svg {...svgProps}>
@@ -494,7 +495,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                 </svg>
               </div>
             </div>
-          </div>
+          </div>}
 
           <div className="film-hud" aria-hidden="true">
             <span className="film-hud-tag">Prepared illustration<span className="film-hud-extra"> · not generated</span></span>
