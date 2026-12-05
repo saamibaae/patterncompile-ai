@@ -12,6 +12,7 @@
  *   - every new request, wheel, touch or key press interrupts the previous one;
  *   - reduced motion jumps instantly.
  */
+import { toGlobal } from './film/ascension'
 
 const GLIDE_LIMIT = 1.25 // viewports
 const VEIL_IN = 140
@@ -49,7 +50,7 @@ function destinationTone(target: Element | null, y: number) {
     const stage = film.querySelector<HTMLElement>('.film-stage')
     const span = film.offsetHeight - (stage?.offsetHeight ?? window.innerHeight)
     const at = (y - (film.getBoundingClientRect().top + window.scrollY)) / Math.max(1, span)
-    return at >= .566 ? '#ebe5d6' : '#0c140f'
+    return at >= toGlobal(.566) ? '#ebe5d6' : '#0c140f'
   }
   let node: Element | null = target
   while (node && node !== document.body) {

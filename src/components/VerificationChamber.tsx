@@ -3,6 +3,7 @@ import { ArrowUpRight, CircleCheck, CircleHelp, OctagonAlert } from 'lucide-reac
 import { chestReview, reviewCases } from '../examples'
 import type { OpenStudio } from '../types'
 import { Flat } from '../film/Flat'
+import { st014 } from '../content/prepared'
 
 const outcomes = [
   {
@@ -42,8 +43,8 @@ function GateDiagram({ active }: { active: number }) {
       <rect width="170" height="96" rx="2" />
       <text x="14" y="26" className="gate-lbl">CONFIRMED SPEC</text>
       <text x="14" y="50" className="gate-val">Chest 520 ± 5</text>
-      <text x="14" y="70" className="gate-val">Length 680</text>
-      <text x="14" y="88" className="gate-val">Sleeve 210</text>
+      <text x="14" y="70" className="gate-val">Length {st014.body.revB}</text>
+      <text x="14" y="88" className="gate-val">Sleeve {st014.sleeve.revB}</text>
     </g>
     <path d="M262 146H282V262H300M262 376H282V262M470 262H560" className={'gate-flow' + (active === 1 ? ' is-broken' : '')} />
     <g transform="translate(560 182)" className="gate-check">
@@ -79,7 +80,7 @@ function GateDiagramTall({ active }: { active: number }) {
     <g transform="translate(170 322)" className="gate-spec">
       <rect width="260" height="96" rx="2" />
       <text x="18" y="32" className="gate-lbl gate-lbl-t">CONFIRMED SPEC</text>
-      <text x="18" y="70" className="gate-val gate-val-t">Chest 520 ± 5 · 680 · 210</text>
+      <text x="18" y="70" className="gate-val gate-val-t">Chest 520 ± 5 · {st014.body.revB} · {st014.sleeve.revB}</text>
     </g>
     <path d="M300 418V454" className="gate-flow" />
     <g transform="translate(130 454)" className="gate-check">

@@ -5,6 +5,8 @@ import { complianceDocUrl, eventUrl, repositoryUrl, sdgUrl } from '../links'
 import { CutInk, cutBox } from '../film/CutInk'
 import type { CutPiece } from '../film/CutInk'
 import { ClosingSheet } from './ClosingSheet'
+import { StitchChain } from './StitchChain'
+import { ResourcePlates } from './Resource'
 import type { OpenStudio } from '../types'
 
 const S = .2
@@ -98,10 +100,11 @@ export function Sustainability({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
       <span id="sustainability" className="press-anchor" aria-hidden="true" />
       <div className="press-wrap">
         <header className="chapter-heading">
-          <p className="press-kicker">UN SDG 12.5</p>
+          <p className="press-kicker">Resource intelligence · UN SDG 12.5 primary</p>
           <h2 id="impact-title">Prevent avoidable waste<br /><em>before the first cut.</em></h2>
           <p>Catch specification and drafting errors before sampling. Measure sample-room waste in a matched pilot and examine bulk-cutting layouts in a separate future study.</p>
         </header>
+        <ResourcePlates />
         <div className="marker-grid"><span className="roll-guide" aria-hidden="true" />
           <div className="marker-copy">
             <p className="press-kicker">Optional downstream work</p>
@@ -122,15 +125,19 @@ export function Sustainability({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
       <div className="press-wrap closing-grid">
         <div>
           <p className="prototype-flag">Round 1 / Concept prototype</p>
-          <h2 id="closing-title">Cut smarter.<br />Waste less.<br /><em>Prove it.</em></h2>
-          <p className="closing-name">PatternCompile-AI</p>
-          <p>From design to independent review, with physical validation still ahead.</p>
+          <h2 id="closing-title">A garment is more than a pattern.<br /><em>It is a chain of decisions.</em></h2>
+          <p className="closing-name">Make every decision accountable.</p>
+          <p>PatternCompile-AI: a proposed layer that keeps one confirmed record of one garment, so a person can see who decided what, and why.</p>
           <div className="press-actions"><a className="press-button" href="#prototype" onClick={(event) => { event.preventDefault(); onOpenStudio('crew', 'pattern') }}>Open the tee in Pattern Studio <ArrowUpRight size={18} aria-hidden="true" /></a><a className="press-link" href="#research">Research evidence <ArrowUpRight size={15} aria-hidden="true" /></a></div>
         </div>
         <figure className="proof-poster">
           <ClosingSheet />
           <figcaption><strong>Before the first cut</strong><span>Prepared illustration · physical validation planned</span></figcaption>
         </figure>
+      </div>
+      <div className="press-wrap closing-chain">
+        <StitchChain />
+        <p className="honesty"><b>Level 1 today.</b> This site is a static, prepared illustration. No AI model, geometry engine, export or verification runs here, no customer or pilot exists, and every figure is a modeled scenario or a cited external source. Physical validation is planned.</p>
       </div>
     </section>
     <footer className="press-footer">

@@ -10,7 +10,7 @@
   --film-paper-ink: #17241c;
   --film-paper-accent: #8c3f19;
   position: relative;
-  height: 1050svh;
+  height: 1750svh; /* original 1050svh film, plus the 40% hold for the 3.0 acts (see ascension.ts) */
   background: #0c140f;
   color: var(--film-ink);
   border-bottom: 1px solid var(--press-rule);
@@ -261,7 +261,7 @@
   align-items: stretch;
   gap: .4rem;
 }
-.film-acts { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); border: 1px solid color-mix(in srgb, var(--film-ink) 24%, transparent); }
+.film-acts { flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); border: 1px solid color-mix(in srgb, var(--film-ink) 24%, transparent); }
 .film-acts button, .film-step {
   min-height: 44px;
   border: 0;
@@ -307,7 +307,7 @@
 
 /* Portrait and narrow screens: the art sits on top, the copy below. */
 @media (max-width: 56rem), (max-aspect-ratio: 1/1) {
-  .film { height: 1000svh; }
+  .film { height: 1667svh; }
   .film-art { left: 0; right: 0; top: calc(var(--press-top) + 2.4rem); bottom: auto; height: 47svh; perspective: 1100px; }
   .film-hud-extra, .film-studio-link, .film-wide-only { display: none; }
   .film-hud { left: 1rem; right: 1rem; top: calc(var(--press-top) + .55rem); font-size: .6rem; gap: .6rem; }
@@ -335,7 +335,7 @@
   .film-readout div:not([data-status]) { display: none; }
   .film-caption:has(.film-gauge) > p:not(.film-kicker) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .film-nav { left: .6rem; right: .6rem; bottom: .6rem; gap: .3rem; }
-  .film-acts { grid-template-columns: repeat(6, 1fr); }
+  .film-acts { grid-template-columns: repeat(8, 1fr); }
   .film-acts button { font-size: .55rem; flex-direction: column; gap: .2rem; padding: .3rem 0; letter-spacing: .02em; }
   .film-step { width: 40px; }
 }
@@ -588,3 +588,5 @@
 }
 .film-panel-edge { fill: #142a1e; stroke: none; }
 .film-stage[data-light="paper"] .film-panel-edge { fill: #d6cdb8; }
+
+.film-open-ends { fill: none; stroke: var(--film-accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; }

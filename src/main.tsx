@@ -9,7 +9,9 @@ import './directors-cut.css'
 import './black-label.css'
 import './final-ascension.css'
 import './film/film.css'
+import './film/ascension.css'
 import './sections.css'
+import './economics.css'
 
 // The build-time shell may already be playing the hero entrance; carry its elapsed time over.
 const fcp = performance.getEntriesByType('paint').find((entry) => entry.name === 'first-contentful-paint')?.startTime
