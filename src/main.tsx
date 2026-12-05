@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import './styles.css'
 import './directors-cut.css'
+import './black-label.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -165,7 +165,7 @@ export function Workspace({
           <h2 className="pane-heading" id="explorer-title">Project explorer</h2>
           <details className="project-tree" open>
             <summary>
-              <ChevronDown size={13} /> Draft pieces <span>{pieces?.length ?? 0}</span>
+              <ChevronDown size={13} aria-hidden="true" /> Draft pieces <span>{pieces?.length ?? 0}</span>
             </summary>
             <div className="tree-items" role="group" aria-label="Highlight a pattern piece">
               {pieceControls || <p>No draft in this example.</p>}
@@ -208,7 +208,7 @@ export function Workspace({
                 </p>
               )}
 
-              <div className="board">
+              <div className="board" data-has-pieces={!!pieces}>
                 <DraftingGrid />
                 {pieces ? (
                   <>

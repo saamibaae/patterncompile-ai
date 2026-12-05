@@ -1,4 +1,3 @@
-import { useId } from 'react'
 import { studioPieces } from './garmentAssets'
 
 export const familyDrawings = {
@@ -73,59 +72,4 @@ export function SmallFlat({ family }: { family: Family }) {
     <path className="plate-outline" d={outline} />
     <path className="plate-seam" d={seams} />
   </svg>
-}
-
-export function PremierePlate({ closing = false }: { closing?: boolean }) {
-  const hatch = useId()
-  return (
-    <figure className={'premiere-plate' + (closing ? ' premiere-plate--closing' : '')}>
-      <div className="plate-heading"><span>{closing ? 'ENGINEERING INTENT' : 'TECHNICAL PLATE / 01'}</span><span>CREW-NECK KNIT TEE</span></div>
-      <svg className="premiere-art" viewBox="0 0 600 435" role="img" aria-label="Technical illustration of a crew-neck tee with seam lines, dimension guides and a ghosted back view.">
-        <defs>
-          <pattern id={hatch} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><path d="M0 2H7" stroke="#879b9d" strokeOpacity=".19" /></pattern>
-        </defs>
-        <path className="plate-guide" d="M34 34h20m-20 0v20m532-20h-20m20 0v20M34 389h20m-20 0v-20m532 20h-20m20 0v-20M34 215h532M304 34v355" />
-        <circle className="plate-orbit" cx="310" cy="213" r="178" />
-        <circle className="plate-orbit faint" cx="310" cy="213" r="194" />
-        <g className="premiere-back" transform="translate(111 32) scale(1.03)"><FlatInk back /></g>
-        {closing && <g className="closing-fragments">
-          <g transform="translate(207 87) scale(.96)"><g className="closing-fragment closing-fragment-front"><PieceInk piece="front" /></g></g>
-          <g transform="translate(259 82) scale(.93)"><g className="closing-fragment closing-fragment-back"><PieceInk piece="back" /></g></g>
-          <g transform="translate(94 106) scale(.66)"><g className="closing-fragment closing-fragment-sleeve"><PieceInk piece="sleeve" /></g></g>
-          <g transform="translate(262 63) scale(.47)"><g className="closing-fragment closing-fragment-band"><PieceInk piece="band" /></g></g>
-        </g>}
-        <g className="premiere-front" transform="translate(53 27) scale(1.03)">
-          <FlatInk />
-          <path d={studioPieces.heroFlat.body} fill={'url(#' + hatch + ')'} />
-          <path className="plate-trace" d={studioPieces.heroFlat.body} pathLength="1" />
-          <path className="plate-accent" d="M146 332v23m188-23v23m-188-7h188m-188 0 7-4m-7 4 7 4m181-4-7-4m7 4-7 4" />
-          <rect className="plate-label-backing" x="211" y="340" width="58" height="16" />
-          <text x="240" y="351" textAnchor="middle" className="plate-label copper">520 MM</text>
-        </g>
-        <path className="plate-accent" d="M300 84h104l20-24h126m-81 103h81M394 279h42l20 18h94" />
-        <circle className="plate-node" cx="300" cy="84" r="3" />
-        <circle className="plate-node" cx="469" cy="163" r="3" />
-        <circle className="plate-node" cx="394" cy="279" r="3" />
-        <text className="plate-label" x="549" y="53" textAnchor="end">04 / RIB NECK</text>
-        <text className="plate-label" x="549" y="156" textAnchor="end">03 / SLEEVE</text>
-        <text className="plate-label" x="549" y="290" textAnchor="end">01 / FRONT</text>
-        <text className="plate-label muted" x="34" y="414">FINISHED CHEST WIDTH · MEASURED FLAT</text>
-        <text className="plate-label muted" x="566" y="414" textAnchor="end">SCHEMATIC</text>
-        <g className="mobile-plate-pins">
-          <text x="549" y="48" textAnchor="end">04</text>
-          <text x="549" y="150" textAnchor="end">03</text>
-          <text x="549" y="285" textAnchor="end">01</text>
-        </g>
-      </svg>
-      <figcaption className="mobile-plate-key">
-        <strong>520 mm finished chest</strong>
-        <span>01 Front · 03 Sleeve · 04 Rib neck</span>
-      </figcaption>
-      {!closing && <div className="family-strip" aria-label="Initial garment and expansion concepts">
-        {(Object.keys(familyDrawings) as Family[]).map((family) =>
-          <div key={family}><SmallFlat family={family} /><span>{familyDrawings[family].label}</span></div>,
-        )}
-      </div>}
-    </figure>
-  )
 }

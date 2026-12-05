@@ -14,9 +14,9 @@ PatternCompile-AI proposes a garment engineering workspace that turns paired fro
 
 ## Judge walkthrough
 
-1. Select **Explore the compiler**. Scroll through paired flats, proposed learned cues, operator confirmation, the illustrated cutting-piece transformation, export formats and independent review. Stage buttons and a reading transcript provide direct access.
+1. The opening textile study introduces the prepared crew-neck tee. Select **Explore the compiler** and scroll through paired flats, proposed learned cues, operator confirmation, the illustrated cutting-piece transformation, export formats and independent review. Stage buttons and a reading transcript provide direct access.
 2. At **Verification**, the prepared HOLD case shows a 530 mm export at the chest against a 520 mm ± 5 mm target. Compare the illustrative accepted digital review and missing-back-flat case. Select **Inspect in Pattern Studio** to open that case in the original exhibit.
-3. Review the expansion diagrams and FY2025–26 export context. **Research** links to public studies, model and data choices, and the authorized build roadmap. **Impact** compares two prepared markers for UN Target 12.5.
+3. Review the expansion diagrams and FY2025–26 export context. **Research** links to public studies, model and data choices, and the authorized build roadmap. **Impact** compares two prepared markers for UN Target 12.5. The closing drafting poster brings the prepared pieces back together for inspection.
 
 ![PatternCompile-AI concept preview with a technical tee illustration](public/preview.jpg)
 
@@ -46,6 +46,6 @@ The first pilot covers one adult short-sleeve crew-neck tee, one measured cotton
 
 ## AI assistance and license
 
-OpenAI Codex and Antigravity assisted with frontend code, presentation components, documentation, prepared example data and original schematic vector artwork. OpenAI Codex assisted with the scroll-directed redesign, original technical diagrams, documentation and verification. The social image is a browser capture of the authored exhibit. Open-source browser QA tools include Playwright and axe-core, and FFmpeg encodes browser recordings. The published prototype uses React, TypeScript, Vite, Tailwind CSS, Lucide, and self-hosted `@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` typography (OFL-1.1), with Playwright used for local verification. GarmentCode and its dataset are cited as proposed build references. The current prototype ships no datasets, model weights, copied pattern assets or external API integrations.
+OpenAI Codex and Antigravity assisted with frontend code, presentation components, documentation, prepared example data and original schematic vector artwork. OpenAI Codex assisted with the scroll-directed redesign, original technical diagrams, textile-study and inspection-poster artwork, documentation and verification. The social image is a browser capture of the authored exhibit. Open-source browser QA tools include Playwright, axe-core, and Lighthouse, and FFmpeg encodes browser recordings. The published prototype uses React, TypeScript, Vite, Tailwind CSS, Lucide, and self-hosted `@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` typography (OFL-1.1), with Playwright used for local verification. GarmentCode and its dataset are cited as proposed build references. The current prototype ships no datasets, model weights, copied pattern assets or external API integrations.
 
 Original project code is available under the [MIT License](LICENSE). Third-party dependencies retain their own terms. The team roster is pending publication approval.

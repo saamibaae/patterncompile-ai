@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { StudioView } from '../Workspace'
 import { FlatInk, PieceInk } from './PressDrawings'
 import type { Piece } from './PressDrawings'
+import { studioPieces } from './garmentAssets'
 
 export type OpenStudio = (exampleId: string, view: StudioView) => void
 
@@ -37,6 +38,9 @@ function seekTimeline(section: HTMLElement, plate: HTMLElement, progress: number
 
 function paintTimeline(panel: HTMLElement, p: number) {
   panel.style.setProperty('--progress', String(p))
+  panel.style.setProperty('--clarity', String(ease(between(p, .32, .65))))
+  panel.style.setProperty('--piece-depth', String(.78 * between(p, .447, .652)))
+  panel.style.setProperty('--guidance', String(.63 * pulse(p, .421, .494, .614, .733)))
   panel.style.setProperty('--body-open', String(ease(between(p, .405, .603))))
   panel.style.setProperty('--sleeve-open', String(ease(between(p, .455, .625))))
   panel.style.setProperty('--band-open', String(ease(between(p, .485, .646))))
@@ -60,62 +64,75 @@ const placements: { id: string; piece: Piece; x: number; y: number; moveX: numbe
 ]
 
 function CompilerDrawing() {
+  const weave = useId()
   return (
     <svg className="compiler-illustration" viewBox="0 0 820 487" aria-hidden="true">
-      <path className="plate-guide" d="M42 43h735v406H42Zm0 203h735M410 43v406M225 43v406m369-406v406" />
-      <g className="compiler-flats">
-        <g transform="translate(63 36) scale(.93)"><FlatInk /></g>
-        <g transform="translate(340 36) scale(.93)"><FlatInk back /></g>
-        <text className="plate-label" x="289" y="388" textAnchor="middle">FRONT TECHNICAL FLAT</text>
-        <text className="plate-label" x="564" y="388" textAnchor="middle">BACK TECHNICAL FLAT</text>
-        <text className="plate-label muted" x="57" y="427">SPEC 01 / JERSEY BODY + RIB</text>
-        <text className="plate-label muted" x="763" y="427" textAnchor="end">FINISHED WIDTH / 520 MM</text>
-      </g>
-      <g className="compiler-cues">
-        <path className="plate-highlight" d="M196 83h48v108H134v-55Zm87-21h158v48H283Zm-88 123h180v162H195Z" />
-        <path className="plate-accent" d="M189 136H75m366-60h92m-158 219h78" />
-        <text className="plate-label copper" x="63" y="129">SLEEVE</text>
-        <text className="plate-label copper" x="540" y="80">NECK OPENING</text>
-        <text className="plate-label copper" x="461" y="299">TORSO</text>
-        <path className="plate-accent" d="M195 342h180m0 0h78" />
-        <text className="plate-label copper" x="461" y="346">HEM</text>
-      </g>
-      <g className="compiler-confirmed">
-        <path className="plate-dimension" d="M207 223v48m162-48v48m-162-24h162m-162 0 8-5m-8 5 8 5m154-5-8-5m8 5-8 5" />
-        <rect className="plate-label-backing" x="245" y="231" width="86" height="30" />
-        <text className="plate-label mint" x="288" y="252" textAnchor="middle">520 MM</text>
-        <text className="plate-label mint" x="763" y="451" textAnchor="end">OPERATOR CONFIRMATION / PREPARED RECORD</text>
-      </g>
-      <g className="compiler-pieces">
-        {placements.map(({ id, piece, x, y, moveX, moveY, rotate, scale, number, name, labelX, labelY, pinX, pinY }) =>
-          <g key={id}>
-            <g transform={'translate(' + x + ' ' + y + ')'}>
-              <g className="compiler-piece" data-piece={piece} style={{ '--mx': moveX + 'px', '--my': moveY + 'px', '--rotation': rotate + 'deg' } as CSSProperties}>
-                <g transform={id === 'right' ? 'translate(147 0) scale(-.79 .79)' : 'scale(' + scale + ')'}><PieceInk piece={piece} /></g>
-              </g>
-            </g>
-            <text className="plate-label compiler-piece-label" x={labelX} y={labelY}>{number} {name}</text>
-            <g className="compiler-pin" transform={'translate(' + pinX + ' ' + pinY + ')'}>
-              <rect x="-20" y="-15" width="40" height="30" rx="3" />
-              <text y="8" textAnchor="middle">{number}</text>
-            </g>
-          </g>,
-        )}
-      </g>
-      <g className="compiler-exported">
-        <path className="plate-accent" d="M48 52h38m-38 0v34m722-34h-38m38 0v34M48 445h38m-38 0v-34m722 34h-38m38 0v-34" />
-        <rect className="plate-label-backing" x="518" y="52" width="239" height="35" />
-        <text className="plate-label copper" x="637" y="74" textAnchor="middle">JSON / SVG / TILED PDF · PROPOSED</text>
-      </g>
-      <g className="compiler-checked">
-        <g className="compiler-readback">
-          <path d="M63 70H758" className="plate-dimension" />
-          <path d="M63 70l12-6v12Zm695 0-12-6v12Z" className="compiler-readback-tip" />
+      <defs><pattern id={weave} width="6" height="4" patternUnits="userSpaceOnUse">
+        <path d="M1 0v4m3-4v4M0 1h6" fill="none" stroke="#bdc2aa" strokeOpacity=".3" />
+      </pattern></defs>
+      <path className="plate-accent" d="M42 63V43h20m695 0h20v20M42 429v20h20m695 0h20v-20" />
+      <g className="compiler-figure-motion">
+        <path className="plate-guide" d="M42 43h735v406H42Zm0 203h735M410 43v406M225 43v406m369-406v406" />
+        <g className="compiler-flats">
+          <g transform="translate(63 36) scale(.93)"><FlatInk /><path d={studioPieces.heroFlat.body} fill={'url(#' + weave + ')'} opacity=".5" /></g>
+          <g transform="translate(340 36) scale(.93)"><FlatInk back /></g>
+          <text className="plate-label" x="289" y="388" textAnchor="middle">FRONT TECHNICAL FLAT</text>
+          <text className="plate-label" x="564" y="388" textAnchor="middle">BACK TECHNICAL FLAT</text>
+          <text className="plate-label muted" x="57" y="427">SPEC 01 / JERSEY BODY + RIB</text>
+          <text className="plate-label muted" x="763" y="427" textAnchor="end">FINISHED WIDTH / 520 MM</text>
         </g>
-        <path className="plate-dimension" d="M104 250h161m-161-10v20m161-20v20M593 250h158m-158-10v20m158-20v20m-489-130h82m184 0h64" />
-        <rect className="plate-label-backing" x="43" y="40" width="249" height="36" />
-        <text className="plate-label mint" x="55" y="63">INDEPENDENT READBACK / PROPOSED</text>
-        <text className="plate-label mint" x="766" y="454" textAnchor="end">CONTOURS · SEAMS · GRAIN · WIDTH</text>
+        <g className="compiler-cues">
+          <path className="plate-highlight" d="M196 83h48v108H134v-55Zm87-21h158v48H283Zm-88 123h180v162H195Z" />
+          <path className="plate-accent" d="M189 136H75m366-60h92m-158 219h78" />
+          <text className="plate-label copper" x="63" y="129">SLEEVE</text>
+          <text className="plate-label copper" x="540" y="80">NECK OPENING</text>
+          <text className="plate-label copper" x="461" y="299">TORSO</text>
+          <path className="plate-accent" d="M195 342h180m0 0h78" />
+          <text className="plate-label copper" x="461" y="346">HEM</text>
+        </g>
+        <g className="compiler-confirmed">
+          <path className="plate-dimension" d="M207 223v48m162-48v48m-162-24h162m-162 0 8-5m-8 5 8 5m154-5-8-5m8 5-8 5" />
+          <rect className="plate-label-backing" x="245" y="231" width="86" height="30" />
+          <text className="plate-label mint" x="288" y="252" textAnchor="middle">520 MM</text>
+          <text className="plate-label mint" x="763" y="451" textAnchor="end">OPERATOR CONFIRMATION / PREPARED RECORD</text>
+        </g>
+        <path className="compiler-guidance" d="M110 379 285 250l220-8 199 137M289 156l79-57m183 126-103 83M289 91l130 318" />
+        <g className="compiler-pieces">
+          {placements.map(({ id, piece, x, y, moveX, moveY, rotate, scale, number, name, labelX, labelY, pinX, pinY }) =>
+            <g key={id}>
+              <g transform={'translate(' + x + ' ' + y + ')'}>
+                <g className="compiler-piece" data-piece={piece} style={{ '--mx': moveX + 'px', '--my': moveY + 'px', '--rotation': rotate + 'deg' } as CSSProperties}>
+                  <g transform={id === 'right' ? 'translate(147 0) scale(-.79 .79)' : 'scale(' + scale + ')'}>
+                    <path className="compiler-piece-depth" d={studioPieces[piece].cut} />
+                    <PieceInk piece={piece} />
+                  </g>
+                </g>
+              </g>
+              <text className="plate-label compiler-piece-label" x={labelX} y={labelY}>{number} {name}</text>
+              <g className="compiler-pin" transform={'translate(' + pinX + ' ' + pinY + ')'}>
+                <rect x="-20" y="-15" width="40" height="30" rx="3" />
+                <text y="8" textAnchor="middle">{number}</text>
+              </g>
+            </g>,
+          )}
+        </g>
+        <g className="compiler-exported">
+          <path className="plate-accent" d="M48 52h38m-38 0v34m722-34h-38m38 0v34M48 445h38m-38 0v-34m722 34h-38m38 0v-34" />
+          <rect className="plate-label-backing" x="518" y="52" width="239" height="35" />
+          <text className="plate-label copper" x="637" y="74" textAnchor="middle">JSON / SVG / TILED PDF · PROPOSED</text>
+          <path className="plate-accent" d="M120 57h30v35h-30Zm6 10h18m-18 7h15m-15 7h18M163 57h30v35h-30Zm7 23 7-12 8 12-8 5Zm36-23h30v35h-30Zm7 11h16m-16 8h16m-8-12v20" />
+        </g>
+        <g className="compiler-checked">
+          <g className="compiler-readback">
+            <path d="M63 70H758" className="plate-dimension" />
+            <path d="M63 70l12-6v12Zm695 0-12-6v12Z" className="compiler-readback-tip" />
+          </g>
+          <path className="plate-dimension" d="M104 250h161m-161-10v20m161-20v20M593 250h158m-158-10v20m158-20v20m-489-130h82m184 0h64" />
+          <rect className="plate-label-backing" x="43" y="40" width="249" height="36" />
+          <text className="plate-label mint" x="55" y="63">INDEPENDENT READBACK / PROPOSED</text>
+          <text className="plate-label mint" x="766" y="454" textAnchor="end">CONTOURS · SEAMS · GRAIN · WIDTH</text>
+          <g className="compiler-precision"><circle cx="105" cy="250" r="3" /><circle cx="264" cy="250" r="3" /><circle cx="593" cy="250" r="3" /><circle cx="751" cy="250" r="3" /></g>
+        </g>
       </g>
     </svg>
   )

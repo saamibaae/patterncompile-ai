@@ -6,7 +6,11 @@ import { projectTitle } from './examples'
 import { SiteHeader } from './components/SiteHeader'
 import type { StudioView } from './Workspace'
 
-const Workspace = lazy(() => import('./Workspace').then(({ Workspace }) => ({ default: Workspace })))
+function loadWorkspace() {
+  return import('./Workspace').then(({ Workspace }) => ({ default: Workspace }))
+}
+
+const Workspace = lazy(loadWorkspace)
 
 interface StudioSeed {
   exampleId: string
@@ -24,7 +28,6 @@ export function App() {
   })
   const mainRef = useRef<HTMLElement>(null)
   const previousRoute = useRef(workspace)
-  const initialLanding = useRef(!workspace)
 
   useEffect(() => {
     function onHashChange() {
@@ -38,13 +41,6 @@ export function App() {
     document.title = workspace
       ? 'Pattern Studio | PatternCompile-AI'
       : projectTitle
-    if (initialLanding.current) {
-      initialLanding.current = false
-      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-      if (!navigation || navigation.type === 'navigate') {
-        document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
-      }
-    }
     if (previousRoute.current === workspace) return
     previousRoute.current = workspace
     const target = workspace ? null : document.getElementById(window.location.hash.slice(1))
@@ -52,6 +48,28 @@ export function App() {
     else window.scrollTo(0, 0)
     mainRef.current?.focus({ preventScroll: true })
   }, [workspace])
+
+  useEffect(() => {
+    const hash = window.location.hash
+    if (!hash || hash === '#prototype') return
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    if (navigation && navigation.type !== 'navigate') return
+    const target = document.getElementById(hash.slice(1))
+    if (!target) return
+    const align = () => target.scrollIntoView({ behavior: 'instant' })
+    align()
+    // The first font swap can move deep links past their original anchor.
+    const controller = new AbortController()
+    const cancel = () => controller.abort()
+    for (const event of ['wheel', 'pointerdown', 'keydown', 'touchstart']) {
+      window.addEventListener(event, cancel, { passive: true, signal: controller.signal })
+    }
+    void document.fonts.ready.then(() => {
+      if (!controller.signal.aborted && window.location.hash === hash) align()
+      cancel()
+    })
+    return cancel
+  }, [])
 
   function openStudio(exampleId = 'crew', view: StudioView = 'pattern') {
     setStudioSeed((prev) => ({ exampleId, view, nonce: prev.nonce + 1 }))
@@ -95,7 +113,19 @@ export function App() {
       </a>
 
       {workspace ? (
-        <Suspense fallback={<main id="main-content" className="studio-loading" tabIndex={-1} ref={mainRef}>Opening Pattern Studio…</main>}>
+        <Suspense fallback={
+          <main id="main-content" className="studio-loading" tabIndex={-1} ref={mainRef}>
+            <a href="#overview" className="studio-return" onClick={(event) => {
+              event.preventDefault()
+              returnToLanding()
+            }}>← Overview</a>
+            <div className="studio-loading-card">
+              <img src="/mark.svg" width="42" height="42" alt="" />
+              <h1>Pattern Studio</h1>
+              <p role="status">Opening the prepared workspace…</p>
+            </div>
+          </main>
+        }>
           <Workspace
             key={studioSeed.nonce}
             mainRef={mainRef}
@@ -107,7 +137,7 @@ export function App() {
         </Suspense>
       ) : (
         <>
-          <SiteHeader onOpenStudio={() => openStudio('crew', 'pattern')} />
+          <SiteHeader onOpenStudio={() => openStudio('crew', 'pattern')} onStudioIntent={() => { void loadWorkspace().catch(() => {}) }} />
           <main id="main-content" ref={mainRef} tabIndex={-1}>
             <CinematicHero />
             <EditorialSections onOpenStudio={openStudio} />

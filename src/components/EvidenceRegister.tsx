@@ -49,11 +49,12 @@ export function EvidenceRegister() {
           {['Paired flats + spec', 'AI proposal', 'Operator confirmation', 'Typed geometry', 'Serialized output', 'Independent check'].map((item) => <li key={item}>{item}</li>)}
         </ol>
         <div className="architecture-branches"><p><strong>NEEDS REVIEW</strong> · Unconfirmed inputs</p><p><strong>HOLD</strong> · Export fails a required check</p></div>
+        <p className="physical-gate"><strong>After digital review</strong> Print at scale, then sew and measure before physical validation.</p>
       </div>
       <div className="research-grid">
         <div>
           <h3>Proposed engineering plan</h3>
-          {engineeringPlan.map(([label, value]) => <details className="press-details" key={label}><summary>{label}</summary><p>{value}</p></details>)}
+          {engineeringPlan.map(([label, value], index) => <details className="press-details" key={label} open={index === 0}><summary>{label}</summary><p>{value}</p></details>)}
           <a className="press-link" href={architectureDocUrl}>Architecture and dataset rights <ArrowUpRight size={15} aria-hidden="true" /></a>
           <div id="roadmap" className="roadmap">
             <h3>Authorized build roadmap</h3>
@@ -66,8 +67,8 @@ export function EvidenceRegister() {
         </div>
         <div>
           <h3>Research evidence</h3>
-          {evidence.map(({ by, title, href, finding, relevance }) =>
-            <details className="press-details evidence-entry" key={href}>
+          {evidence.map(({ by, title, href, finding, relevance }, index) =>
+            <details className="press-details evidence-entry" key={href} open={index === 0}>
               <summary><span>{title}<small>{by}</small></span></summary>
               <p>{finding} {relevance}</p>
               <a href={href} className="press-link">Read the source <ArrowUpRight size={15} aria-hidden="true" /></a>

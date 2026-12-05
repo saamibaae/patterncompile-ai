@@ -1,27 +1,28 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
-import { PremierePlate } from './PressDrawings'
+import { TextileArtwork } from './TextileArtwork'
 
 export function CinematicHero() {
   return (
-    <section id="overview" className="press-hero" aria-labelledby="hero-heading">
+    <section id="overview" className="press-hero textile-prologue" aria-labelledby="hero-heading">
       <span id="home" className="press-anchor" aria-hidden="true" />
-      <div className="press-wrap premiere">
-        <div className="premiere-copy">
-          <p className="press-kicker premiere-kicker">AetherMIND 2026 <span>Industry &amp; Enterprise Automation</span></p>
+      <div className="press-wrap prologue-stage">
+        <div className="prologue-copy">
           <p className="prototype-flag">Round 1 / Concept prototype</p>
-          <h1 id="hero-heading">From design.<br />To verified <em>production.</em></h1>
-          <p className="premiere-lede">AI-assisted garment pattern engineering and fabric optimization for Bangladesh’s export industry.</p>
+          <h1 id="hero-heading"><span>From design.</span> <span>To verified</span> <em>production.</em></h1>
+          <p className="premiere-lede">AI-assisted garment pattern engineering for Bangladesh’s export industry, designed to catch avoidable errors before the first cut.</p>
           <div className="press-actions">
             <a className="press-button" href="#studio-reveal">Explore the compiler <ArrowDownRight size={19} aria-hidden="true" /></a>
             <a className="press-link" href="#research">View research <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>
-          <p className="premiere-scope">A static walkthrough with prepared examples. Verified production is the proposed goal. Physical validation is planned.</p>
         </div>
-        <PremierePlate />
+        <figure className="prologue-artwork">
+          <TextileArtwork />
+          <figcaption><strong>Crew-neck knit tee</strong><span>Illustrative textile study</span><span>520 mm finished chest</span></figcaption>
+        </figure>
+        <p className="premiere-scope">Prepared examples illustrate the proposed path to verified production. Physical validation is planned.</p>
       </div>
       <div className="press-wrap premiere-index">
-        <span>01 / 07 <strong>Product reveal</strong></span>
-        <span>UN SDG 12 / TARGET 12.5</span>
+        <span>AetherMIND 2026 <strong>Industry &amp; Enterprise Automation</strong></span>
         <a href="#how-it-works">Sample-room workflow <ArrowDownRight size={15} aria-hidden="true" /></a>
       </div>
     </section>

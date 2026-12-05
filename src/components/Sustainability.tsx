@@ -2,7 +2,8 @@ import { useId } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowUpRight, ArrowDownRight, ArrowRight } from 'lucide-react'
 import { complianceDocUrl, eventUrl, repositoryUrl, sdgUrl } from '../links'
-import { PieceInk, PremierePlate } from './PressDrawings'
+import { PieceInk } from './PressDrawings'
+import { ProofArtwork } from './TextileArtwork'
 import type { Piece } from './PressDrawings'
 
 const markerPositions: { piece: Piece; from: number; to: number; y: number }[] = [
@@ -50,7 +51,7 @@ export function Sustainability() {
           <h2 id="impact-title">Prevent avoidable waste<br /><em>before the first cut.</em></h2>
           <p>Catch specification and drafting errors before sampling. Measure sample-room waste in a matched pilot and examine bulk-cutting layouts in a separate future study.</p>
         </header>
-        <div className="marker-grid">
+        <div className="marker-grid"><span className="roll-guide" aria-hidden="true" />
           <div className="marker-copy">
             <p className="press-kicker">Optional downstream work</p>
             <h3>Same pieces.<br />Less occupied roll length.</h3>
@@ -72,10 +73,13 @@ export function Sustainability() {
           <p className="prototype-flag">Round 1 / Concept prototype</p>
           <h2 id="closing-title">Cut smarter.<br />Waste less.<br /><em>Prove it.</em></h2>
           <p className="closing-name">PatternCompile-AI</p>
-          <p>From design. To verified production.</p>
+          <p>From design to independent review, with physical validation still ahead.</p>
           <div className="press-actions"><a className="press-button" href="#studio-reveal">Explore the concept <ArrowDownRight size={18} aria-hidden="true" /></a><a className="press-link" href="#research">Research evidence <ArrowUpRight size={15} aria-hidden="true" /></a></div>
         </div>
-        <PremierePlate closing />
+        <figure className="proof-poster">
+          <ProofArtwork />
+          <figcaption><strong>Before the first cut</strong><span>Illustrative inspection · physical validation planned</span></figcaption>
+        </figure>
       </div>
     </section>
     <footer className="press-footer">

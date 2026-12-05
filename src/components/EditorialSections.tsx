@@ -14,6 +14,26 @@ const sampleFlow = [
   ['Review and revise', 'A width discrepancy can send the sample back for correction.'],
 ]
 
+function SampleRoomDrawing({ step }: { step: number }) {
+  switch (step) {
+    case 0:
+      return <svg viewBox="0 0 144 104" aria-hidden="true">
+        <path d="M6 8h58v88H6zM80 8h58v88H80zM12 78h26m-26 7h44m30-7h26m-26 7h44" className="plate-guide" />
+        <path d="m13 38 10-9 7-2q5 9 10 0l7 2 10 9-6 8-6-4v20H25V42l-6 4Zm74 0 10-9 7-2q5 4 10 0l7 2 10 9-6 8-6-4v20H99V42l-6 4Z" className="plate-outline" />
+      </svg>
+    case 1:
+      return <svg viewBox="-5 0 205 310" aria-hidden="true"><PieceInk piece="front" /></svg>
+    case 2:
+      return <svg viewBox="0 0 144 104" aria-hidden="true">
+        <path d="M24 18h75c20 0 21 39 1 40H30m69-40c-20 0-20 40 1 40M24 18C4 18 4 57 24 57h6v29h89V36H99" className="plate-outline" />
+        <ellipse cx="23" cy="38" rx="8" ry="11" className="plate-seam" />
+        <path d="M47 70h57m-45-9v17m31-17v17" className="plate-accent" />
+      </svg>
+    default:
+      return <><SmallFlat family="tee" /><svg viewBox="0 0 120 60" className="sample-inspection" aria-hidden="true"><path d="M7 17v25m107-25v25M7 30h107" className="plate-accent" /><circle cx="60" cy="30" r="11" className="plate-accent" /><path d="M60 25v6m0 4v1" className="plate-accent" /></svg></>
+  }
+}
+
 function SampleRoom() {
   return <section id="how-it-works" className="press-section sample-section" aria-labelledby="sample-title">
     <span id="workflow" className="press-anchor" aria-hidden="true" />
@@ -27,13 +47,15 @@ function SampleRoom() {
         {sampleFlow.map(([title, description], index) => <li key={title}>
           <div className="sample-art">
             <span>0{index + 1}</span>
-            {index === 1 ? <svg viewBox="-5 0 205 310" aria-hidden="true"><PieceInk piece="front" /></svg> : <SmallFlat family="tee" />}
-            {index === 3 && <svg viewBox="0 0 120 60" className="sample-inspection" aria-hidden="true"><path d="M7 17v25m107-25v25M7 30h107" className="plate-accent" /><circle cx="60" cy="30" r="11" className="plate-accent" /><path d="M60 25v6m0 4v1" className="plate-accent" /></svg>}
+            <SampleRoomDrawing step={index} />
           </div>
           <h3>{title}</h3><p>{description}</p>
         </li>)}
       </ol>
-      <div className="recut-loop"><RotateCcw size={17} aria-hidden="true" /><span>Correction → recut → review</span></div>
+      <div className="recut-loop">
+        <svg className="recut-route" viewBox="0 0 800 24" preserveAspectRatio="none" aria-hidden="true"><path d="M792 2v6q0 10-10 10H18q-10 0-10-10V3m-5 6 5-6 5 6" pathLength="1" /></svg>
+        <span><RotateCcw size={17} aria-hidden="true" /> Correction → recut → review</span>
+      </div>
       <div className="sample-evidence">
         <div>
           <p className="press-kicker">Documented Bangladesh export order</p>

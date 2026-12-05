@@ -25,7 +25,7 @@ export function ComponentGallery() {
           <div className="plate-heading"><span>{drawing.label}</span><span>{family === 'tee' ? 'INITIAL VALIDATION PATH' : 'EXPANSION CONCEPT'}</span></div>
           <div className="family-art" key={family}>
             <SmallFlat family={family} />
-            <span className="family-connector" aria-hidden="true">→</span>
+            <span className="family-connector" aria-hidden="true"><svg viewBox="0 0 68 30"><path d="M0 15h61m-9-8 9 8-9 8M22 8v14m13-14v14" /></svg></span>
             <div className="family-components">
               {drawing.pieces.map(([name, shape]) => <div key={name}>
                 <svg viewBox="-3 0 96 105" aria-hidden="true"><path className="plate-outline" d={shape} /><path className="plate-guide" d="M1 98h88" /></svg>
@@ -33,7 +33,7 @@ export function ComponentGallery() {
               </div>)}
             </div>
           </div>
-          <figcaption>{family === 'tee' ? 'Sweater neck and sleeve structures are future candidates. New or ambiguous construction requires expert review.' : 'Prepared component illustration. Unknown topology routes to expert review before a new block is qualified.'}</figcaption>
+          <figcaption>{family === 'tee' ? 'Sweater neck and sleeve structures are future candidates. New or ambiguous construction requires expert review.' : 'Future family. Qualification requires family-specific evidence, construction rules and independent validation. Unknown topology routes to expert review.'}</figcaption>
         </figure>
       </div>
     </div>

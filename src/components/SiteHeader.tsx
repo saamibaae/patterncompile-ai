@@ -9,7 +9,7 @@ const navItems = [
   { href: '#impact', label: 'Impact' },
 ] as const
 
-export function SiteHeader({ onOpenStudio }: { onOpenStudio: () => void }) {
+export function SiteHeader({ onOpenStudio, onStudioIntent }: { onOpenStudio: () => void; onStudioIntent: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuToggle = useRef<HTMLButtonElement>(null)
 
@@ -34,7 +34,7 @@ export function SiteHeader({ onOpenStudio }: { onOpenStudio: () => void }) {
           <a className="header-repo" href={repositoryUrl} target="_blank" rel="noreferrer">
             GitHub <ArrowUpRight size={14} aria-hidden="true" />
           </a>
-          <a className="header-studio-cta" href="#prototype" aria-label="Pattern Studio" onClick={(event) => {
+          <a className="header-studio-cta" href="#prototype" aria-label="Pattern Studio" onPointerEnter={onStudioIntent} onFocus={onStudioIntent} onClick={(event) => {
             event.preventDefault()
             onOpenStudio()
           }}>

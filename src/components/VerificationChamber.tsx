@@ -17,6 +17,7 @@ function WidthRuler({ accepted }: { accepted: boolean }) {
   return <div className="width-ruler">
     <svg className="review-ruler" viewBox="0 0 580 112" role="img" aria-label={accepted ? 'Prepared width 520 millimeters, within the 515 to 525 millimeter tolerance interval.' : 'Prepared width 530 millimeters, 5 millimeters above the 515 to 525 millimeter tolerance interval.'}>
       <rect x="140" y="43" width="200" height="21" className="ruler-tolerance" />
+      {!accepted && <path className="ruler-gap" d="M340 38h100m-100-5v10m100-10v10" pathLength="1" />}
       <path d="M40 54H540" className="plate-guide" />
       {ticks.map((tick, index) => <g key={tick} transform={'translate(' + (40 + index * 100) + ' 0)'}>
         <path d="M0 47v14" className="plate-guide" />
@@ -74,6 +75,7 @@ export function VerificationChamber({ onOpenStudio }: { onOpenStudio: OpenStudio
           <div className="inspection-report">
             <p className="press-kicker">Prepared digital disposition</p>
             <h3><Icon aria-hidden="true" />{review.title}</h3>
+            {review.id === 'mismatch' && <p className="hold-offset" aria-hidden="true"><strong>{chestReview.deviation}</strong><span>over target</span></p>}
             <p>{review.reason}</p>
             {missing ? <dl className="case-values">
               <div><dt>Front flat</dt><dd>Supplied</dd></div><div><dt>Back flat</dt><dd>Missing</dd></div>
