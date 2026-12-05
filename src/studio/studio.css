@@ -1,0 +1,76 @@
+/* Pattern Studio sheet: one drawing in millimetres, shared with the landing film. */
+.studio-board { display: block; padding: 0; }
+.sc-wrap { position: relative; display: grid; grid-template-rows: 1fr auto; height: 100%; min-height: 29rem; }
+.sc-sheet { display: block; width: 100%; height: 100%; min-height: 26rem; max-height: calc(100svh - 15rem); touch-action: manipulation; cursor: crosshair; }
+.sc-paper { fill: var(--piece); opacity: .55; }
+.sc-grid-minor { stroke: var(--grid); stroke-width: .5; }
+.sc-grid-major { stroke: var(--major-grid); stroke-width: 1; }
+.sc-ruler-band { fill: var(--rail); }
+.sc-ticks { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sc-ruler-num { font: 600 13px var(--mono); fill: var(--muted); }
+.sc-unit { fill: var(--accent); }
+
+.sc-piece { cursor: pointer; outline: none; }
+.sc-cut { fill: var(--piece); stroke: var(--ink); stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: fill .2s, stroke .2s; }
+.sc-seam { fill: none; stroke: var(--sew); stroke-width: 1; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.sc-fold { fill: none; stroke: var(--sew); stroke-width: 1; stroke-dasharray: 12 4 2 4; vector-effect: non-scaling-stroke; }
+.sc-mark { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.sc-label { font: 700 22px var(--mono); letter-spacing: .06em; fill: var(--ink); }
+.sc-sub { font: 600 14px var(--mono); letter-spacing: .06em; fill: var(--muted); }
+.sc-piece.is-hover .sc-cut { stroke: var(--accent); }
+.sc-piece.is-selected .sc-cut { fill: var(--accent-fill); stroke: var(--accent); stroke-width: 2.4; }
+.sc-piece:focus-visible .sc-cut { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 4; }
+.sc-join { fill: none; stroke: var(--accent); stroke-width: 5; stroke-opacity: .38; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+
+.sc-dim path { fill: none; stroke: var(--accent); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.sc-dim rect { fill: var(--paper); stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sc-dim text { font: 700 20px var(--mono); fill: var(--accent); }
+
+.sc-verify path { vector-effect: non-scaling-stroke; pointer-events: none; }
+.sc-tolerance { fill: rgba(30, 99, 74, .16); stroke: #1e634a; stroke-width: .9; stroke-dasharray: 3 2; }
+.sc-over { fill: rgba(176, 58, 24, .26); stroke: #b03a18; stroke-width: 1.4; }
+.sc-target { fill: none; stroke: #1e634a; stroke-width: 1.6; stroke-dasharray: 8 4; }
+[data-theme="dark"] .sc-target, [data-theme="dark"] .sc-tolerance { stroke: #7fcaa6; }
+
+.sc-title rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.sc-title path { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sc-k, .sc-legend text { font: 700 12px var(--mono); letter-spacing: .1em; fill: var(--accent); }
+.sc-v { font: 560 16px var(--display); fill: var(--ink); }
+.sc-hold { fill: #b03a18; font-weight: 700; }
+.sc-ok { fill: #1e634a; }
+[data-theme="dark"] .sc-ok { fill: #7fcaa6; }
+.sc-cross { fill: none; stroke: var(--accent); stroke-width: .8; stroke-opacity: .45; vector-effect: non-scaling-stroke; pointer-events: none; }
+
+.sc-status { display: flex; gap: 1.2rem; align-items: center; justify-content: space-between; padding: .35rem .75rem; border-top: 1px solid var(--line); font: 600 .7rem/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.sc-status span:first-child { min-width: 12ch; color: var(--ink); }
+.sc-join-key { display: inline-flex; align-items: center; gap: .45rem; }
+.sc-join-key::before, .join-swatch { content: ''; display: inline-block; width: 1.2rem; height: 4px; border-radius: 2px; background: var(--accent); opacity: .5; }
+.join-swatch { margin-right: .45rem; vertical-align: middle; }
+
+.join-list { margin: .3rem 0 0; padding-left: 1.05rem; display: grid; gap: .3rem; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.release-state .release-chip { display: inline-block; margin: .35rem 0 .6rem; padding: .3rem .55rem; border: 1px solid currentColor; font: 800 .7rem/1 var(--mono); letter-spacing: .1em; }
+.release-state[data-state="review"] .release-chip { color: #1e634a; }
+.release-state[data-state="discrepancy"] .release-chip { color: #b03a18; }
+.release-state[data-state="abstain"] .release-chip { color: var(--accent); }
+[data-theme="dark"] .release-state[data-state="review"] .release-chip { color: #7fcaa6; }
+.release-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: .32rem; counter-reset: step; }
+.release-steps li { counter-increment: step; display: flex; align-items: center; gap: .55rem; font-size: .8rem; color: var(--muted); }
+.release-steps li::before { content: counter(step); display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 1px solid var(--line-strong); font: 700 .62rem var(--mono); }
+.release-steps li[data-done="true"] { color: var(--ink); }
+.release-steps li[data-done="true"]::before { content: '✓'; border-color: #1e634a; color: #1e634a; }
+.release-steps li[data-stop="true"] { color: #b03a18; font-weight: 650; }
+.release-steps li[data-stop="true"]::before { content: '!'; border-color: #b03a18; color: #b03a18; }
+.release-note { margin: .6rem 0 0; font: .7rem/1.4 var(--mono); color: var(--muted); }
+
+@media (max-width: 48rem) {
+  .sc-wrap { min-height: 0; }
+  .sc-sheet { min-height: 0; height: auto; max-height: 62svh; aspect-ratio: 4 / 5; }
+  .sc-wrap[data-compact="true"] .sc-label { font-size: 26px; }
+  .sc-status span:nth-child(2) { display: none; }
+}
+[data-theme="dark"] .release-steps li[data-done="true"]::before { border-color: #7fcaa6; color: #7fcaa6; }
+.release-state .release-note { margin-top: .7rem; }
+[data-theme="dark"] .release-state[data-state="discrepancy"] .release-chip,
+[data-theme="dark"] .release-steps li[data-stop="true"],
+[data-theme="dark"] .release-steps li[data-stop="true"]::before { color: #f19a76; border-color: #f19a76; }
+[data-theme="dark"] .sc-hold { fill: #f19a76; }

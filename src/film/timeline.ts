@@ -23,26 +23,28 @@ export function trackVec<T extends readonly number[]>(p: number, stops: readonly
 }
 
 /** Beat boundaries. Each beat owns one caption. */
-export const beats = [0, .055, .13, .215, .29, .37, .47, .58, .66, .74, .865] as const
+export const beats = [0, .055, .13, .215, .29, .37, .49, .585, .66, .74, .875] as const
 export const beatAt = (p: number) => beats.reduce<number>((active, start, index) => p >= start ? index : active, 0)
 /** A resting progress inside each beat, used by the stage buttons and reduced motion. */
-export const beatRest = [.02, .105, .19, .265, .345, .44, .56, .64, .72, .83, .993] as const
+export const beatRest = [.02, .105, .19, .265, .345, .455, .565, .635, .715, .83, .993] as const
 
 export const acts = [
-  { label: 'Garment', beat: 0 },
-  { label: 'Inputs', beat: 2 },
-  { label: 'Confirm', beat: 4 },
-  { label: 'Decompose', beat: 5 },
-  { label: 'Draft', beat: 7 },
-  { label: 'Verify', beat: 9 },
+  { label: 'Garment', beat: 0, range: '01' },
+  { label: 'Inputs', beat: 2, range: '02–03' },
+  { label: 'Confirm', beat: 4, range: '04' },
+  { label: 'Decompose', beat: 5, range: '05–06' },
+  { label: 'Draft', beat: 7, range: '07–08' },
+  { label: 'Verify', beat: 9, range: '09–10' },
 ] as const
 
 export const T = {
   flatsIn: [.13, .2] as const,
   flatsOut: [.37, .44] as const,
-  explode: [[.37, 0], [.44, 1], [.5, 1], [.565, 0]] as const,
+  explode: [[.37, 0], [.435, 1], [.49, 1], [.56, 0]] as const,
+  unfold: [.425, .475] as const,
+  lightSwitch: .566,
   light: [[.5, 0], [.585, 1]] as const,
-  flights: { back: [.47, .555], front: [.475, .56], left: [.485, .575], right: [.49, .58], band: [.5, .585] } as const,
+  flights: { back: [.49, .56], front: [.493, .563], left: [.5, .57], right: [.503, .573], band: [.508, .578] } as const,
   stitchDraw: [.06, .125] as const,
   fabricOut: [[.125, 1], [.185, 0]] as const,
   callouts: [.225, .27] as const,
@@ -50,5 +52,5 @@ export const T = {
   detail: [.59, .645] as const,
   sheet: [.665, .71] as const,
   hold: [.75, .79] as const,
-  correct: [.88, .93] as const,
+  correct: [.885, .925] as const,
 }

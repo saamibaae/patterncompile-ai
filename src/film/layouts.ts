@@ -36,7 +36,7 @@ export const layouts: Record<'wide' | 'tall', FilmLayout> = {
     },
     camera: [
       [0, wideWorld], [.06, wideWorld], [.1, [380, 46, 520, 403]], [.118, [380, 46, 520, 403]], [.15, wideWorld],
-      [.745, wideWorld], [.8, [-10, 96, 600, 444]], [.94, [-10, 96, 600, 444]], [.99, wideWorld],
+      [.745, wideWorld], [.8, [24, 84, 700, 518]], [.94, [24, 84, 700, 518]], [.99, wideWorld],
     ],
     sheet: [40, 580, 920, 118],
     lbl: 11.5,
