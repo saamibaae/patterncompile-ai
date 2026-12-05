@@ -8,7 +8,9 @@ A new style reaches a sample room as sketches, technical specifications and fabr
 
 Sell a time-bounded paid pilot to one factory site, including supported garment scope, onboarding and CAD interoperability review. If pilot outcomes and demand justify it, convert to a subscription per site with a defined allowance for implementation and support. Buying houses and independent studios are follow-on segments. The incumbent baseline is the patternmaker’s established process with existing apparel CAD, where available.
 
-Validate time-to-review, patternmaker rework, specification error discovery, adoption and renewal intent with real operators and buyers. Estimate direct delivery cost from compute, onboarding, CAD testing and support hours. Compare subscription revenue against those costs before setting or publishing prices. Pricing, addressable market and traction are open questions.
+Validate time-to-review, patternmaker rework, specification error discovery, adoption and renewal intent with real operators and buyers. Estimate direct delivery cost from compute, onboarding, CAD testing and support hours. Compare subscription revenue against those costs before treating any price as settled.
+
+**Pricing hypotheses (unvalidated).** The proposal and the prototype show two prices to test: a BDT 25,000 paid 60-day pilot per site, and a BDT 15,000 per month site license after a pilot. Optional API costs, if an API is ever used, would be additional and have not been costed. These figures are proposed starting points. No customer has been interviewed, quoted, or secured, no purchase intent has been measured, and no revenue exists. Demand, willingness to pay, addressable market and traction remain open questions.
 
 ## SDG 12, Target 12.5
 
