@@ -72,6 +72,19 @@
   mask-image: linear-gradient(90deg, transparent, #000 5%, #000 97%, transparent);
 }
 @media (min-width: 87.5rem) { .film-art { right: 4.6rem; } .film-hud { right: 4.8rem; } }
+/* Wide screens: the art box starts where the copy column ends, so a drawing can never slide
+   under the text, and past the press width it stays near the centred column instead of
+   running to the window edge. */
+@media (min-width: 56.01rem) and (min-aspect-ratio: 1/1) {
+  .film-stage { --film-gutter: max(clamp(1.15rem, 4vw, 4rem), calc((100vw - var(--press-width)) / 2)); }
+  .film-copy { grid-template-columns: minmax(0, 1fr); }
+  .film-stage .film-art, .film-stage .film-hud { left: calc(var(--film-gutter) + min(31rem, 31vw) + 1.5rem); }
+  .film-stage .film-art { right: max(1.5%, calc((100vw - var(--press-width)) / 2 - 4rem)); }
+}
+@media (min-width: 87.5rem) and (min-aspect-ratio: 1/1) {
+  .film-stage .film-art { right: max(4.6rem, calc((100vw - var(--press-width)) / 2 - 4rem)); }
+  .film-stage .film-hud { right: max(4.8rem, calc((100vw - var(--press-width)) / 2 - 3.8rem)); }
+}
 .film-rig, .film-layer { position: absolute; inset: 0; transform-style: preserve-3d; }
 .film-rig { transform-origin: 50% 52%; }
 .film-layer svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -273,7 +286,7 @@
 @keyframes film-art-in { from { opacity: 0; transform: scale(.965) translateY(1.5%); } }
 
 /* Reduced motion: no pinning, step through the beats with the controls. */
-.film-reduced { height: auto; }
+.film.film-reduced { height: auto; }
 .film-reduced .film-stage { position: relative; height: max(100svh, 44rem); }
 .film-reduced .film-caption, .film-reduced .film-hero { transition: none; }
 
