@@ -10,7 +10,11 @@
 | React and React DOM type declarations | Build-time types | [MIT · DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped/blob/master/LICENSE) |
 | Space Grotesk, Inter, and JetBrains Mono (`@fontsource-variable/*`) | Bundled self-hosted typography | [OFL-1.1 · Fontsource](https://github.com/fontsource/font-files) |
 | Playwright and axe | Local QA tools | [Apache 2.0 · Playwright](https://github.com/microsoft/playwright/blob/main/LICENSE) · [MPL 2.0 · axe-core](https://github.com/dequelabs/axe-core/blob/develop/LICENSE) |
-| OpenAI Codex and Antigravity | AI assistance for frontend code, documentation, prepared examples, and SVG illustration/choreography code | [OpenAI Codex](https://openai.com/codex/) · Antigravity |
+| OpenAI Codex | AI assistance for frontend code, documentation, prepared examples, and SVG illustration/choreography code | [OpenAI Codex](https://openai.com/codex/) |
+| Google Antigravity | AI assistance for frontend code, documentation, prepared examples and vector artwork | Google Antigravity |
+| ChatGPT | Research synthesis, planning and proposal drafting support (not shipped in the prototype) | [ChatGPT](https://chatgpt.com/) |
+| Elicit | Literature and evidence search for research summaries (not shipped) | [Elicit](https://elicit.com/) |
+| Claude (Anthropic) | Project coordination, consistency audits and documentation edits. Did not generate application code. | [Claude](https://claude.ai/) |
 | GarmentCode | Proposed parametric pattern framework | [MIT · upstream repository](https://github.com/maria-korosteleva/GarmentCode) |
 | GarmentCodeData v2, Maria Korosteleva et al. | Proposed synthetic sewing-pattern reference and dataset | [ETH Zürich record, download and CC BY 4.0 declaration](https://www.research-collection.ethz.ch/items/9d16a4da-0d30-4963-8842-af20fcf82899) · [Dataset paper](https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/07721.pdf) |
 | DeepFashion2, Yuying Ge et al. | Photo-domain reference for clothing attribute annotation | [Author repository and access instructions](https://github.com/switchablenorms/DeepFashion2#download-the-data) · [CVPR paper](https://openaccess.thecvf.com/content_CVPR_2019/papers/Ge_DeepFashion2_A_Versatile_Benchmark_for_Detection_Pose_Estimation_Segmentation_and_CVPR_2019_paper.pdf) |

@@ -8,7 +8,7 @@ Reviewed December 5, 2026, Bangladesh time. Rules cited from the [official ruleb
 | Static frontend or wireframe for Round 1 (§§3.2, 5.3) | Scroll, stage buttons and case selection navigate pre-authored flats, pieces and prepared outcomes. The proposed release gate, component exhibit, and two marker layouts are illustrative. The landing page and Pattern Studio identify the Round 1 scope. |
 | Functional implementation opens December 11 at 12:00 PM (§§3.2, 5.1–5.3) | The current source contains UI state and static assets. Drafting, optimization, verification computation, file processing, APIs, databases and model work are proposed in prose. |
 | Public frontend link (§3.2) | [Public Vercel prototype](https://patterncompile-ai.vercel.app/) deployed from the connected GitHub `main` branch. Anonymous access and the redesigned workspace were verified. |
-| Open source and AI disclosure (§§7.1–7.2) | MIT license for original source. The README, notices and artwork credit in Pattern Studio disclose assistance. Screenshots are browser renders of the actual prototype. |
+| Open source and AI disclosure (§§7.1–7.2) | MIT license for original source. The README, notices and artwork credit in Pattern Studio disclose AI and research-tool assistance. The files in `docs/screenshots` predate the current design and are retained only as history (see the note in that folder). They are not evidence of the current site. |
 | Build activity rules (§5.2) | Later build requires commits on at least eight distinct authorized days and individual GitHub accounts for code-writing team members. |
 | Full Round 1 submission (§3.2) | This repository covers the code and web prototype. The rulebook also requires public links for the pitch deck and video. They are outside this work. |
 

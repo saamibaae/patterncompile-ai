@@ -46,6 +46,14 @@ The first pilot covers one adult short-sleeve crew-neck tee, one measured cotton
 
 ## AI assistance and license
 
-OpenAI Codex and Antigravity assisted with frontend code, presentation components, documentation, prepared example data and original schematic vector artwork. OpenAI Codex assisted with the scroll-directed redesign, original technical diagrams, textile-study, animated pattern plates and closing inspection artwork, documentation and verification. The social image is a browser capture of the authored exhibit. Open-source browser QA tools include Playwright, axe-core, and Lighthouse, and FFmpeg encodes browser recordings. The published prototype uses React, TypeScript, Vite, Tailwind CSS, Lucide, and self-hosted `@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` typography (OFL-1.1), with Playwright used for local verification. GarmentCode and its dataset are cited as proposed build references. The current prototype ships no datasets, model weights, copied pattern assets or external API integrations.
+AI and research tools used in this project, and what each did:
+
+- **OpenAI Codex** wrote and edited frontend code, presentation components, prepared example data, documentation and original schematic vector artwork. It also did the scroll-directed redesign, technical diagrams, textile-study and pattern-plate animation, closing inspection artwork, and local verification.
+- **Google Antigravity** assisted with frontend code, presentation components, documentation, prepared example data and vector artwork.
+- **ChatGPT** assisted with project research synthesis, planning, and drafting and revising proposal text and prompts. The proposal document is maintained outside this repository.
+- **Elicit** was used for literature and evidence searches on models, datasets, and industry context. Its reports are research summaries, not measurements from this project.
+- **Claude (Anthropic)** assisted with project coordination, consistency audits of the repository, site, and proposal claims, and documentation edits. Claude did not generate the application code.
+
+Humans reviewed and directed all of this work. The social image is a browser capture of the authored exhibit. Open-source browser QA tools include Playwright and axe-core. The published prototype uses React, TypeScript, Vite, Tailwind CSS, Lucide, and self-hosted `@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` typography (OFL-1.1). GarmentCode and its dataset are cited as proposed build references. The current prototype ships no datasets, model weights, copied pattern assets or external API integrations.
 
 Original project code is available under the [MIT License](LICENSE). Third-party dependencies retain their own terms. The team roster is pending publication approval.
