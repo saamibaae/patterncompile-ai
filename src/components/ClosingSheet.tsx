@@ -42,14 +42,18 @@ export function ClosingSheet() {
 
     <g className="proof-metrology">
       <path className="hero-caliper" d={'M' + (345 - 260 * s) + ' ' + (chestY - 22) + 'v44M' + (345 + 260 * s) + ' ' + (chestY - 22) + 'v44M' + (345 - 260 * s) + ' ' + chestY + 'H' + (345 + 260 * s)} pathLength="1" />
-      <rect x="312" y={chestY - 12} width="66" height="24" rx="2" />
-      <text className="hero-technical-label" x="345" y={chestY + 5} textAnchor="middle">520 MM</text>
+      <g className="closing-chest">
+        <rect x="312" y={chestY - 12} width="66" height="24" rx="2" />
+        <text className="hero-technical-label" x="345" y={chestY + 5} textAnchor="middle">520 MM</text>
+      </g>
     </g>
 
-    <g className="closing-stamp" transform="translate(488 420)">
-      <rect width="150" height="44" rx="2" />
-      <text x="12" y="18">RELEASE STATE</text>
-      <text x="12" y="35" className="closing-stamp-v">To patternmaker</text>
+    <g transform="translate(488 420)">
+      <g className="closing-stamp">
+        <rect width="150" height="44" rx="2" />
+        <text x="12" y="18">RELEASE STATE</text>
+        <text x="12" y="35" className="closing-stamp-v">To patternmaker</text>
+      </g>
     </g>
 
     <text className="proof-legend" x="49" y="58">JERSEY + RIB · 5 CUTS</text>

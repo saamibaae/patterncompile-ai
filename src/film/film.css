@@ -184,8 +184,8 @@
   align-items: center;
 }
 .film-hero, .film-captions { grid-area: 1 / 1; }
-.film-hero { transition: opacity .45s, transform .45s; }
-.film-stage:not([data-beat="0"]) .film-hero { opacity: 0; transform: translateY(-1.5rem); pointer-events: none; }
+.film-hero { transition: opacity .45s .26s, transform .45s .26s; }
+.film-stage:not([data-beat="0"]) .film-hero { opacity: 0; transform: translateY(-1.5rem); pointer-events: none; transition: opacity .24s, transform .24s; }
 .film-hero .prototype-flag { color: var(--film-muted); margin: 0 0 1.4rem; }
 .film-hero h1 {
   margin: 0;
@@ -208,9 +208,9 @@
   opacity: 0;
   visibility: hidden;
   transform: translateY(1.2rem);
-  transition: opacity .42s, transform .42s, visibility 0s .42s;
+  transition: opacity .24s, transform .24s, visibility 0s .24s;
 }
-.film-caption[data-active="true"] { opacity: 1; visibility: visible; transform: none; transition: opacity .5s .08s, transform .5s .08s, visibility 0s; }
+.film-caption[data-active="true"] { opacity: 1; visibility: visible; transform: none; transition: opacity .45s .26s, transform .45s .26s, visibility 0s; }
 .film-kicker { margin: 0 0 1rem; font: 600 .72rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--film-accent); display: flex; align-items: center; gap: .7rem; }
 .film-kicker::before { content: ''; width: 1.6rem; height: 1px; background: currentColor; }
 .film-caption h2 { margin: 0; font: 560 clamp(2rem, 3.3vw, 3.5rem)/.98 var(--display); letter-spacing: -.055em; text-wrap: balance; }
@@ -378,7 +378,7 @@
 /* Hidden captions share the hero's grid cell; only the visible layer may take pointer input. */
 .film-captions, .film-caption { pointer-events: none; }
 .film-caption[data-active="true"] { pointer-events: auto; }
-.film-stage:not([data-beat="0"]) .film-hero > :not(h1) { visibility: hidden; transition: opacity .45s, transform .45s, visibility 0s .45s; }
+.film-stage:not([data-beat="0"]) .film-hero > :not(h1) { visibility: hidden; transition: opacity .24s, transform .24s, visibility 0s .24s; }
 
 /* ==========================================================================
    Copy column fits the space between the header and the stage controls.
@@ -406,6 +406,8 @@
 @media (min-aspect-ratio: 1/1) and (min-width: 56.01rem) and (max-height: 52rem) {
   .film-spec, .film-readout { grid-template-columns: 1fr 1fr; column-gap: 1.2rem; }
   .film-readout [data-status] { grid-column: 1 / -1; }
+  .film-spec div:not([data-status]), .film-readout div:not([data-status]) { flex-direction: column; justify-content: flex-start; gap: .1rem; }
+  .film-readout dd { white-space: nowrap; }
   .film-spec dd, .film-readout dd { font-size: .78rem; }
   .film-spec dt, .film-readout dt { font-size: .62rem; }
   .film-caption .film-note { display: none; }

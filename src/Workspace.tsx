@@ -186,7 +186,7 @@ export function Workspace({
               <span>Illustrative</span>
             </figcaption>
             <Sketch kind={example.sketch} />
-            <div>AI-assisted artwork</div>
+            <div>Prepared illustration</div>
           </figure>
         </aside>
 

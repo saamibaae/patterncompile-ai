@@ -75,10 +75,10 @@ function flatAnnotations(L: FilmLayout) {
   const hem = pt(F, 120, 656)
   const backNeck = pt(B, 0, 22)
   const callouts = [
-    { at: neck, label: 'RIB NECKBAND', to: tall ? [neck[0] + 120, neck[1] - 46] as const : [neck[0] + 150, neck[1] - 92] as const, anchor: 'start' as const },
+    { at: neck, label: 'RIB NECKBAND', to: tall ? [neck[0] + 92, neck[1] - 46] as const : [neck[0] + 150, neck[1] - 92] as const, anchor: 'start' as const },
     { at: sleeve, label: 'SHORT SET-IN SLEEVE', to: tall ? [sleeve[0] + 4, sleeve[1] + 74] as const : [sleeve[0] - 10, sleeve[1] + 168] as const, anchor: 'start' as const },
-    { at: hem, label: 'TWIN-NEEDLE HEM', to: tall ? [hem[0] + 64, hem[1] + 22] as const : [hem[0] + 60, hem[1] + 70] as const, anchor: 'start' as const },
-    { at: backNeck, label: 'BACK NECK · BACK VIEW ONLY', to: tall ? [backNeck[0] + 90, backNeck[1] + 30] as const : [backNeck[0] + 40, backNeck[1] - 110] as const, anchor: tall ? 'start' as const : 'middle' as const },
+    { at: hem, label: 'TWIN-NEEDLE HEM', to: tall ? [hem[0] + 24, hem[1] + 22] as const : [hem[0] + 60, hem[1] + 70] as const, anchor: 'start' as const },
+    { at: backNeck, label: tall ? 'BACK NECK' : 'BACK NECK · BACK VIEW ONLY', to: tall ? [backNeck[0] + 34, backNeck[1] + 34] as const : [backNeck[0] + 40, backNeck[1] - 110] as const, anchor: tall ? 'start' as const : 'middle' as const },
   ]
   const chestY = pt(F, 0, 300)[1]
   const chestL = pt(F, -260, 300)[0]
@@ -158,15 +158,18 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const f = ramp(p, fa, fb)
       const lift = Math.sin(Math.PI * f)
       const [edx, edy, ez] = piece.explode
-      const ax = (piece.mirror ? -piece.clothAnchor[0] : piece.clothAnchor[0]) + edx * ex
-      const ay = piece.clothAnchor[1] + edy * ex
+      const ax = (piece.mirror ? -piece.clothAnchor[0] : piece.clothAnchor[0]) + edx * ex * (L.name === 'tall' ? .5 : 1)
+      const ay = piece.clothAnchor[1] + edy * ex * (L.name === 'tall' ? .7 : 1)
       const [wx, wy] = toWorld(G, ax, ay)
       const target = L.table[piece.id]
       const x = mix(wx, target.x, f) + piece.arc[0] * lift
       const y = mix(wy, target.y, f) + piece.arc[1] * lift
       const s = mix(G.s, target.s, f)
       group.setAttribute('transform', 'translate(' + fmt(x) + ' ' + fmt(y) + ') rotate(' + fmt(piece.roll * lift) + ') scale(' + ((piece.mirror ? -s : s).toFixed(4)) + ' ' + s.toFixed(4) + ')')
-      layer.style.transform = ez * ex ? 'translateZ(' + fmt(ez * ex) + 'px)' : ''
+      const z = ez * ex * (L.name === 'tall' ? .45 : 1)
+      layer.style.transform = z ? 'translateZ(' + fmt(z) + 'px)' : ''
+      // On narrow screens the check frames the front piece alone, so the other pieces step back.
+      layer.style.opacity = L.name === 'tall' && piece.id !== 'front' ? fmt(1 - ramp(p, .745, .78)) : ''
       // Sleeves and rib open while the garment comes apart; body panels flatten as they land.
       const unfold = piece.id === 'front' || piece.id === 'back' ? f : Math.max(f, ramp(p, ...T.unfold))
       const d = morph(piece.cloth, piece.clothAnchor, piece.paper(piece.id === 'front' || piece.id === 'back' ? e : 0), piece.paperAnchor, unfold)
@@ -434,10 +437,10 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                       <path data-shape data-panel className="film-panel" style={{ fillOpacity: 0, strokeOpacity: 0 }} />
                       <g data-explode-tag style={{ opacity: 0 }}>
                         <text className="film-lbl film-tag" x={piece.mirror ? 0 : 0} y={piece.id === 'band' ? -70 : -230}
-                          transform={piece.mirror ? 'scale(-1 1)' : undefined} textAnchor="middle" style={{ fontSize: lbl / L.explode.s }}>{piece.label}</text>
+                          transform={piece.mirror ? 'scale(-1 1)' : undefined} textAnchor="middle" style={{ fontSize: lbl / L.explode.s }}>{L.name === 'tall' ? piece.label.replace('03 SLEEVE · ', 'SLEEVE ') : piece.label}</text>
                       </g>
                       <PieceDetail piece={piece} fontSize={lbl / L.table[piece.id].s} tall={L.name === 'tall'} />
-                      {(piece.id === 'front' || piece.id === 'back') && <Verification piece={piece.id} fontSize={(L.name === 'tall' ? 9.5 : lbl) / L.table.front.s} />}
+                      {(piece.id === 'front' || piece.id === 'back') && <Verification piece={piece.id} fontSize={(L.name === 'tall' ? 13.5 : lbl) / L.table.front.s} />}
                     </g>
                   </svg>
                 </div>
@@ -629,7 +632,7 @@ function PieceDetail({ piece, fontSize, tall }: { piece: PieceSpec; fontSize: nu
       <path d={d.fold} className="film-fold" />
       <path d={d.notches + d.grain} className="film-mark" />
       <text x={tall ? 0 : -176} y={-36} textAnchor={tall ? 'middle' : undefined} className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
-      <text x={tall ? 0 : 176} y={tall ? 26 + fontSize * 1.05 : -36} textAnchor={tall ? 'middle' : 'end'} className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.cut}</text>
+      <text x={tall ? 0 : 176} y={tall ? 26 + fontSize * 1.05 : -36} textAnchor={tall ? 'middle' : 'end'} className="film-lbl film-piece-sub" style={{ fontSize: fontSize * (tall ? .9 : .82) }}>{piece.cut}</text>
     </g>
   }
   if (piece.id === 'left' || piece.id === 'right') {
@@ -638,8 +641,8 @@ function PieceDetail({ piece, fontSize, tall }: { piece: PieceSpec; fontSize: nu
       <path d={sleeveSeamline} className="film-seamline" />
       <path d={d.notches + d.grain} className="film-mark" />
       <g transform={flip}>
-        <text x="0" y="158" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{tall ? piece.label.replace('LEFT', 'L').replace('RIGHT', 'R') : piece.label}</text>
-        <text x="0" y={158 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{tall ? piece.cut.replace(' · MIRROR OF LEFT', ' · MIRROR') : piece.cut}</text>
+        <text x="0" y="158" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{tall ? piece.label.replace('03 SLEEVE · ', 'SLEEVE ') : piece.label}</text>
+        <text x="0" y={158 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * (tall ? .9 : .82) }}>{tall ? (piece.mirror ? 'MIRRORED' : 'CUT 1') : piece.cut}</text>
       </g>
     </g>
   }
@@ -648,7 +651,7 @@ function PieceDetail({ piece, fontSize, tall }: { piece: PieceSpec; fontSize: nu
     <path d={toPath(piece.id === 'front' ? frontSeam() : backSeam())} className="film-seamline" data-seam />
     <path d={d.notches + d.grain} className="film-mark" />
     <text x="0" y="600" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
-    <text x="0" y={600 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.cut}</text>
+    <text x="0" y={600 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * (tall ? .9 : .82) }}>{tall ? piece.cut.replace(' · SINGLE ', ' · ') : piece.cut}</text>
   </g>
 }
 
@@ -698,14 +701,14 @@ function SheetBlock({ L }: { L: FilmLayout }) {
       const cx = x + 12 + col * cw
       const cy = tall ? y + 22 + row * (h / 2) : y + h / 2 - f * .35
       return <g key={k}>
-        <text x={cx} y={cy} className="film-lbl film-sheet-k" style={{ fontSize: f * .78 }}>{k}</text>
-        <text x={cx} y={cy + f * 1.5} className="film-sheet-v" style={{ fontSize: f * 1.08 }}>{v}</text>
+        <text x={cx} y={cy} className="film-lbl film-sheet-k" style={{ fontSize: f * (tall ? .9 : .78) }}>{k}</text>
+        <text x={cx} y={cy + f * 1.5} className="film-sheet-v" style={{ fontSize: f * (tall ? .95 : 1.08) }}>{v}</text>
       </g>
     })}
     <g transform={'translate(' + (x + w - sq - 14) + ' ' + (y + (h - sq) / 2) + ')'}>
       <rect width={sq} height={sq} className="film-calib" />
       <path d={'M0 ' + sq / 2 + 'h' + sq + 'M' + sq / 2 + ' 0v' + sq} className="film-calib-cross" />
-      <text x={sq / 2} y={sq / 2 - 5} textAnchor="middle" className="film-lbl" style={{ fontSize: Math.min(f * .72, sq / 5.2) }}>100 MM</text>
+      {!tall && <text x={sq / 2} y={sq / 2 - 5} textAnchor="middle" className="film-lbl" style={{ fontSize: Math.min(f * .72, sq / 5.2) }}>100 MM</text>}
     </g>
   </g>
 }
