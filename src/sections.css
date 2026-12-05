@@ -13,7 +13,7 @@
 }
 html:has(.site.in-showcase), html:has(.site.in-showcase) body { background: var(--forest-0); }
 .site.in-showcase { background: var(--forest-0); --draft-paper: var(--paper-0); --draft-ink: var(--paper-ink); }
-.in-showcase .site-header { background: rgba(12, 20, 15, .94); }
+.in-showcase .site-header { background: rgba(12, 20, 15, .965); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15); }
 .family-section, .business-section, .market-section ~ .business-section { background: var(--forest-1); }
 .sustainability-section { background: var(--forest-2); }
 .research-section, .sample-section, .market-section { background: var(--paper-0); }
@@ -133,3 +133,10 @@ html:has(.site.in-showcase), html:has(.site.in-showcase) body { background: var(
 .in-showcase .sample-section .plate-outline { fill: #d6dacc; stroke: #253d2d; }
 .in-showcase .sample-section .plate-seam { stroke: #4b6957; }
 .in-showcase .sample-section .plate-grain { stroke: #8c3f19; }
+
+/* Phones: the closing plate renders at about half size, so its two labels grow to stay readable. */
+@media (max-width: 40rem) {
+  .closing-chest, .closing-stamp { transform-box: fill-box; }
+  .closing-chest { transform-origin: center; transform: scale(1.5); }
+  .closing-stamp { transform-origin: right bottom; transform: scale(1.9); }
+}
