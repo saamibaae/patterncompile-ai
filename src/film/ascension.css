@@ -195,4 +195,6 @@
   .asc-lines dd { font-size: .95em; }
 }
 
+@media ((max-width: 56rem) or (max-aspect-ratio: 1/1)) and (max-height: 48rem) { .asc-art { --pk: .8; } .asc-plate { top: 50%; } }
+
 .film-reduced .asc-art { position: absolute; }

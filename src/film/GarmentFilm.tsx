@@ -115,7 +115,7 @@ interface Props { onOpenStudio: () => void }
 
 /** The hero hem stitch stops five stitches short. The finale closes it. */
 const heroStitches = { ...stitches, hem: 'M-260 652H-50M50 652H260M-260 660H-50M50 660H260' }
-const openEnds = [-50, 50].map((x) => ['652', '660'].map((y) => 'M' + (x + 6) + ' ' + y + 'a6 6 0 1 0 -12 0a6 6 0 1 0 12 0').join('')).join('')
+const openEnds = [-50, 50].map((x) => 'M' + (x + 7) + ' 656a7 7 0 1 0 -14 0a7 7 0 1 0 14 0').join('')
 
 /** One list of stops for the stage buttons: film beats and the 3.0 acts, in reading order. */
 type Stop = { kind: 'film'; beat: number } | { kind: 'asc'; k: number }
@@ -369,6 +369,8 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const half = Math.round(mix(410, 272, ramp(drainGy, 200, 300)) / LOOP) * LOOP
       drainLine.setAttribute('d', 'M' + -half + ' ' + fmt(drainGy) + ('a' + LOOP / 2 + ' ' + LOOP / 2 + ' 0 0 1 ' + LOOP + ' 0').repeat(2 * half / LOOP))
     }
+    const openEndsEl = q('[data-open-ends]')
+    if (openEndsEl) openEndsEl.style.opacity = fmt(ramp(p, .07, .1) * (1 - ramp(p, .123, .135)))
     const stitched = q('[data-stitched]')
     if (stitched) stitched.style.opacity = fmt(ramp(p, .07, .125) * stitchOut)
     const sweep = q('[data-sweep]')
@@ -623,6 +625,10 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                       <text x="0" y="259" textAnchor="middle" className="film-lbl film-caliper-lbl" style={{ fontSize: lbl / L.hero.s }}>520 MM</text>
                       <text x="-500" y="-74" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>FRONT · FINISHED GARMENT</text>
                       <text x="500" y="-74" textAnchor="end" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>SINGLE JERSEY · RIB</text>
+                      {/* The hem stitch stops five stitches short. The finale closes it. */}
+                      <path d={heroStitches.hem} className="film-stitch-line film-hero-hem" />
+                      <path d={openEnds} className="film-open-ends" />
+                      <text x="0" y="700" textAnchor="middle" className="film-lbl film-lbl-accent film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>OPEN STITCH</text>
                     </g>
                     <g className="film-intro">
                       {Object.entries(heroStitches).filter(([key]) => key !== 'ribTicks' && key !== 'centre').map(([key, d]) =>
@@ -636,7 +642,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                     <g data-stitched className="film-stitched" style={{ opacity: 0 }}>
                       <path d={stitches.shoulders + stitches.armholes + stitches.neckSeam} className="film-stitch-line" />
                       <path d={heroStitches.hem + stitches.sleeveHems} className="film-stitch-line" />
-                      <path d={openEnds} className="film-open-ends" />
+                      <path data-open-ends d={openEnds} className="film-open-ends" />
                       <path d={stitches.ribTicks} className="film-rib-ticks" />
                     </g>
                   </g>

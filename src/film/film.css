@@ -590,3 +590,4 @@
 .film-stage[data-light="paper"] .film-panel-edge { fill: #d6cdb8; }
 
 .film-open-ends { fill: none; stroke: var(--film-accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.film-hero-hem { fill: none; stroke: var(--film-accent); stroke-opacity: .85; vector-effect: non-scaling-stroke; }
