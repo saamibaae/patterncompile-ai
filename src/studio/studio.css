@@ -117,3 +117,36 @@
 .marker-sketch .ms-label { font: 700 30px var(--mono); letter-spacing: .08em; fill: #c9b48f; }
 .marker-sketch .plate-outline { fill: #2f4a39; stroke: #e6dfcc; }
 .marker-sketch figcaption { margin-top: .5rem; font: 600 .66rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #c9d3c6; }
+
+/* Planned export preview: sheet thumbnail and layer list (src/studio/ExportSheet.tsx). */
+.report-sheet:has(.ex-layout) { max-width: 62rem; }
+.ex-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(13rem, 1fr); gap: 1rem; margin-top: .8rem; align-items: start; }
+.ex-thumb { margin: 0; padding: .6rem; border: 1px solid var(--line); background: var(--canvas); }
+.ex-thumb svg { display: block; width: 100%; height: auto; }
+.ex-thumb figcaption { padding: .45rem .1rem 0; color: var(--muted); font-size: .76rem; }
+.ex-flag { display: inline-block; margin-right: .35rem; padding: .08rem .35rem; border: 1px solid var(--accent); color: var(--accent); font: 700 .66rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.ex-paper { fill: var(--paper); stroke: var(--line-strong); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.ex-cut { fill: var(--piece); stroke: var(--ink); stroke-width: 1.3; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: opacity .2s; }
+.ex-cut.ex-ghost { fill: none; stroke-opacity: .18; }
+.ex-sew { fill: none; stroke: var(--sew); stroke-width: 1; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+.ex-mark { fill: none; stroke: var(--accent); stroke-width: 1.3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ex-label text { font: 700 34px var(--mono); letter-spacing: .04em; fill: var(--ink); paint-order: stroke; stroke: var(--piece); stroke-width: 10px; stroke-linejoin: round; }
+.ex-tiles path { fill: none; stroke: var(--accent); stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 8 6; vector-effect: non-scaling-stroke; }
+.ex-tiles text { font: 600 24px var(--mono); fill: var(--accent); }
+.ex-square { fill: none; stroke: var(--ink); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.ex-side h4 { margin: 0 0 .5rem; font: 700 .72rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ex-layers { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.ex-layers button { display: flex; gap: .6rem; align-items: center; width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-align: left; cursor: pointer; }
+.ex-layers button[aria-pressed="false"] { opacity: .5; }
+.ex-layers button[aria-pressed="false"] strong { text-decoration: line-through; }
+.ex-layers strong { display: block; font-size: .84rem; }
+.ex-layers small { display: block; color: var(--muted); font-size: .74rem; }
+.ex-swatch { flex: none; width: 1.4rem; height: .9rem; border: 1px solid var(--ink); background: var(--piece); }
+.ex-swatch-sew { border: 0; background: none; border-top: 2px dashed var(--sew); height: 0; }
+.ex-swatch-marks { border: 0; background: none; border-top: 2px solid var(--accent); height: 0; }
+.ex-swatch-labels { border: 0; background: none; font: 700 .7rem var(--mono); }
+.ex-swatch-labels::before { content: 'A1'; color: var(--ink); }
+.ex-swatch-tiles { background: none; border: 1px dashed var(--accent); }
+.ex-code { margin: 0; max-height: 22rem; overflow: auto; padding: .7rem .8rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 500 .74rem/1.5 var(--mono); white-space: pre; }
+.ex-note { margin: .6rem 0 0; color: var(--muted); font-size: .76rem; }
+@media (max-width: 56rem) { .ex-layout { grid-template-columns: minmax(0, 1fr); } }

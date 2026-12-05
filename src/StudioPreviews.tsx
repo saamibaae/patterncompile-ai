@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 import { ArrowRight, FileCode2, FileText, ScanLine, TriangleAlert } from 'lucide-react'
 import { chestReview, reviewCases } from './examples'
 import type { Example } from './examples'
-import { ExportDrawing } from './Illustrations'
 import { VerifyPlate } from './studio/VerifyPlate'
+import { ExportSheet } from './studio/ExportSheet'
 import { CutInk, cutBox } from './film/CutInk'
 import type { CutPiece } from './film/CutInk'
 
@@ -103,7 +103,7 @@ const formats = [
 ]
 
 export function ExportPreview({ example, next }: PreviewProps) {
-  const [format, setFormat] = useState(0)
+  const [format, setFormat] = useState(1)
   const selected = formats[format]
   return (
     <>
@@ -117,20 +117,7 @@ export function ExportPreview({ example, next }: PreviewProps) {
             ))}
           </div>
           <div className="format-detail" aria-live="polite"><ScanLine size={23} /><div><h4>{selected.purpose}</h4><p>{selected.notes}</p></div></div>
-          <figure className="export-proof">
-            {format === 0 ? (
-              <table className="studio-table">
-                <caption className="sr-only">Illustrative JSON fields</caption>
-                <thead><tr><th scope="col">Sample field</th><th scope="col">Geometry</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">cutContour</th><td>Outer piece contour</td></tr>
-                  <tr><th scope="row">sewLine</th><td>Interior sewing line</td></tr>
-                  <tr><th scope="row">grain / notches</th><td>Construction marks</td></tr>
-                </tbody>
-              </table>
-            ) : <ExportDrawing kind={example.sketch} tiled={format === 2} />}
-            <figcaption>{format === 0 ? 'Illustrative field map' : format === 1 ? 'Illustrative vector plate' : 'Illustrative tiled print proof · not to scale'}</figcaption>
-          </figure>
+          <ExportSheet format={format} />
           {example.outcome !== 'review' && <p className="report-status flagged">{example.outcome === 'abstain' ? reviewCases.missing.reason : reviewCases.mismatch.reason}</p>}
         </article>
       </div>
