@@ -78,7 +78,7 @@ function flatAnnotations(L: FilmLayout) {
     { at: neck, label: 'RIB NECKBAND', to: tall ? [neck[0] + 92, neck[1] - 46] as const : [neck[0] + 150, neck[1] - 92] as const, anchor: 'start' as const },
     { at: sleeve, label: 'SHORT SET-IN SLEEVE', to: tall ? [sleeve[0] + 4, sleeve[1] + 74] as const : [sleeve[0] - 10, sleeve[1] + 168] as const, anchor: 'start' as const },
     { at: hem, label: 'TWIN-NEEDLE HEM', to: tall ? [hem[0] + 24, hem[1] + 22] as const : [hem[0] + 60, hem[1] + 70] as const, anchor: 'start' as const },
-    { at: backNeck, label: tall ? 'BACK NECK' : 'BACK NECK · BACK VIEW ONLY', to: tall ? [backNeck[0] + 34, backNeck[1] + 34] as const : [backNeck[0] + 40, backNeck[1] - 110] as const, anchor: tall ? 'start' as const : 'middle' as const },
+    { at: backNeck, abstain: true, label: tall ? 'BACK NECK ?' : 'BACK NECK · NEEDS BACK VIEW', to: tall ? [backNeck[0] + 34, backNeck[1] + 34] as const : [backNeck[0] + 40, backNeck[1] - 110] as const, anchor: tall ? 'start' as const : 'middle' as const },
   ]
   const chestY = pt(F, 0, 300)[1]
   const chestL = pt(F, -260, 300)[0]
@@ -90,9 +90,9 @@ function flatAnnotations(L: FilmLayout) {
   const sb = pt(F, 427, 115.5)
   const tick = 6
   return {
-    callouts: callouts.map(({ at, to, label, anchor }) => ({
+    callouts: callouts.map(({ at, to, label, anchor, abstain }) => ({
       d: leader(at, to) + 'h' + (anchor === 'start' ? 6 : 0),
-      dot: at, text: to, label, anchor,
+      dot: at, text: to, label, anchor, abstain: !!abstain,
     })),
     dims: [
       { d: 'M' + fmt(chestL) + ' ' + fmt(chestY) + 'H' + fmt(chestR) + 'M' + fmt(chestL) + ' ' + fmt(chestY - tick) + 'v' + tick * 2 + 'M' + fmt(chestR) + ' ' + fmt(chestY - tick) + 'v' + tick * 2,
@@ -308,6 +308,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const grid = q('[data-sheet-grid]')
     if (grid) grid.style.opacity = String(lit)
 
+    if (p > .03 && root.dataset.intro) delete root.dataset.intro
     const next = beatAt(p)
     if (next !== beatRef.current) {
       beatRef.current = next
@@ -328,6 +329,15 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       motion.removeEventListener('change', onMotion)
     }
   }, [])
+
+  // First arrival at the top of the film: a copper stitch line runs once around the tee (about 2 s).
+  useEffect(() => {
+    const st = stage.current
+    if (reduced || !st || progressRef.current > .01) return
+    st.dataset.intro = 'play'
+    const done = window.setTimeout(() => { delete st.dataset.intro }, 2800)
+    return () => window.clearTimeout(done)
+  }, [reduced])
 
   // Without pinning, chapter links still open their stage.
   useEffect(() => {
@@ -507,6 +517,10 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                       <text x="-500" y="-74" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>FRONT · FINISHED GARMENT</text>
                       <text x="500" y="-74" textAnchor="end" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>SINGLE JERSEY · RIB</text>
                     </g>
+                    <g className="film-intro">
+                      {Object.entries(stitches).filter(([key]) => key !== 'ribTicks' && key !== 'centre').map(([key, d]) =>
+                        <path key={key} d={d} pathLength={1} />)}
+                    </g>
                     <g data-needle className="film-needle">
                       {Object.entries(stitches).filter(([key]) => key !== 'ribTicks' && key !== 'centre').map(([key, d]) =>
                         <path key={key} d={d} pathLength={1} />)}
@@ -520,9 +534,11 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                   </g>
                   <g data-callouts style={{ opacity: 0 }} className="film-callouts">
                     <text x={L.flatFront.x} y={L.name === 'tall' ? 52 : 92} textAnchor="middle" className="film-lbl film-lbl-accent" style={{ fontSize: lbl }}>AI PROPOSAL · PREPARED EXAMPLE</text>
-                    {annotations.callouts.map(({ d, dot, text, label, anchor }) => <g key={label}>
+                    {/* Confidence states: filled = proposed; dashed and hollow = the model abstains. */}
+                    <text x={L.flatFront.x} y={(L.name === 'tall' ? 52 : 92) + lbl * 1.5} textAnchor="middle" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * .95 }}>● PROPOSED   ◌ ABSTAINS · NEEDS ANOTHER VIEW</text>
+                    {annotations.callouts.map(({ d, dot, text, label, anchor, abstain }) => <g key={label} className={abstain ? 'film-abstain' : undefined}>
                       <path d={d} />
-                      <circle cx={dot[0]} cy={dot[1]} r={3.2} />
+                      <circle cx={dot[0]} cy={dot[1]} r={abstain ? 4.2 : 3.2} />
                       <text x={text[0] + (anchor === 'start' ? 10 : 0)} y={text[1] + (anchor === 'start' ? 4 : -8)} textAnchor={anchor} className="film-lbl" style={{ fontSize: lbl }}>{label}</text>
                     </g>)}
                     {L.name === 'wide' && <text x={L.flatBack.x} y={640} textAnchor="middle" className="film-lbl film-lbl-muted" style={{ fontSize: lbl * .92 }}>MATERIAL · FROM MEASURED PROFILE, NOT THE DRAWING</text>}
@@ -551,7 +567,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
             <div className="film-hero">
               <p className="prototype-flag">Round 1 / Concept prototype</p>
               <h1 id="hero-heading"><span>From design.</span> <span>To verified</span> <em>production.</em></h1>
-              <p className="film-lede">AI-assisted garment pattern engineering for Bangladesh’s export industry, designed to catch avoidable errors before the first cut.</p>
+              <p className="film-lede">AI-assisted garment pattern engineering for sample rooms in Bangladesh’s export industry, designed to catch avoidable errors before the first cut.</p>
               <div className="film-actions">
                 <button type="button" className="press-button" onClick={() => seek(1)} tabIndex={beat !== 0 ? -1 : undefined}>Watch the walkthrough <ArrowDownRight size={19} aria-hidden="true" /></button>
                 <a className="press-link film-studio-link" href="#prototype" tabIndex={beat !== 0 ? -1 : undefined} onClick={(event) => { event.preventDefault(); onOpenStudio() }}>Open Pattern Studio <ArrowUpRight size={15} aria-hidden="true" /></a>

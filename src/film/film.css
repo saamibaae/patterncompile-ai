@@ -117,6 +117,10 @@
 
 .film-callouts path { fill: none; stroke: var(--film-accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .film-callouts circle { fill: #0c140f; stroke: var(--film-accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.film-callouts g:not(.film-abstain) circle { fill: var(--film-accent); }
+.film-abstain path { stroke: #c9c2ae; stroke-dasharray: 3 3; }
+.film-abstain circle { fill: #0c140f; stroke: #c9c2ae; stroke-dasharray: 2.4 2; }
+.film-abstain text { fill: #c9c2ae; }
 
 .film-dims { --draw: 1; }
 .film-dims path { fill: none; stroke: var(--film-accent); stroke-width: 1.3; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: var(--draw); }
@@ -540,3 +544,20 @@
 .film-stage[data-light="paper"] .film-depth { opacity: 0; }
 .film-stage[data-light="paper"] .film-panel { stroke-width: 1.75; }
 @media (prefers-reduced-motion: reduce) { .film-depth { transform: none; } }
+
+/* Hero load-in (G4): one copper stitch pass around the tee on first arrival, then it settles. */
+.film-intro { opacity: 0; pointer-events: none; }
+.film-intro path { fill: none; stroke: var(--film-accent); stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: 1; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(239, 171, 123, .65)); }
+.film-stage[data-intro="play"] .film-intro { animation: film-intro-fade 2.7s ease both; }
+.film-stage[data-intro="play"] .film-intro path { animation: film-intro-draw 1.6s .45s cubic-bezier(.45, .05, .3, 1) both; }
+@keyframes film-intro-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes film-intro-fade { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .film-intro { display: none; } }
+
+/* Tablets in portrait (G7): a larger drawing fills the frame and the caption uses the width. */
+@media (min-width: 40rem) and (max-aspect-ratio: 1/1) and (min-height: 52rem) {
+  .film-art { height: 56svh; }
+  .film-copy { height: calc(100svh - var(--press-top) - 2.4rem - 56svh - 5.2rem); }
+  .film-caption > p:not(.film-kicker) { max-width: 54ch; font-size: 1rem; }
+  .film-lede { max-width: 46ch; }
+}
