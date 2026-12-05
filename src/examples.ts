@@ -1,7 +1,7 @@
 export type SketchKind = 'tee' | 'missing'
 export type Outcome = 'review' | 'discrepancy' | 'abstain'
 
-export const prototypeNotice = 'Round 1 static preview · prepared examples'
+export const prototypeNotice = 'Round 1 / Concept prototype · prepared examples'
 export const projectTitle = 'PatternCompile-AI: Intelligent Garment Pattern Engineering and Manufacturing Optimization'
 
 export const pieceDetails = [

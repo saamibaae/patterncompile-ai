@@ -14,12 +14,11 @@ PatternCompile-AI proposes a garment engineering workspace that turns paired fro
 
 ## Judge walkthrough
 
-1. Open the site to see the paired **Technical flats**. Select **Explore the preview** or **Pattern pieces**, then select a piece to see how it relates to the garment.
-2. Select **Review**. **Width outside tolerance** shows the prepared 530 mm export at the chest against a 520 mm ± 5 mm flat-width target. The example is held before cutting.
-3. Select **Missing back view**. The front drawing is supplied and the back view is required before drafting. **Inspect in Pattern Studio** opens the matching case for more detail.
-4. Open **Technical plan** for the proposed architecture and **Validation** for the planned sew-and-measure test.
+1. Select **Explore the compiler**. Scroll through paired flats, proposed learned cues, operator confirmation, the illustrated cutting-piece transformation, export formats and independent review. Stage buttons and a reading transcript provide direct access.
+2. At **Verification**, the prepared HOLD case shows a 530 mm export at the chest against a 520 mm ± 5 mm target. Compare the illustrative accepted digital review and missing-back-flat case. Select **Inspect in Pattern Studio** to open that case in the original exhibit.
+3. Review the expansion diagrams and FY2025–26 export context. **Research** links to public studies, model and data choices, and the authorized build roadmap. **Impact** compares two prepared markers for UN Target 12.5.
 
-![Paired crew-neck T-shirt flats in the Round 1 landing exhibit](public/preview.jpg)
+![PatternCompile-AI concept preview with a technical tee illustration](public/preview.jpg)
 
 ## Run locally
 
@@ -47,6 +46,6 @@ The first pilot covers one adult short-sleeve crew-neck tee, one measured cotton
 
 ## AI assistance and license
 
-OpenAI Codex and Antigravity assisted with frontend code, presentation components, documentation, prepared example data and original schematic vector artwork. OpenAI Codex assisted with the drafting-sheet redesign and verification. The social image is a browser capture of the authored exhibit. The published prototype uses React, TypeScript, Vite, Tailwind CSS, Lucide, and self-hosted `@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` typography (OFL-1.1), with Playwright used for local verification. GarmentCode and its dataset are cited as proposed build references. The current prototype ships no datasets, model weights, copied pattern assets or external API integrations.
+OpenAI Codex and Antigravity assisted with frontend code, presentation components, documentation, prepared example data and original schematic vector artwork. OpenAI Codex assisted with the scroll-directed redesign, original technical diagrams, documentation and verification. The social image is a browser capture of the authored exhibit. Open-source browser QA tools include Playwright and axe-core, and FFmpeg encodes browser recordings. The published prototype uses React, TypeScript, Vite, Tailwind CSS, Lucide, and self-hosted `@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` typography (OFL-1.1), with Playwright used for local verification. GarmentCode and its dataset are cited as proposed build references. The current prototype ships no datasets, model weights, copied pattern assets or external API integrations.
 
 Original project code is available under the [MIT License](LICENSE). Third-party dependencies retain their own terms. The team roster is pending publication approval.

@@ -3,9 +3,10 @@ import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { repositoryUrl } from '../links'
 
 const navItems = [
-  { href: '#studio-reveal', label: 'Exhibit' },
-  { href: '#how-it-works', label: 'Workflow' },
-  { href: '#roadmap', label: 'Validation' },
+  { href: '#studio-reveal', label: 'Compiler' },
+  { href: '#review', label: 'Verification' },
+  { href: '#research', label: 'Research' },
+  { href: '#impact', label: 'Impact' },
 ] as const
 
 export function SiteHeader({ onOpenStudio }: { onOpenStudio: () => void }) {

@@ -24,6 +24,7 @@ export function App() {
   })
   const mainRef = useRef<HTMLElement>(null)
   const previousRoute = useRef(workspace)
+  const initialLanding = useRef(!workspace)
 
   useEffect(() => {
     function onHashChange() {
@@ -37,6 +38,13 @@ export function App() {
     document.title = workspace
       ? 'Pattern Studio | PatternCompile-AI'
       : projectTitle
+    if (initialLanding.current) {
+      initialLanding.current = false
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+      if (!navigation || navigation.type === 'navigate') {
+        document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+      }
+    }
     if (previousRoute.current === workspace) return
     previousRoute.current = workspace
     const target = workspace ? null : document.getElementById(window.location.hash.slice(1))
@@ -101,8 +109,8 @@ export function App() {
         <>
           <SiteHeader onOpenStudio={() => openStudio('crew', 'pattern')} />
           <main id="main-content" ref={mainRef} tabIndex={-1}>
-            <CinematicHero onOpenStudio={openStudio} />
-            <EditorialSections />
+            <CinematicHero />
+            <EditorialSections onOpenStudio={openStudio} />
           </main>
         </>
       )}
