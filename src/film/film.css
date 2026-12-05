@@ -296,7 +296,7 @@
   .film-stage[data-beat="0"] .film-hero > :not(h1) { animation: film-after .6s ease calc(.62s + var(--hero-t, 0s)) both; }
   .film-art { animation: film-art-in 1.3s cubic-bezier(.2, .7, .1, 1) calc(.1s + var(--hero-t, 0s)) both; }
 }
-@keyframes film-rise { from { opacity: 0; transform: translateY(.35em); clip-path: inset(0 0 .35em 0); } to { clip-path: inset(0 0 -.3em 0); } }
+@keyframes film-rise { from { opacity: 0; transform: translateY(.35em); clip-path: inset(-.2em -1.5em .35em -.2em); } to { clip-path: inset(-.2em -1.5em -.3em -.2em); } }
 @keyframes film-after { from { opacity: 0; transform: translateY(.4rem); } }
 @keyframes film-art-in { from { opacity: 0; transform: scale(.965) translateY(1.5%); } }
 
