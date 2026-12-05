@@ -124,7 +124,7 @@
 
 /* Drafting detail on the lit table. */
 .film-detail path { fill: none; vector-effect: non-scaling-stroke; }
-.film-seamline { stroke: var(--film-paper-ink); stroke-width: .9; stroke-dasharray: 5 3.5; opacity: .62; }
+.film-seamline { stroke: var(--film-paper-ink); stroke-width: .75; stroke-dasharray: 5 3.5; opacity: .62; }
 .film-fold { stroke: var(--film-paper-ink); stroke-width: .8; stroke-dasharray: 10 3 2 3; opacity: .5; }
 .film-mark { stroke: var(--film-paper-accent); stroke-width: 1.4; stroke-linecap: round; }
 .film-detail .film-lbl, .film-sheet .film-lbl, .film-verify .film-lbl { fill: var(--film-paper-ink); stroke: #fbf7ed; stroke-opacity: .9; }
@@ -525,3 +525,18 @@
 
 /* Fabric drain line (G1): a copper read-line passes down the tee as the fabric gives way to the drawing. */
 .film-drain-line { fill: none; stroke: var(--film-accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgba(239, 171, 123, .75)); }
+
+/* Depth (G3): a far field of registration dots drifts at a slower rate than the drawing and
+   swells a little during the decomposition dolly. Cut lines are heavier than seamlines on the table. */
+.film-depth {
+  position: absolute; inset: -12%; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(233, 223, 200, .1) 1.1px, transparent 1.6px);
+  background-size: 34px 34px;
+  transform: translate3d(0, calc(var(--p, 0) * -9vh), 0) scale(calc(1 + var(--depth, 0) * .045));
+  -webkit-mask-image: radial-gradient(70% 70% at 62% 46%, #000, transparent 80%);
+  mask-image: radial-gradient(70% 70% at 62% 46%, #000, transparent 80%);
+  transition: opacity .6s ease;
+}
+.film-stage[data-light="paper"] .film-depth { opacity: 0; }
+.film-stage[data-light="paper"] .film-panel { stroke-width: 1.75; }
+@media (prefers-reduced-motion: reduce) { .film-depth { transform: none; } }

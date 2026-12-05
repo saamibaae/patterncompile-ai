@@ -36,6 +36,8 @@ export const layouts: Record<'wide' | 'tall', FilmLayout> = {
     },
     camera: [
       [0, wideWorld], [.06, wideWorld], [.1, [380, 46, 520, 403]], [.118, [380, 46, 520, 403]], [.15, wideWorld],
+      // A slow dolly in while the garment comes apart, easing back out as the pieces land.
+      [.37, wideWorld], [.47, [8, 16, 972, 719]], [.5, [8, 16, 972, 719]], [.565, wideWorld],
       [.745, wideWorld], [.8, [24, 84, 700, 518]], [.94, [24, 84, 700, 518]], [.99, wideWorld],
     ],
     sheet: [40, 580, 920, 118],
@@ -57,6 +59,7 @@ export const layouts: Record<'wide' | 'tall', FilmLayout> = {
     },
     camera: [
       [0, tallWorld], [.06, tallWorld], [.1, [120, 46, 360, 451]], [.118, [120, 46, 360, 451]], [.15, tallWorld],
+      [.37, tallWorld], [.47, [-16, 23, 564, 714]], [.5, [-16, 23, 564, 714]], [.565, tallWorld],
       [.745, tallWorld], [.8, [-30, 50, 364, 400]], [1, [-30, 50, 364, 400]],
     ],
     sheet: [14, 612, 572, 132],
