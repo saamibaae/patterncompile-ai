@@ -33,13 +33,10 @@ export function ClosingSheet() {
     const k = s / scale
     return { '--lay': 'translate(' + (target[0] - k * orbit[0]) + 'px, ' + (target[1] - k * orbit[1]) + 'px) scale(' + k + ')' } as React.CSSProperties
   }
-  return <svg ref={ref} data-state={state} className="proof-art" viewBox="0 0 690 565" role="img" aria-label="Closing plate: the crew-neck tee as a technical flat, its five cut pieces, a 520 millimetre chest guide, and the prepared release state: release to patternmaker, open." focusable="false">
+  return <svg ref={ref} data-state={state} className="proof-art" viewBox="0 0 690 565" role="img" aria-label="Closing plate: the crew-neck tee as a technical flat, its five cut pieces, a 520 millimetre chest guide, and the prepared release state: released to the patternmaker for review after the digital recheck. Not a production approval." focusable="false">
     <defs>
       <pattern id={id + '-grid'} width="22" height="22" patternUnits="userSpaceOnUse">
         <path d="M22 0H0V22M9 11h4m-2-2v4" fill="none" stroke="#799487" strokeOpacity=".22" />
-      </pattern>
-      <pattern id={id + '-selvedge'} width="6" height="6" patternUnits="userSpaceOnUse">
-        <path d="M-1 1 1-1M0 6l6-6m-1 7 2-2" fill="none" stroke="#97b6a3" strokeOpacity=".32" />
       </pattern>
       <radialGradient id={id + '-field'} cx=".5" cy=".45" r=".6">
         <stop stopColor="#26402f" /><stop offset=".7" stopColor="#18291f" /><stop offset="1" stopColor="#132119" />
@@ -47,8 +44,7 @@ export function ClosingSheet() {
     </defs>
     <rect className="proof-frame" x="10" y="12" width="670" height="540" rx="5" fill={'url(#' + id + '-field)'} />
     <path d="M31 37H659V527H31Z" fill={'url(#' + id + '-grid)'} />
-    <path d="M31 485H659V513H31Z" fill={'url(#' + id + '-selvedge)'} />
-    <path className="proof-corners" d="M34 67V36h31m560 0h31v31M34 496v31h31m560 0h31v-31M31 485h628m-628 28h628" />
+    <path className="proof-corners" d="M34 67V36h31m560 0h31v31M34 496v31h31m560 0h31v-31" />
 
     <g className="proof-orbit-pieces">
       <g style={lay([592, 90], .14, [345, 100])}><g transform="translate(592 90) scale(.14)"><CutInk piece="back" /></g></g>
@@ -71,7 +67,7 @@ export function ClosingSheet() {
     </g>
 
     {/* Echo of the film's release gate: the same chip, now open, once the corrected tee is sewn. */}
-    <g transform="translate(446 416)">
+    <g transform="translate(452 446)">
       <g className="closing-stamp">
         <rect width="196" height="50" rx="2" />
         <text x="12" y="19">RELEASE · TO PATTERNMAKER</text>
@@ -79,13 +75,14 @@ export function ClosingSheet() {
           <rect x="3" y="7" width="10" height="7.5" rx="1" />
           <path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" transform="translate(3.5 -2.5) rotate(14 11.5 7)" />
         </g>
-        <text x="34" y="42" className="closing-stamp-v">Open</text>
+        <text x="34" y="42" className="closing-stamp-v">Open for review</text>
       </g>
     </g>
 
     <text className="proof-legend" x="49" y="58">JERSEY + RIB · 5 CUTS</text>
     <text className="proof-legend" x="641" y="58" textAnchor="end">PREPARED, NOT MEASURED</text>
-    <text className="proof-legend" x="49" y="505">GRAIN DIRECTION</text>
-    <path className="proof-corners" d="M201 499h425l-7-4m7 4-7 4" />
+    {/* Key: every piece carries its own grainline, parallel to centre front or the sleeve centre. */}
+    <path className="proof-corners" d="M56 476v34m-4-28 4-6 4 6m-8 22 4 6 4-6" />
+    <text className="proof-legend" x="70" y="497">GRAINLINE · ON EVERY PIECE</text>
   </svg>
 }

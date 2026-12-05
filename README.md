@@ -2,7 +2,7 @@
 
 **PatternCompile-AI: Intelligent Garment Pattern Engineering and Manufacturing Optimization**
 
-AetherMIND 2026 · Round 1 · Industry & Enterprise Automation · UN SDG 12, Target 12.5
+AetherMIND 2026 · Round 1 · Industry & Enterprise Automation · UN SDG Target 12.5 (primary), 12.2 (supporting), 9.4 (secondary)
 
 PatternCompile-AI proposes a garment engineering workspace that turns paired front and back technical flats and a confirmed specification into editable, reviewable cutting patterns. The initial users are patternmakers and sample-room coordinators in Bangladesh’s knitwear factories.
 
@@ -17,7 +17,7 @@ PatternCompile-AI proposes a garment engineering workspace that turns paired fro
 1. Scroll the opening film. The 3.0 version starts with one tee, then peels off the paperwork behind it, gathers it into one **Confirmed Garment Record** (a prepared example, ST-014), and walks six stations, one per module. The stage bar and header links jump to any of them; details in [docs/WEBSITE_3_0.md](docs/WEBSITE_3_0.md). Module 06 then continues the original film: one crew-neck tee goes from a product shot to stitch lines, paired front and back flats, proposed AI cues, a confirmed specification, exploded layers, flat cut pieces on a drafting table, a pattern sheet, and an independent check. The stage controls and chapter rail jump straight to any step. **Watch the walkthrough** starts it, and a text transcript sits under the film.
 2. The film's check shows the prepared HOLD case: a 530 mm export at the chest against 520 mm ± 5 mm, 5 mm beyond the upper limit. The deviation is drawn four times larger and labelled. The prepared correction follows. The **release gate** section then compares three prepared outcomes: HOLD, needs review (missing back view) and to patternmaker.
 3. **Open Pattern Studio** shows the same pieces on one millimetre sheet. Select a piece to see the seams it joins and its release state. The width-outside-tolerance example draws the HOLD overlay.
-4. Further down: a modeled economics tape (scenarios, not measurements), the component architecture (one tee now, other families planned), Bangladesh export context, research and roadmap, a resource and SDG plate (12.5 primary, 12.2 supporting, 9.4 secondary), and **Impact**, where the same five pieces move from a row to a nested placement on one roll for UN Target 12.5. That diagram is schematic and claims no saving.
+4. Further down: a modeled economics tape (scenarios, not measurements), the component architecture (one tee now, other families planned), Bangladesh export context, a searchable Research & Evidence Centre (every source labelled by type and how far it was checked, with its limits; inventory in [docs/EVIDENCE_INVENTORY.md](docs/EVIDENCE_INVENTORY.md)) and the roadmap, a resource and SDG plate (12.5 primary, 12.2 supporting, 9.4 secondary), and **Impact**, where the same five pieces move from a row to a nested placement on one roll for UN Target 12.5. That diagram is schematic and claims no saving.
 
 All drawings come from one prepared geometry in millimetres (`src/film/geometry.ts`). Nothing on the site drafts, measures or exports.
 

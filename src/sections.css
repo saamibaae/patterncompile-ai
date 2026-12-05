@@ -101,9 +101,6 @@ html:has(.site.in-showcase), html:has(.site.in-showcase) body { background: var(
 .family-components svg .plate-outline { fill: #2f4a39; }
 
 /* ---------- Marker: pieces to proportion, nested on the same roll ---------- */
-.marker-film .marker-shift { transform: translate(calc(var(--travel) * var(--marker-progress)), calc(var(--lift, 0px) * var(--marker-progress))); }
-.marker-cut-edge { transform: translateX(calc(var(--cut) * var(--marker-progress))); }
-.marker-occupied-length { transform: scaleX(calc(1 - var(--shrink) * var(--marker-progress))); }
 .marker-roll { fill: #22382b; }
 
 /* ---------- Component architecture ---------- */

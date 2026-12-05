@@ -4,7 +4,7 @@ import { ActRail } from './components/ActRail'
 import { GarmentFilm } from './film/GarmentFilm'
 import { projectTitle } from './examples'
 import { SiteHeader } from './components/SiteHeader'
-import { installLinkNavigation } from './nav'
+import { installLinkNavigation, whenMounted } from './nav'
 import type { StudioView } from './Workspace'
 
 function loadWorkspace() {
@@ -55,17 +55,21 @@ export function App() {
       : projectTitle
     if (previousRoute.current === workspace) return
     previousRoute.current = workspace
-    const target = workspace ? null : document.getElementById(window.location.hash.slice(1))
-    if (target) target.scrollIntoView()
-    else window.scrollTo(0, 0)
     mainRef.current?.focus({ preventScroll: true })
+    const id = workspace ? '' : window.location.hash.slice(1)
+    if (!id) { window.scrollTo(0, 0); return }
+    // Back from the Studio the landing remounts; chapters below the film arrive a frame or more later.
+    const target = document.getElementById(id)
+    if (target) target.scrollIntoView({ behavior: 'instant' })
+    else { window.scrollTo(0, 0); whenMounted(id, (el) => el.scrollIntoView({ behavior: 'instant' })) }
   }, [workspace])
 
   useEffect(() => {
     const hash = window.location.hash
     if (!hash || hash === '#prototype') return
     const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    if (navigation && navigation.type !== 'navigate') return
+    // Back/forward restores its own position; a fresh load or a refresh goes to the anchor.
+    if (navigation && navigation.type === 'back_forward') return
     const find = () => document.getElementById(hash.slice(1))
     const align = () => find()?.scrollIntoView({ behavior: 'instant' })
     // Chapters below the film load as a separate chunk, so wait for the target to mount.

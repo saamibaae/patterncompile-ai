@@ -1,6 +1,6 @@
 import { backRib, backSeam, frontSeam, sleeveCloth, stitches, toPath } from './geometry'
 
-/** Line drawing of the tee as a technical flat, in garment millimetres (x -415..415, y -2..690). */
+/** Line drawing of the tee as a technical flat, in garment millimetres (x -415..415, y -2..702). */
 export function Flat({ back = false, className }: { back?: boolean; className?: string }) {
   return <g className={className}>
     <path d={toPath(back ? backSeam() : frontSeam())} />

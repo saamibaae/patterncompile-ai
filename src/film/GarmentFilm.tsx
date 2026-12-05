@@ -49,7 +49,7 @@ const captions = [
   { kicker: 'Module 06 · Drafting detail', title: 'Seams, notches and grain.', body: 'Each piece carries a seam allowance, matching notches (single at the front armhole, double at the back) and a grainline for cutting.' },
   { kicker: 'Module 06 · Pattern sheet', title: 'One sheet you can inspect.', body: 'Proposed outputs: versioned JSON, editable SVG and an actual-size tiled PDF with a 100 mm calibration square.' },
   { kicker: 'Module 06 · Independent check', title: 'Generated is not the same as ready.', body: 'A separate verifier would check the export against the confirmed spec. This one is 10 mm too wide at the chest, so it is held before any cutting.' },
-  { kicker: 'Module 06 · Prepared correction', title: 'Corrected, then handed to a person.', body: 'The side seams return to 520 mm, inside 515–525. A digital pass is not proof. Next: patternmaker approval, then a sewn sample, measured.' },
+  { kicker: 'Module 06 · Correction and recheck', title: 'Corrected, rechecked, then handed to a person.', body: 'A person reviews the correction. The verifier re-reads the corrected export: 520 mm, inside 515–525, so the HOLD clears. A digital pass is not proof of fit. Next: patternmaker review, then a sewn sample, measured.' },
 ] as const
 
 function garmentPose(p: number, L: FilmLayout): Pose {
@@ -78,7 +78,7 @@ function flatAnnotations(L: FilmLayout) {
   const leader = (from: readonly [number, number], to: readonly [number, number]) => 'M' + fmt(from[0]) + ' ' + fmt(from[1]) + 'L' + fmt(to[0]) + ' ' + fmt(to[1])
   const neck = pt(F, 40, 100)
   const sleeve = pt(F, -300, 200)
-  const hem = pt(F, 120, 656)
+  const hem = pt(F, 120, 666)
   const backNeck = pt(B, 0, 22)
   const callouts = [
     { at: neck, label: 'RIB NECKBAND', to: tall ? [neck[0] + 92, neck[1] - 46] as const : [neck[0] + 150, neck[1] - 92] as const, anchor: 'start' as const },
@@ -91,7 +91,7 @@ function flatAnnotations(L: FilmLayout) {
   const chestR = pt(F, 260, 300)[0]
   const lenX = pt(F, -330, 0)[0]
   const hps = pt(F, -100, 6)
-  const hemY = pt(F, 0, 680)[1]
+  const hemY = pt(F, 0, 690)[1]
   const sa = pt(F, 242, 17)
   const sb = pt(F, 427, 115.5)
   const tick = 6
@@ -114,8 +114,8 @@ function flatAnnotations(L: FilmLayout) {
 interface Props { onOpenStudio: () => void }
 
 /** The hero hem stitch stops five stitches short. The finale closes it. */
-const heroStitches = { ...stitches, hem: 'M-260 652H-50M50 652H260M-260 660H-50M50 660H260' }
-const openEnds = [-50, 50].map((x) => 'M' + (x + 7) + ' 656a7 7 0 1 0 -14 0a7 7 0 1 0 14 0').join('')
+const heroStitches = { ...stitches, hem: 'M-260 662H-50M50 662H260M-260 670H-50M50 670H260' }
+const openEnds = [-50, 50].map((x) => 'M' + (x + 7) + ' 666a7 7 0 1 0 -14 0a7 7 0 1 0 14 0').join('')
 
 /** One list of stops for the stage buttons: film beats and the 3.0 acts, in reading order. */
 type Stop = { kind: 'film'; beat: number } | { kind: 'asc'; k: number }
@@ -199,6 +199,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const panelOpacity = track(p, [[0, 0], [.36, 0], [.43, .94], [.5, .94], [.56, 1]])
     const outlineOpacity = track(p, [[0, 0], [.1, 0], [.13, 1]])
     const corrected = ramp(p, ...T.correct)
+    const recheck = ramp(p, ...T.recheck)
     // While held, the rest of the job waits behind a lock and steps back.
     const held = ramp(p, T.holdStamp[0], T.holdStamp[1] + .006) * (1 - ramp(corrected, .35, .6))
     const e = SIDE_DEVIATION * (1 - corrected)
@@ -272,7 +273,9 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const measuring = caliper < .999 && corrected < .001
     root.dataset.over = overLimit ? 'true' : 'false'
     // Once the HOLD stamp lands, the job is locked: the over band hatches and release closes.
-    root.dataset.held = overLimit && ramp(p, ...T.holdStamp) > .6 ? 'true' : 'false'
+    // It stays held through the correction and is released only when the recheck of the corrected export passes.
+    const passed = recheck > .85
+    root.dataset.held = (overLimit && ramp(p, ...T.holdStamp) > .6) || (corrected > .001 && !passed) ? 'true' : 'false'
     for (const id of ['front', 'back'] as const) {
       const g = q(`[data-piece="${id}"]`)
       if (!g) continue
@@ -282,7 +285,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       // The grainline steps aside so it never strikes through the verifier's labels.
       const grain = g.querySelector<SVGPathElement>('[data-grain]')
       if (grain) grain.style.opacity = fmt(1 - verifyIn)
-      const overPath = 'M260 280H' + fmt(260 + measured) + 'V680H260ZM-260 280H' + fmt(-260 - measured) + 'V680H-260Z'
+      const overPath = 'M260 280H' + fmt(260 + measured) + 'V690H260ZM-260 280H' + fmt(-260 - measured) + 'V690H-260Z'
       g.querySelectorAll('[data-over]').forEach((el) => el.setAttribute('d', overPath))
     }
     const front = q('[data-piece="front"]')
@@ -301,7 +304,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const holdEl = front.querySelector<SVGGElement>('[data-stamp="hold"]')
       if (holdEl) {
         const k = hs < .65 ? mix(1.9, .93, hs / .65) : mix(.93, 1, (hs - .65) / .35)
-        holdEl.style.opacity = fmt(Math.min(1, hs * 2.5) * (1 - ramp(corrected, .45, .5)))
+        holdEl.style.opacity = fmt(Math.min(1, hs * 2.5) * (1 - ramp(recheck, .85, .95)))
         holdEl.setAttribute('transform', 'translate(0 470) scale(' + k.toFixed(3) + ') translate(0 -470)')
         const ink = holdEl.querySelector<SVGRectElement>('[data-stamp-ink]')
         if (ink) {
@@ -315,10 +318,10 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const cut = front.querySelector<SVGGElement>('[data-cut]')
       if (cut) {
         const run = ramp(p, .79, .806)
-        const clear = ramp(corrected, .6, .95)
+        const clear = ramp(recheck, .85, 1)
         const seam = 260 + measured
         const reach = mix(0, seam + 6, run) + (330 - seam - 6) * clear
-        cut.style.opacity = fmt(verifyIn * ramp(p, .785, .792) * (1 - ramp(p, .95, .975)))
+        cut.style.opacity = fmt(verifyIn * ramp(p, .785, .792) * (1 - ramp(p, .97, .986)))
         cut.dataset.state = clear > 0 ? 'clear' : 'blocked'
         cut.querySelector('[data-cut-run]')?.setAttribute('d', 'M' + fmt(-reach) + ' 724H' + fmt(reach))
         const stop = cut.querySelector<SVGPathElement>('[data-cut-stop]')
@@ -330,16 +333,21 @@ export function GarmentFilm({ onOpenStudio }: Props) {
         const label = cut.querySelector('[data-cut-label]')
         if (label) label.textContent = clear > 0 ? 'CUT LINE CLEAR' : 'CUTTING BLOCKED'
       }
-      stamp(front.querySelector('[data-stamp="ok"]'), ramp(corrected, .55, .75))
+      stamp(front.querySelector('[data-stamp="ok"]'), ramp(recheck, .85, 1))
     }
     const set = (key: string, text: string) => root.querySelectorAll(`[data-readout="${key}"]`).forEach((el) => { el.textContent = text })
-    set('export', shown + ' mm')
-    const dev = shown - 520
-    set('deviation', (dev > 0 ? '+' : '') + dev + ' mm')
-    set('release', overLimit ? 'Blocked by HOLD' : measuring ? 'Awaiting check' : 'Open')
-    set('status', overLimit ? 'HOLD · +' + (shown - 525) + ' mm beyond 525' : measuring ? 'Measuring…' : 'Within tolerance · to patternmaker')
-    root.querySelectorAll('[data-readout-status]').forEach((el) => { (el as HTMLElement).dataset.status = overLimit ? 'hold' : measuring ? 'measuring' : 'ok' })
-    root.style.setProperty('--gauge', fmt(width))
+    // The verifier's panel reports only what it has read from an exported file: while the draft is being
+    // corrected it still shows the held reading, then it re-reads the corrected export, and only then clears.
+    const correcting = corrected > .001 && recheck < .001
+    const rechecking = recheck >= .001 && !passed
+    const reading = correcting ? st014.exportChest : shown
+    set('export', rechecking ? 'Re-reading…' : reading + ' mm')
+    const dev = reading - 520
+    set('deviation', rechecking ? '…' : (dev > 0 ? '+' : '') + dev + ' mm')
+    set('release', overLimit || correcting ? 'Blocked by HOLD' : rechecking ? 'Awaiting recheck' : measuring ? 'Awaiting check' : 'Open for review')
+    set('status', correcting ? 'HOLD · correction under review' : overLimit ? 'HOLD · +' + (shown - 525) + ' mm beyond 525' : rechecking ? 'Rechecking the corrected export…' : measuring ? 'Measuring…' : 'Recheck passed · HOLD cleared')
+    root.querySelectorAll('[data-readout-status]').forEach((el) => { (el as HTMLElement).dataset.status = overLimit || correcting ? 'hold' : measuring || rechecking ? 'measuring' : 'ok' })
+    root.style.setProperty('--gauge', fmt(correcting ? st014.exportChest : rechecking ? mix(st014.exportChest, width, recheck / .85) : width))
 
     // Back technical flat slides out from behind the garment, then returns.
     const bf = q('[data-backflat]')
@@ -565,7 +573,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                   </g>
                   <g data-floor>
                     <g data-garment-space>
-                      <ellipse cx="0" cy="712" rx="430" ry="34" fill={'url(#' + uid + 'floor)'} />
+                      <ellipse cx="0" cy="722" rx="430" ry="34" fill={'url(#' + uid + 'floor)'} />
                     </g>
                   </g>
                 </svg>
@@ -628,7 +636,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                       {/* The hem stitch stops five stitches short. The finale closes it. */}
                       <path d={heroStitches.hem} className="film-stitch-line film-hero-hem" />
                       <path d={openEnds} className="film-open-ends" />
-                      <text x="0" y="700" textAnchor="middle" className="film-lbl film-lbl-accent film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>OPEN STITCH</text>
+                      <text x="0" y="728" textAnchor="middle" className="film-lbl film-lbl-accent film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>OPEN STITCH</text>
                     </g>
                     <g className="film-intro">
                       {Object.entries(heroStitches).filter(([key]) => key !== 'ribTicks' && key !== 'centre').map(([key, d]) =>
@@ -817,7 +825,7 @@ function FabricLight({ piece, uid }: { piece: PieceId; uid: string }) {
       <path d="M-6 170Q-34 420-10 690" fill="none" stroke="#e6ecd4" strokeOpacity=".13" strokeWidth="14" />
       <path d="M76 340Q100 520 88 690" fill="none" stroke="#06120b" strokeOpacity=".26" strokeWidth="14" />
       <path d="M-150 60Q-60 40 40 70" fill="none" stroke="#eef3df" strokeOpacity=".14" strokeWidth="30" />
-      <path d="M-262 640Q-120 668 0 646T262 640" fill="none" stroke="#06120b" strokeOpacity=".28" strokeWidth="14" />
+      <path d="M-262 650Q-120 678 0 656T262 650" fill="none" stroke="#06120b" strokeOpacity=".28" strokeWidth="14" />
     </g>
     <g data-sweep><rect x="-140" y="-40" width="130" height="800" fill={'url(#' + uid + 'sweep)'} /></g>
   </g>

@@ -23,7 +23,7 @@ export const sheetPieces = [
 
 const edges = {
   bodyShoulders: 'M-100 6-230 40M100 6 230 40',
-  bodySides: 'M-260 280V680M260 280V680',
+  bodySides: 'M-260 280V690M260 280V690',
   bodyArmholes: 'M-230 40C-218 120-228 250-260 280M230 40C218 120 228 250 260 280',
   frontNeck: 'M-100 6C-96 145 96 145 100 6',
   backNeck: 'M-100 6C-96 30 96 30 100 6',
@@ -153,15 +153,15 @@ export function StudioCanvas({ selected, onSelect, stitch, dimensions, discrepan
           {related[id] && <path d={related[id]} className="sc-join" />}
           {discrepancy && <g className="sc-verify">
             <path d="M250 280h20v400h-20zM-250 280h-20v400h20z" className="sc-tolerance" />
-            <path d={'M260 280H' + (260 + e) + 'V680H260ZM-260 280H' + (-260 - e) + 'V680H-260Z'} className="sc-over" />
+            <path d={'M260 280H' + (260 + e) + 'V690H260ZM-260 280H' + (-260 - e) + 'V690H-260Z'} className="sc-over" />
             <path d={toPath(id === 'front' ? frontSeam() : backSeam())} className="sc-target" />
           </g>}
           {dimensions && id === 'front' && <g className="sc-dim">
             <path d={'M' + (-260 - e) + ' 300H' + (260 + e) + 'M' + (-260 - e) + ' 288v24M' + (260 + e) + ' 288v24'} />
             <rect x="-62" y="279" width="124" height="34" rx="3" />
             <text x="0" y="302" textAnchor="middle">{discrepancy ? '530' : '520'} MM</text>
-            <path d="M-310 6V680M-322 6H-100M-322 680H-262" />
-            <text x="-318" y="350" textAnchor="middle" transform="rotate(-90 -318 350)">680</text>
+            <path d="M-310 6V690M-322 6H-100M-322 690H-262" />
+            <text x="-318" y="350" textAnchor="middle" transform="rotate(-90 -318 350)">690</text>
           </g>}
         </g>
       })}
@@ -183,7 +183,7 @@ export function StudioCanvas({ selected, onSelect, stitch, dimensions, discrepan
             </g>
           </g>
           {related.sleeve && <path d={related.sleeve} className="sc-join" />}
-          {dimensions && !n && <g className="sc-dim"><path d="M218 10V216M206 10h24M206 216h24" /><text x="236" y="120">210</text></g>}
+          {dimensions && !n && <g className="sc-dim"><path d="M218 10V215M206 10h24M206 215h24" /><text x="236" y="120">205</text></g>}
         </g>
       })}
 

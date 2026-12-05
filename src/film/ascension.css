@@ -124,7 +124,7 @@
 }
 .asc-ghost-title { font: 650 .96em/1.2 var(--mono); padding-bottom: .4em; border-bottom: 2px solid var(--ink); }
 .asc-ghost ul { margin-top: .4em; display: grid; gap: .25em; }
-.asc-ghost li { font: 600 .78em/1.2 var(--mono); color: var(--copper-d); }
+.asc-ghost li { font: 600 .72em/1.2 var(--mono); color: var(--copper-d); white-space: nowrap; }
 .asc-ghost li::before { content: '↩ '; }
 .asc-track { position: absolute; inset: 0; will-change: transform; }
 .asc-station {

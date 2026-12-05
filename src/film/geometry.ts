@@ -2,9 +2,9 @@
  * Prepared presentation geometry for the Round 1 garment film.
  *
  * Every coordinate below is hand-authored in near-millimetre units for one adult
- * crew-neck knit tee laid flat. The drawing is an illustration: its body length (about 680)
- * and sleeve differ by a few millimetres from the revision B values in ST-014
- * (src/content/prepared.ts), which the labels carry (body 690, sleeve 205). Nothing here drafts, grades
+ * crew-neck knit tee laid flat, drafted to the revision B values in ST-014
+ * (src/content/prepared.ts): body 690 mm from the high point of shoulder, sleeve 205 mm,
+ * chest 520 mm flat, 10 mm seam allowance and a 25 mm hem. It is a schematic, not a qualified block. Nothing here drafts, grades
  * or measures anything at runtime: the film only interpolates between these
  * fixed drawings.
  */
@@ -54,20 +54,20 @@ export function morph(a: Outline, aAnchor: Pt, b: Outline, bAnchor: Pt, t: numbe
 
 /** Front body seamline. `e` widens the side seams (presentation only). */
 export const frontSeam = (e = 0) => outline([-100, 6],
-  ['L', -230, 40], ['C', -218, 120, -228, 250, -260 - e, 280], ['L', -260 - e, 680], ['L', 260 + e, 680],
+  ['L', -230, 40], ['C', -218, 120, -228, 250, -260 - e, 280], ['L', -260 - e, 690], ['L', 260 + e, 690],
   ['L', 260 + e, 280], ['C', 228, 250, 218, 120, 230, 40], ['L', 100, 6], ['C', 96, 145, -96, 145, -100, 6])
 
 export const backSeam = (e = 0) => outline([-100, 6],
-  ['L', -230, 40], ['C', -218, 120, -228, 250, -260 - e, 280], ['L', -260 - e, 680], ['L', 260 + e, 680],
+  ['L', -230, 40], ['C', -218, 120, -228, 250, -260 - e, 280], ['L', -260 - e, 690], ['L', 260 + e, 690],
   ['L', 260 + e, 280], ['C', 228, 250, 218, 120, 230, 40], ['L', 100, 6], ['C', 96, 30, -96, 30, -100, 6])
 
 /** The worn garment, laid flat: side seams ease in slightly and the hem relaxes. */
 export const frontCloth = outline([-100, 6],
-  ['L', -230, 40], ['C', -218, 120, -228, 250, -260, 280], ['C', -266, 420, -252, 560, -258, 682], ['C', -120, 692, 120, 692, 258, 682],
+  ['L', -230, 40], ['C', -218, 120, -228, 250, -260, 280], ['C', -266, 420, -252, 570, -258, 692], ['C', -120, 702, 120, 702, 258, 692],
   ['C', 252, 560, 266, 420, 260, 280], ['C', 228, 250, 218, 120, 230, 40], ['L', 100, 6], ['C', 96, 145, -96, 145, -100, 6])
 
 export const backCloth = outline([-100, 6],
-  ['L', -230, 40], ['C', -218, 120, -228, 250, -260, 280], ['C', -266, 420, -252, 560, -258, 682], ['C', -120, 692, 120, 692, 258, 682],
+  ['L', -230, 40], ['C', -218, 120, -228, 250, -260, 280], ['C', -266, 420, -252, 570, -258, 692], ['C', -120, 702, 120, 702, 258, 692],
   ['C', 252, 560, 266, 420, 260, 280], ['C', 228, 250, 218, 120, 230, 40], ['L', 100, 6], ['C', 96, 30, -96, 30, -100, 6])
 
 /** Left sleeve seen folded along its top crease, as it lies on the garment. */
@@ -81,18 +81,18 @@ export const bandCloth = outline([-100, 6],
 /* ---------- Pattern pieces (cut lines, seam allowance included) ---------- */
 
 export const frontCut = (e = 0) => outline([-104, -4],
-  ['L', -240, 30], ['C', -228, 118, -238, 252, -270 - e, 282], ['L', -270 - e, 705], ['L', 270 + e, 705],
+  ['L', -240, 30], ['C', -228, 118, -238, 252, -270 - e, 282], ['L', -270 - e, 715], ['L', 270 + e, 715],
   ['L', 270 + e, 282], ['C', 238, 252, 228, 118, 240, 30], ['L', 104, -4], ['C', 100, 130, -100, 130, -104, -4])
 
 export const backCut = (e = 0) => outline([-104, -4],
-  ['L', -240, 30], ['C', -228, 118, -238, 252, -270 - e, 282], ['L', -270 - e, 705], ['L', 270 + e, 705],
+  ['L', -240, 30], ['C', -228, 118, -238, 252, -270 - e, 282], ['L', -270 - e, 715], ['L', 270 + e, 715],
   ['L', 270 + e, 282], ['C', 238, 252, 228, 118, 240, 30], ['L', 104, -4], ['C', 100, 14, -100, 14, -104, -4])
 
 /** Sleeve opened flat around its cap. Segment order matches `sleeveCloth`. */
 export const sleeveCut = outline([0, 0],
-  ['C', -56, 2, -136, 110, -196, 118], ['L', -183, 236], ['L', 183, 236], ['L', 196, 114], ['C', 144, 98, 64, -2, 0, 0])
+  ['C', -56, 2, -136, 110, -196, 118], ['L', -183, 240], ['L', 183, 240], ['L', 196, 114], ['C', 144, 98, 64, -2, 0, 0])
 
-export const sleeveSeamline = 'M0 10C-58 10-132 106-185 117L-174 216H174L185 117C132 106 58 10 0 10Z'
+export const sleeveSeamline = 'M0 10C-58 10-132 106-185 117L-174 215H174L185 117C132 106 58 10 0 10Z'
 
 /** Rib strip, folded lengthwise when sewn. Segment order matches `bandCloth`. */
 export const bandCut = outline([-190, -26],
@@ -113,9 +113,9 @@ export const stitches = {
     const iy = oy * .8 - 2
     return 'M' + Math.round(ox) + ' ' + Math.round(oy) + 'L' + Math.round(ix) + ' ' + Math.round(iy)
   }).join(''),
-  hem: 'M-260 652H260M-260 660H260',
+  hem: 'M-260 662H260M-260 670H260',
   sleeveHems: 'M-398 130-314 289M-392 126-308 285M398 130 314 289M392 126 308 285',
-  centre: 'M0 120V680',
+  centre: 'M0 120V690',
 }
 
 /** Back neck rib, visible through the neck opening. */
@@ -125,16 +125,16 @@ export const backRib = 'M-80-2C-76 22 76 22 80-2'
 
 export const draftDetail = {
   front: {
-    notches: 'M-226 160h12M226 160h-12M0 96v12M0 688v12',
-    grain: 'M0 200V560M-7 212 0 200 7 212M-7 548 0 560 7 548',
+    notches: 'M-226 160h12M226 160h-12M0 96v12M0 698v12',
+    grain: 'M0 200V570M-7 212 0 200 7 212M-7 558 0 570 7 558',
   },
   back: {
-    notches: 'M-228 154h12M-229 168h12M228 154h-12M229 168h-12M0 14v12M0 688v12',
-    grain: 'M0 160V560M-7 172 0 160 7 172M-7 548 0 560 7 548',
+    notches: 'M-228 154h12M-229 168h12M228 154h-12M229 168h-12M0 14v12M0 698v12',
+    grain: 'M0 160V570M-7 172 0 160 7 172M-7 558 0 570 7 558',
   },
   sleeve: {
     notches: 'M0 0v12M-112 64l9 7M108 60l-9 7M118 68l-9 7',
-    grain: 'M0 34V112M-7 46 0 34 7 46M-7 100 0 112 7 100',
+    grain: 'M0 52V198M-7 64 0 52 7 64M-7 186 0 198 7 186',
   },
   band: {
     notches: 'M-95-26v10M0-26v10M95-26v10',

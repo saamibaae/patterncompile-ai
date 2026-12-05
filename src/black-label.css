@@ -555,16 +555,20 @@
 }
 .marker-film[data-arrangement="compact"] { --marker-progress: 1; }
 .marker-film .marker-plot { display: block; width: 100%; height: auto; }
-.marker-film .marker-shift { transform: translateX(calc(var(--travel) * var(--marker-progress))); }
-.marker-film .marker-spaces { opacity: calc(1 - clamp(0, var(--marker-progress) * 2.3, 1)); }
-.marker-selvedge { fill: none; stroke: #a1b49f; stroke-opacity: .56; stroke-width: 1; stroke-dasharray: 3 3; }
-.marker-free-length {
-  opacity: var(--marker-progress);
-  transform: scaleX(var(--marker-progress));
-  transform-box: fill-box;
-  transform-origin: right center;
+/* Staged, collision-free choreography (see Sustainability.tsx): lift first, then slide.
+   The occupied end follows the rightmost piece, so the cut edge never crosses a piece. */
+.marker-film {
+  --mk-a: clamp(0, var(--marker-progress) / .4, 1);
+  --mk-b: clamp(0, (var(--marker-progress) - .45) / .55, 1);
 }
-.marker-cut-edge { transform: translateX(calc(-271px * var(--marker-progress))); }
+.marker-film .marker-shift { transform: translate(calc(var(--travel) * var(--mk-b)), calc(var(--lift) * var(--mk-a))); }
+.marker-film .marker-plot { --mk-end: max(var(--end-lo), var(--end-hi) - var(--end-run) * var(--mk-b)); }
+.marker-selvedge { fill: none; stroke: #a1b49f; stroke-opacity: .56; stroke-width: 1; stroke-dasharray: 3 3; }
+.marker-axis { font: 600 7.4px var(--mono); letter-spacing: .06em; fill: #b9cbbd; }
+.marker-freed { transform: translateX(calc((var(--mk-end) - var(--end-hi)) * 1px)); }
+.marker-freed rect { fill: #0d1912; fill-opacity: .82; }
+.marker-freed text { font: 600 8px var(--mono); letter-spacing: .08em; fill: #ffd1a3; opacity: calc(var(--mk-b) * 1.4 - .4); }
+.marker-cut-edge { transform: translateX(calc((var(--mk-end) - var(--end-hi)) * 1px)); }
 .marker-cut-edge path, .marker-occupied-length, .marker-length-reference { fill: none; }
 .marker-cut-edge path { stroke: #ffd1a3; stroke-width: 1.5; stroke-dasharray: 4 4; }
 .marker-length-reference { stroke: #6e9682; stroke-dasharray: 2 4; }
@@ -573,7 +577,10 @@
   stroke-width: 3;
   transform-box: fill-box;
   transform-origin: left center;
-  transform: scaleX(calc(1 - .4 * var(--marker-progress)));
+  transform: scaleX(calc(var(--mk-end) / var(--end-hi)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marker-film:not([data-arrangement="scroll"]) { transition: --marker-progress 1.2s cubic-bezier(.45,0,.25,1); }
 }
 .marker-film[data-scroll-motion="false"] .marker-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .marker-controls { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: .65rem; border-top: 1px solid var(--press-rule); }

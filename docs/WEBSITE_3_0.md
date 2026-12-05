@@ -17,8 +17,17 @@ Status: static frontend, prepared illustrations and modeled scenarios only. Noth
 
 - ST-014 is one prepared example: chest 520 ± 5 mm, body 680 to 690 mm, sleeve 200 to 205 mm, a tolerance-unit conflict, an ambiguous comment, a physical sample at 213 mm, and a grading step of +25 mm against a +20 mm rule. All values live in `src/content/prepared.ts`. The text on the plates is authored, not extracted.
 - The economics are scenarios built from inputs we chose (`src/content/commercial.ts`). No customer, quote or pilot exists. `npm run check:content` recomputes every published figure and fails on retired claims.
-- Drawings are hand-authored. The garment geometry is near-millimetre illustration; the labels carry the rev B values.
+- Drawings are hand-authored. Since the precision pass the film, Studio and plates are drawn to rev B (body 690 mm, sleeve 205 mm) rather than relabelled; the geometry is still an illustration, not drafting output.
 - Not measured: fit, waste, time saved, cost saved, tool accuracy.
+
+## Precision pass (Dec 6)
+
+- **Marker (Impact).** Pieces are placed on a 1000 mm illustrative roll with the grain along the roll, keep at least 20 mm apart, and never cross while the nested placement plays. `tests/regression/marker-collisions.cjs` checks 201 states at 1% steps in both directions.
+- **HOLD order.** The verifier's HOLD stays on through the correction; it clears only after an independent recheck of the corrected export, and the release then opens for patternmaker review. Digital checks, patternmaker review, physical sew-out and production approval are shown as four separate gates.
+- **Record chain.** Five decisions close onto one Confirmed Garment Record (CGR), with the record id and an illustrative file fingerprint explained in plain words. No hash is computed and nothing is signed on the site.
+- **Research & Evidence Centre** (`#research`). 62 entries in eleven categories (A–K) from `src/content/evidence.ts`, with evidence-type and verification labels, search, module and status filters, and every entry's limits. Counts on the page are computed from the data. Full inventory with merges and exclusions: [EVIDENCE_INVENTORY.md](EVIDENCE_INVENTORY.md).
+- **Navigation.** Research is in the header on desktop and in the mobile menu, with the current chapter marked. Long jumps cut straight to the destination under a light wash (never a blank screen); links into chapters that have not loaded yet wait for them. `tests/regression/research-navigation.cjs` checks click, repeat, reload, back/forward, deep link and return from the Studio.
+- **Names.** The six stations use the V3 module names: Specification Intelligence, Sample Verification Intelligence, Cost Intelligence, Grading and Measurement Intelligence, Fabric and Consumption Intelligence, Generalized Pattern Engineering Intelligence.
 
 ## How the film is organised
 

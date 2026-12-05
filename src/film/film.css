@@ -220,7 +220,7 @@
   transform: translateY(1.2rem);
   transition: opacity .24s, transform .24s, visibility 0s .24s;
 }
-.film-caption[data-active="true"] { opacity: 1; visibility: visible; transform: none; transition: opacity .45s .26s, transform .45s .26s, visibility 0s; }
+.film-caption[data-active="true"] { opacity: 1; visibility: visible; transform: none; transition: opacity .3s .1s, transform .3s .1s, visibility 0s; }
 .film-kicker { margin: 0 0 1rem; font: 600 .72rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--film-accent); display: flex; align-items: center; gap: .7rem; }
 .film-kicker::before { content: ''; width: 1.6rem; height: 1px; background: currentColor; }
 .film-caption h2 { margin: 0; font: 560 clamp(2rem, 3.3vw, 3.5rem)/.98 var(--display); letter-spacing: -.055em; text-wrap: balance; }
@@ -387,7 +387,7 @@
 .film-stage[data-light="paper"] .film-caption > p, .film-stage[data-light="paper"] .film-kicker { transition: color .18s ease, text-shadow .18s ease; }
 .film-stage[data-light="paper"] .film-panel { transition-delay: .12s; }
 .film-stage [data-sheet-grid] { transition: opacity .5s ease; }
-.film-stage .film-copy, .film-stage .film-caption h2, .film-stage .film-hud, .film-acts button, .film-step { transition: color .45s ease, background-color .45s ease, border-color .45s ease; }
+.film-stage .film-copy, .film-stage .film-caption h2, .film-stage .film-hud, .film-acts button, .film-step { transition: color .3s ease, background-color .3s ease, border-color .3s ease; }
 .film-verify-key { fill: #1e634a !important; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) {
   .film-panel, .film-paper-shadow { transition: none; }
@@ -401,9 +401,9 @@
   background: var(--veil, #0c140f);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms cubic-bezier(.3, 0, .2, 1);
+  transition: opacity 240ms cubic-bezier(.2, 0, .2, 1);
 }
-#nav-veil[data-state="in"] { opacity: 1; transition-duration: 140ms; }
+#nav-veil[data-state="flash"] { opacity: .42; transition: none; }
 .act-rail { transition: opacity .3s ease, transform .3s ease; }
 .act-rail[data-in-film="true"] { opacity: 0; transform: translateX(.75rem); pointer-events: none; visibility: hidden; transition: opacity .3s ease, transform .3s ease, visibility 0s .3s; }
 /* Hidden captions share the hero's grid cell; only the visible layer may take pointer input. */

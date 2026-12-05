@@ -6,17 +6,17 @@
  * through here instead:
  *   - short hops (about one screen) glide in 250 to 450 ms, so adjacent film
  *     beats still morph into each other;
- *   - longer jumps cut through a brief veil tinted with the destination's own
- *     background (about 140 ms in, 220 ms out), so the visitor never watches
- *     thousands of pixels of film race past;
+ *   - longer jumps cut straight to the destination, under a light wash in the
+ *     destination's own tone that clears in about 240 ms, so the visitor never
+ *     watches thousands of pixels of film race past and never sees a blank screen;
+ *   - a target inside the lazily loaded chapters is awaited, then reached;
  *   - every new request, wheel, touch or key press interrupts the previous one;
  *   - reduced motion jumps instantly.
  */
 import { toGlobal } from './film/ascension'
 
 const GLIDE_LIMIT = 1.25 // viewports
-const VEIL_IN = 140
-const VEIL_OUT = 220
+const VEIL_OUT = 240
 
 let token = 0
 let raf = 0
@@ -112,22 +112,31 @@ export function navigateTo(y: number, target: Element | null = null) {
     return
   }
 
+  // Cut, then clear: jump first so the destination is on screen at once, under a light wash
+  // in its own tone that fades out. Nothing is ever fully covered.
   const el = veil()
   el.style.setProperty('--veil', destinationTone(target, to))
-  el.dataset.state = 'in'
-  veilTimer = window.setTimeout(() => {
+  el.dataset.state = 'flash'
+  window.scrollTo({ top: to, behavior: 'instant' })
+  raf = requestAnimationFrame(() => {
+    raf = 0
     if (mine !== token) return
-    window.scrollTo({ top: to, behavior: 'instant' })
-    // Two frames let the film and lazy chapters paint the destination under the veil.
-    raf = requestAnimationFrame(() => {
-      raf = requestAnimationFrame(() => {
-        raf = 0
-        if (mine !== token) return
-        el.dataset.state = 'out'
-        veilTimer = window.setTimeout(() => { veilTimer = 0 }, VEIL_OUT)
-      })
-    })
-  }, VEIL_IN)
+    el.dataset.state = 'out'
+    veilTimer = window.setTimeout(() => { veilTimer = 0 }, VEIL_OUT)
+  })
+}
+
+/** Calls back once an element with this id exists (up to about four seconds), unless the visitor takes over. */
+export function whenMounted(id: string, done: (el: HTMLElement) => void) {
+  const mine = ++token
+  let tries = 0
+  const look = () => {
+    if (mine !== token) return
+    const el = document.getElementById(id)
+    if (el) done(el)
+    else if (tries++ < 240) requestAnimationFrame(look)
+  }
+  look()
 }
 
 /** Navigate to an element on the landing page and record it in history. */
@@ -149,7 +158,13 @@ export function installLinkNavigation(skip: (hash: string) => boolean) {
     const hash = link.getAttribute('href') ?? ''
     if (hash.length < 2 || skip(hash)) return
     const el = document.getElementById(hash.slice(1))
-    if (!el) return
+    if (!el) {
+      // The chapter has not mounted yet (it loads as a separate chunk): wait for it, then go.
+      event.preventDefault()
+      if (window.location.hash !== hash) history.pushState(null, '', hash)
+      whenMounted(hash.slice(1), (found) => navigateTo(scrollTargetFor(found), found))
+      return
+    }
     event.preventDefault()
     navigateToElement(el, hash)
     // Keyboard activation also moves the reading position, as a native fragment link would.
