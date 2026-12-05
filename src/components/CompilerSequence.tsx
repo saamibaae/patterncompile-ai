@@ -151,10 +151,11 @@ export function CompilerSequence() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     let raf = 0
     let painted = -1
+    let nearby = false
 
     function update() {
       raf = 0
-      if (reduced.matches || !section || !plate) return
+      if (!nearby || reduced.matches || !section || !plate) return
       const { distance, top } = timelineBounds(section, plate)
       const progress = clamp(top / distance)
       if (progress === painted) return
@@ -168,7 +169,7 @@ export function CompilerSequence() {
     }
 
     function schedule() {
-      if (!raf && !reduced.matches) raf = requestAnimationFrame(update)
+      if (nearby && !raf && !reduced.matches) raf = requestAnimationFrame(update)
     }
 
     function onMotionChange() {
@@ -205,17 +206,26 @@ export function CompilerSequence() {
     }
 
     restorePosition()
-    update()
     window.addEventListener('pagehide', rememberPosition)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     window.addEventListener('pageshow', schedule)
     reduced.addEventListener('change', onMotionChange)
+    const viewport = new IntersectionObserver((entries) => {
+      nearby = entries.at(-1)?.isIntersecting === true
+      if (nearby) schedule()
+      else {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+    }, { rootMargin: '420px 0px' })
+    viewport.observe(section)
     const observer = new ResizeObserver(schedule)
     observer.observe(section)
     observer.observe(plate)
     return () => {
       cancelAnimationFrame(raf)
+      viewport.disconnect()
       observer.disconnect()
       window.removeEventListener('pagehide', rememberPosition)
       window.removeEventListener('scroll', schedule)
