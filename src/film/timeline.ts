@@ -52,5 +52,7 @@ export const T = {
   detail: [.59, .645] as const,
   sheet: [.665, .71] as const,
   hold: [.75, .79] as const,
+  measure: [.765, .805] as const,
+  holdStamp: [.806, .822] as const,
   correct: [.885, .925] as const,
 }

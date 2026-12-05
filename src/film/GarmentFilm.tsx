@@ -190,21 +190,27 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     }
 
     // Exported outlines, seamlines and the verification overlay. One tween drives every number.
-    const width = 520 + 2 * e / EXAGGERATE
+    // The verifier's caliper opens from the 520 target until it meets the exported edge,
+    // so the reading climbs, crosses the 525 limit, and only then is the job held.
+    const caliper = ramp(p, ...T.measure)
+    const measured = Math.min(e, SIDE_DEVIATION * caliper)
+    const width = 520 + 2 * measured / EXAGGERATE
     const verifyIn = ramp(p, .745, .775)
     const overLimit = width > 525.001
+    const measuring = caliper < .999 && corrected < .001
+    root.dataset.over = overLimit ? 'true' : 'false'
     for (const id of ['front', 'back'] as const) {
       const g = q(`[data-piece="${id}"]`)
       if (!g) continue
       g.querySelector('[data-seam]')?.setAttribute('d', toPath(id === 'front' ? frontSeam(e) : backSeam(e)))
       const verify = g.querySelector<SVGGElement>('[data-verify]')
       if (verify) verify.style.opacity = fmt(verifyIn)
-      g.querySelector('[data-over]')?.setAttribute('d', 'M260 280H' + fmt(260 + e) + 'V680H260ZM-260 280H' + fmt(-260 - e) + 'V680H-260Z')
+      g.querySelector('[data-over]')?.setAttribute('d', 'M260 280H' + fmt(260 + measured) + 'V680H260ZM-260 280H' + fmt(-260 - measured) + 'V680H-260Z')
     }
     const front = q('[data-piece="front"]')
     if (front) {
       const line = front.querySelector('[data-chest-line]')
-      if (line) line.setAttribute('d', 'M' + fmt(-260 - e) + ' 300H' + fmt(260 + e) + 'M' + fmt(-260 - e) + ' 284v32M' + fmt(260 + e) + ' 284v32')
+      if (line) line.setAttribute('d', 'M' + fmt(-260 - measured) + ' 300H' + fmt(260 + measured) + 'M' + fmt(-260 - measured) + ' 284v32M' + fmt(260 + measured) + ' 284v32')
       const value = front.querySelector('[data-chest-value]')
       if (value) value.textContent = Math.round(width) + ' MM'
       const stamp = (el: SVGGElement | null, t: number) => {
@@ -212,15 +218,15 @@ export function GarmentFilm({ onOpenStudio }: Props) {
         el.style.opacity = fmt(t)
         el.setAttribute('transform', 'translate(0 470) scale(' + (1.22 - .22 * t).toFixed(3) + ') translate(0 -470)')
       }
-      stamp(front.querySelector('[data-stamp="hold"]'), ramp(p, .78, .8) * (1 - ramp(corrected, .45, .5)))
+      stamp(front.querySelector('[data-stamp="hold"]'), ramp(p, ...T.holdStamp) * (1 - ramp(corrected, .45, .5)))
       stamp(front.querySelector('[data-stamp="ok"]'), ramp(corrected, .55, .75))
     }
     const set = (key: string, text: string) => root.querySelectorAll(`[data-readout="${key}"]`).forEach((el) => { el.textContent = text })
     set('export', Math.round(width) + ' mm')
     const dev = Math.round(width - 520)
     set('deviation', (dev > 0 ? '+' : '') + dev + ' mm')
-    set('status', overLimit ? 'HOLD · +' + Math.round(width - 525) + ' mm beyond 525' : 'Within tolerance · to patternmaker')
-    root.querySelectorAll('[data-readout-status]').forEach((el) => { (el as HTMLElement).dataset.status = overLimit ? 'hold' : 'ok' })
+    set('status', overLimit ? 'HOLD · +' + Math.round(width - 525) + ' mm beyond 525' : measuring ? 'Measuring…' : 'Within tolerance · to patternmaker')
+    root.querySelectorAll('[data-readout-status]').forEach((el) => { (el as HTMLElement).dataset.status = overLimit ? 'hold' : measuring ? 'measuring' : 'ok' })
     root.style.setProperty('--gauge', fmt(width))
 
     // Back technical flat slides out from behind the garment, then returns.

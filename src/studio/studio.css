@@ -74,3 +74,46 @@
 [data-theme="dark"] .release-steps li[data-stop="true"],
 [data-theme="dark"] .release-steps li[data-stop="true"]::before { color: #f19a76; border-color: #f19a76; }
 [data-theme="dark"] .sc-hold { fill: #f19a76; }
+
+/* Verification view: prepared front-piece drawing beside the check record. */
+.report-sheet:has(.sv-layout) { max-width: 62rem; }
+.sv-layout { display: grid; grid-template-columns: minmax(14rem, 23rem) 1fr; gap: clamp(1rem, 3vw, 2rem); align-items: start; margin-top: 1rem; }
+.sv-figure { margin: 0; padding: .6rem; background: #f6f1e4; border: 1px solid rgba(23, 36, 28, .18); }
+.sv-figure figcaption { margin-top: .4rem; font: 600 .66rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #5a6a5e; }
+.sv-plate { display: block; width: 100%; height: auto; }
+.sv-plate path, .sv-plate rect { vector-effect: non-scaling-stroke; }
+.sv-cut { fill: #fbf7ed; stroke: #1c2a22; stroke-width: 1.4; stroke-linejoin: round; }
+.sv-seam { fill: none; stroke: #17241c; stroke-width: .9; stroke-dasharray: 5 3.5; opacity: .55; }
+.sv-band { fill: rgba(30, 99, 74, .16); stroke: #1e634a; stroke-width: .9; stroke-dasharray: 3 2; }
+.sv-over { fill: rgba(176, 58, 24, .28); stroke: #b03a18; stroke-width: 1.5; }
+.sv-target { fill: none; stroke: #1e634a; stroke-width: 1.5; stroke-dasharray: 7 4; }
+.sv-chest { fill: none; stroke: #1e634a; stroke-width: 1.8; }
+.sv-chest-box { fill: #fbf7ed; stroke: #1e634a; stroke-width: 1.2; }
+.sv-plate[data-hold="true"] .sv-chest { stroke: #b03a18; }
+.sv-plate[data-hold="true"] .sv-chest-box { stroke: #b03a18; }
+.sv-plate text { font-family: var(--mono); letter-spacing: .08em; fill: #17241c; }
+.sv-chest-value { font-size: 32px; font-weight: 800; }
+.sv-plate[data-hold="true"] .sv-chest-value { fill: #8f2f12; }
+.sv-note { font-size: 21px; font-weight: 500; fill: #4f5d53 !important; }
+.sv-key { font-size: 23px; font-weight: 800; fill: #1e634a !important; }
+.sv-piece { font-size: 30px; font-weight: 700; }
+.sv-stamp rect { fill: rgba(251, 247, 237, .94); stroke: #1e634a; stroke-width: 2.4; }
+.sv-stamp text { fill: #1e634a; font-weight: 800; letter-spacing: .12em; }
+.sv-plate[data-hold="true"] .sv-stamp rect { stroke: #a33315; }
+.sv-plate[data-hold="true"] .sv-stamp text { fill: #a33315; }
+.sv-stamp-main { font-size: 46px; }
+.sv-plate:not([data-hold="true"]) .sv-stamp-main { font-size: 31px; }
+.sv-stamp-sub { font-size: 19px; }
+@media (max-width: 40rem) {
+  .sv-layout { grid-template-columns: 1fr; }
+  .sv-figure { max-width: 22rem; margin-inline: auto; }
+}
+
+/* Later scope: hand-placed marker sketch. */
+.marker-sketch { margin: 1.2rem 0 0; max-width: 26rem; padding: .7rem; background: #17241c; border: 1px solid rgba(230, 223, 204, .2); }
+.marker-sketch svg { display: block; width: 100%; height: auto; }
+.marker-sketch .ms-roll { fill: #1f3428; stroke: none; }
+.marker-sketch .ms-selvedge { stroke: #c9b48f; stroke-width: 1.2; stroke-dasharray: 10 6; vector-effect: non-scaling-stroke; }
+.marker-sketch .ms-label { font: 700 30px var(--mono); letter-spacing: .08em; fill: #c9b48f; }
+.marker-sketch .plate-outline { fill: #2f4a39; stroke: #e6dfcc; }
+.marker-sketch figcaption { margin-top: .5rem; font: 600 .66rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #c9d3c6; }
