@@ -6,7 +6,8 @@ const { chromium } = require('playwright')
   const pg = await b.newPage({ viewport: { width: Number(process.argv[2] || 1440), height: 900 } })
   await pg.goto((process.env.BASE_URL || 'http://localhost:4173/') + '#impact')
   await pg.waitForSelector('.marker-film .marker-plot .plate-outline')
-  await pg.evaluate(() => { const f = document.querySelector('.marker-film'); const btn = [...f.querySelectorAll('button')].find(x => x.textContent === 'Baseline'); btn.click(); f.style.transition = 'none' })
+  await pg.evaluate(() => { const f = document.querySelector('.marker-film'); const btn = [...f.querySelectorAll('button')].find(x => x.textContent === 'Baseline'); btn.click() })
+  await pg.waitForTimeout(1600) // let the eased switch to Baseline finish before driving the progress by hand
   const steps = []
   for (let i = 0; i <= 100; i++) steps.push(i / 100)
   for (let i = 99; i >= 0; i--) steps.push(i / 100)
@@ -58,5 +59,37 @@ const { chromium } = require('playwright')
   console.log(JSON.stringify(res.filter((_, i) => i % 20 === 0)))
   if (bad.length) { console.log('BAD', JSON.stringify(bad.slice(0, 8))); process.exitCode = 1 }
   await pg.screenshot({ path: '/tmp/shots/marker-end.png', clip: await pg.evaluate(() => { const r = document.querySelector('.marker-film').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height } }) }).catch(() => {})
+  await b.close()
+})()
+
+// Modes: from a half-played scroll position, "More compact" and "Baseline" ease from what is on screen
+// (no jump), and "Follow scroll" eases back to the page position.
+;(async () => {
+  const b = await chromium.launch()
+  const pg = await b.newPage({ viewport: { width: 1440, height: 900 } })
+  await pg.goto((process.env.BASE_URL || 'http://localhost:4173/') + '#impact', { waitUntil: 'networkidle' }); await pg.waitForTimeout(1200)
+  const runway = await pg.evaluate(() => { const r = document.querySelector('.marker-runway'); return { top: r.getBoundingClientRect().top + scrollY, h: r.offsetHeight, g: r.querySelector('.marker-grid').offsetHeight, pinned: getComputedStyle(r.querySelector('.marker-grid')).position === 'sticky' } })
+  const fails = []
+  if (!runway.pinned) fails.push('marker plate is not pinned at 1440x900')
+  const read = () => pg.evaluate(() => +document.querySelector('.marker-film').style.getPropertyValue('--marker-progress'))
+  const at = (t) => pg.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), Math.round(runway.top - 100 + (runway.h - runway.g) * t))
+  // Pace: count 100 px wheel-sized steps between first movement and arrival.
+  let moving = 0
+  for (let y = 0; y < runway.h; y += 100) { await pg.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), Math.round(runway.top - 100 + y)); await pg.waitForTimeout(40); const v = await read(); if (v > .02 && v < .98) moving++ }
+  if (moving < 7) fails.push('placement plays over only ' + moving + ' steps of 100 px')
+  await at(.5); await pg.waitForTimeout(300)
+  const mid = await read()
+  await pg.click('.marker-film button:has-text("More compact")')
+  const seq = []; for (let i = 0; i < 8; i++) { await pg.waitForTimeout(90); seq.push(await read()) }
+  await pg.waitForTimeout(1200); const end = await read()
+  if (Math.abs(seq[0] - mid) > .2) fails.push('compact jumped from ' + mid + ' to ' + seq[0])
+  if (seq.some((v, i) => i && v < seq[i - 1] - 1e-3)) fails.push('compact easing not monotonic')
+  if (end < .999) fails.push('compact did not settle: ' + end)
+  await pg.click('.marker-film button:has-text("Follow scroll")'); await pg.waitForTimeout(80)
+  const back0 = await read(); await pg.waitForTimeout(1200); const back = await read()
+  if (back0 < .8) fails.push('return to scroll jumped to ' + back0)
+  if (Math.abs(back - mid) > .03) fails.push('follow scroll settled at ' + back + ', page says ' + mid)
+  console.log('modes', JSON.stringify({ moving, mid, seq, end, back0, back }))
+  if (fails.length) { console.log('MODE FAIL', fails); process.exitCode = 1 }
   await b.close()
 })()

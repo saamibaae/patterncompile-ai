@@ -24,7 +24,7 @@ export const ASC_COUNT = ascRest.length
 
 /** The act under reading position u, or -1 outside the hold. */
 export function actAt(u: number) {
-  if (u <= 0.012 || u >= 0.995) return -1
+  if (u <= 0.012 || u >= 1) return -1
   if (u < 0.225) return 0
   if (u < 0.54) return 1
   const stop = ascRest.slice(2)
@@ -100,24 +100,27 @@ export function paintAscension(stage: HTMLElement, P: number) {
   set('--ev3', ramp(u, 0.175, 0.205) * (1 - ramp(u, 0.215, 0.245)))
 
   // Act III: the record unfolds, rows are stamped, flags rise, a person confirms.
-  set('--plate', ramp(u, 0.235, 0.29))
-  set('--rows', ramp(u, 0.29, 0.385))
+  set('--plate', ramp(u, 0.258, 0.31))
+  set('--rows', ramp(u, 0.31, 0.39))
   set('--flags', ramp(u, 0.385, 0.45))
   set('--confirm', ramp(u, 0.45, 0.5))
   set('--threads', ramp(u, 0.5, 0.545))
-  set('--lead', ramp(u, 0.5, 0.545) * (1 - ramp(u, 0.52, 0.575)))
+  set('--lead', ramp(u, 0.5, 0.53) * (1 - ramp(u, 0.536, 0.56)))
   // After the record, it shrinks to a ghost at the left edge while the bench passes.
-  const ghost = ramp(u, 0.52, 0.575)
+  // The record leaves first (shrinking toward its place at the left edge), then the bench fades in,
+  // so the cream record never sits over a station's text.
+  const ghost = ramp(u, 0.503, 0.55)
   set('--ghost', ghost)
   set('--thread-out', ramp(u, 0.21, 0.3) * (1 - ramp(u, 0.5, 0.545)))
 
   // Act IV: the bench pans across six stations.
-  // Each station holds for a short plateau around its resting stop, then the bench pans to the next.
+  // Each station holds briefly around its resting stop; most of the distance between stations is the pan,
+  // so a station slides in at a pace the eye can follow. The caption switches at the midpoint of the pan.
   const rest = ascRest.slice(2)
-  const bx = track(u, [[0.53, 0] as const, ...rest.flatMap((r, k) => [[r - 0.019, k] as const, [r + 0.019, k] as const]), [1, 5] as const])
+  const bx = track(u, [[0.53, 0] as const, ...rest.flatMap((r, k) => [[r - 0.011, k] as const, [r + 0.011, k] as const]), [1, 5] as const])
   set('--bx', bx)
-  stage.style.setProperty('--bench', (ramp(u, 0.52, 0.575) * (1 - ramp(u, 0.955, 0.995))).toFixed(4))
-  for (let i = 0; i < 6; i++) set('--st' + i, clamp(1 - Math.abs(bx - i) * 1.5))
+  stage.style.setProperty('--bench', (ramp(u, 0.538, 0.576) * (1 - ramp(u, 0.955, 0.995))).toFixed(4))
+  for (let i = 0; i < 6; i++) set('--st' + i, clamp(1 - Math.abs(bx - i) * 1.7))
   for (let i = 0; i < 6; i++) set('--ret' + i, ramp(bx, i - 0.35, i + 0.1))
 
   // Threads are drawn in pixels from the sheets' current positions.
@@ -149,7 +152,7 @@ export function paintAscension(stage: HTMLElement, P: number) {
     if (!el) continue
     const nx = NODE_X(k) / 100 * w
     el.setAttribute('d', 'M' + f(px) + ' ' + f(h * 0.8) + 'C' + f(px) + ' ' + f(h * 0.9) + ' ' + f(nx) + ' ' + f(h * 0.86) + ' ' + f(nx) + ' ' + f(h * 0.94))
-    el.style.strokeDashoffset = (1 - ramp(u, 0.5 + k * 0.004, 0.545 + k * 0.004)).toFixed(3)
+    el.style.strokeDashoffset = (1 - ramp(u, 0.5 + k * 0.003, 0.527 + k * 0.003)).toFixed(3)
   }
 
   if (root.dataset.act !== String(act)) root.dataset.act = String(act)

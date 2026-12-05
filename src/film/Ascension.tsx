@@ -128,16 +128,34 @@ function Drawing({ n }: { n: number }) {
     })}
   </svg>
   if (n === 3) {
-    const sizes = st014.grading.sizes, hc = st014.grading.halfChest
+    // An honest progression chart: a millimetre axis with labelled ticks, the +20 mm rule drawn from S
+    // (dashed) and the prepared table (solid). L to XL steps +25, so XL and XXL sit 5 mm off the rule.
+    const sizes = st014.grading.sizes, hc = st014.grading.halfChest, rule = st014.grading.rule
+    const x = (i: number) => 84 + i * 70
+    const y = (mm: number) => 186 - (mm - 492) * 1.6
+    const expected = hc.map((_, i) => hc[0] + i * rule)
+    const line = (vals: readonly number[]) => vals.map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v)).join('')
     return <svg {...common}>
-      {hc.map((v, i) => <g key={sizes[i]}>
-        <rect x={34 + i * 76} y={200 - (v - 440) * 1.05} width="46" height={(v - 440) * 1.05} className={i === gradingFlagIndex + 1 || i === gradingFlagIndex ? 'd-bar d-bar-flag' : 'd-bar'} />
-        <text x={57 + i * 76} y="218" className="d-txt" textAnchor="middle">{sizes[i]} {v}</text>
-      </g>)}
-      {gradingIncrements.map((inc, i) => <g key={i} transform={`translate(${34 + i * 76 + 61} 30)`}>
-        <text x="0" y="0" className={i === gradingFlagIndex ? 'd-flag' : 'd-num'} textAnchor="middle">{i === gradingFlagIndex ? '! +' + inc : '+' + inc}</text>
-      </g>)}
-      <text x="14" y="232" className="d-txt">Each size step checked against the +{st014.grading.rule} mm rule.</text>
+      <text x="14" y="14" className="d-lbl">HALF CHEST · MM</text>
+      {[500, 520, 540, 560, 580].map((t) => <g key={t}><path d={`M52 ${y(t)}H392`} className="d-grid" /><text x="46" y={y(t) + 4} className="d-tick" textAnchor="end">{t}</text></g>)}
+      <path d={line(expected)} className="d-rule" />
+      <path d={line(hc)} className="d-thread" />
+      {hc.map((v, i) => {
+        const off = v !== expected[i]
+        return <g key={sizes[i]}>
+          {off && <><circle cx={x(i)} cy={y(expected[i])} r="3.5" className="d-ghost" /><path d={`M${x(i) + 9} ${y(expected[i])}V${y(v)}M${x(i) + 6} ${y(expected[i])}h6M${x(i) + 6} ${y(v)}h6`} className="d-gap" /><text x={x(i) + 15} y={(y(expected[i]) + y(v)) / 2 + 4} className="d-gap-txt">+{v - expected[i]}</text></>}
+          <circle cx={x(i)} cy={y(v)} r={off ? 5 : 4} className={off ? 'd-dot d-dot-flag' : 'd-dot'} />
+          <text x={x(i)} y="206" className="d-txt" textAnchor="middle">{sizes[i]}</text>
+          <text x={x(i)} y="220" className="d-num" textAnchor="middle">{v}</text>
+        </g>
+      })}
+      {gradingIncrements.map((inc, i) => {
+        const flag = i === gradingFlagIndex
+        const cx = (x(i) + x(i + 1)) / 2, cy = Math.min(y(hc[i]), y(hc[i + 1])) - 14
+        return <g key={i}>{flag && <rect x={cx - 24} y={cy - 12} width="48" height="17" rx="8.5" className="d-tag" />}
+          <text x={cx} y={cy} className={flag ? 'd-flag' : 'd-step'} textAnchor="middle">{flag ? '+' + inc + ' !' : '+' + inc}</text></g>
+      })}
+      <text x="14" y="236" className="d-txt">Dashed: the +{rule} mm rule from S. L → XL is +{gradingIncrements[gradingFlagIndex]}, so XL and XXL sit 5 mm off it.</text>
     </svg>
   }
   if (n === 4) return <svg {...common}>
@@ -167,7 +185,7 @@ function Bench() {
       <p className="asc-ghost-title">CGR<br />{st014.id}<br />rev B</p>
       <ul>{['revision diff', 'sample HOLD', 'cost view', 'grading flag', 'layout check', 'pattern file'].map((t, i) => <li key={t} style={{ opacity: `var(--ret${i})` }}>{t}</li>)}</ul>
     </aside>
-    <div className="asc-track" style={{ transform: 'translateX(calc(var(--bx) * -90cqw))' }}>
+    <div className="asc-window"><div className="asc-track" style={{ transform: 'translateX(calc(var(--bx) * -90cqw))' }}>
       {stations.map((s, i) => <section key={s.code} className="asc-station" style={{ left: `calc(${i} * 90cqw)`, opacity: `var(--st${i})` }} data-station={s.code}>
         <header><span className="asc-code">{s.code}</span><h3>{s.name}</h3><span className="asc-chip">L1 · prepared illustration</span></header>
         <div className="asc-drawing"><Drawing n={i} /></div>
@@ -178,7 +196,7 @@ function Bench() {
           <div><dt>HUMAN</dt><dd>{s.humanLine}</dd></div>
         </dl>
       </section>)}
-    </div>
+    </div></div>
   </div>
 }
 

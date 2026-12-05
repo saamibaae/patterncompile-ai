@@ -1,4 +1,4 @@
-import { useId, useState, useSyncExternalStore } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import { complianceDocUrl, eventUrl, repositoryUrl, sdgUrl } from '../links'
@@ -60,10 +60,31 @@ function subscribeToMotion(onChange: () => void) {
   return () => motion.removeEventListener('change', onChange)
 }
 function hasScrollMotion() {
-  return window.matchMedia(motionQuery).matches &&
-    CSS.supports('animation-timeline: view()') &&
-    CSS.supports('animation-range: contain 4% contain 75%') &&
-    typeof CSS.registerProperty === 'function'
+  return window.matchMedia(motionQuery).matches
+}
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+const easeInOut = (t: number) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+
+/**
+ * Scroll position to marker progress. On wide screens the plate is pinned inside a runway, so the
+ * placement plays over a long, steady stretch of scroll: the baseline holds, the pieces lift into the
+ * free lane, slide as one group, then the compact placement holds for inspection. Elsewhere the plate
+ * plays while it crosses the middle of the window.
+ */
+function scrollProgress(figure: HTMLElement) {
+  const runway = figure.closest<HTMLElement>('.marker-runway')
+  const pinned = figure.closest<HTMLElement>('.marker-grid')
+  const vh = window.innerHeight
+  let t: number
+  if (runway && pinned && getComputedStyle(pinned).position === 'sticky') {
+    const top = parseFloat(getComputedStyle(pinned).top) || 0
+    const travelPx = runway.offsetHeight - pinned.offsetHeight
+    t = travelPx > 40 ? (top - runway.getBoundingClientRect().top) / travelPx : 1
+  } else {
+    const r = figure.getBoundingClientRect()
+    t = (vh * .9 - (r.top + r.height / 2)) / (vh * .55)
+  }
+  return clamp01((clamp01(t) - .14) / .7)
 }
 
 function MarkerFilm() {
@@ -71,13 +92,42 @@ function MarkerFilm() {
   const [arrangement, setArrangement] = useState<Arrangement>('scroll')
   const automatic = useSyncExternalStore(subscribeToMotion, hasScrollMotion)
   const shown = !automatic && arrangement === 'scroll' ? 'baseline' : arrangement
+  const figure = useRef<HTMLElement>(null)
+  const current = useRef(0)
+
+  // One progress value drives the drawing. Follow scroll tracks the page; the two fixed placements
+  // ease from whatever is on screen now, and returning to Follow scroll eases back to the page.
+  useEffect(() => {
+    const el = figure.current
+    if (!el) return
+    const write = (v: number) => { current.current = v; el.style.setProperty('--marker-progress', v.toFixed(4)) }
+    const targetOf = () => shown === 'compact' ? 1 : shown === 'baseline' ? 0 : scrollProgress(el)
+    let raf = 0
+    if (!automatic) { write(targetOf()); return }
+    const from = current.current
+    const start = performance.now()
+    const duration = Math.max(280, Math.abs(targetOf() - from) * (shown === 'scroll' ? 700 : 1300))
+    let tweening = true
+    const frame = (now: number) => {
+      raf = 0
+      const k = tweening ? easeInOut(clamp01((now - start) / duration)) : 1
+      if (k >= 1) tweening = false
+      write(from + (targetOf() - from) * k)
+      if (tweening) raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+    const onScroll = () => { if (shown === 'scroll' && !tweening && !raf) raf = requestAnimationFrame(frame) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
+  }, [shown, automatic])
   const options: { id: Arrangement; name: string }[] = [
     { id: 'scroll', name: 'Follow scroll' },
     { id: 'baseline', name: 'Baseline' },
     { id: 'compact', name: 'More compact' },
   ]
 
-  return <figure className="marker-film" data-arrangement={shown} data-scroll-motion={automatic}>
+  return <figure className="marker-film" ref={figure} data-arrangement={shown} data-scroll-motion={automatic}>
     <svg className="marker-plot" viewBox={'0 0 ' + (2 * OX + u(rollLen)) + ' ' + (OY + u(ROLL_W) + 34)} role="img" aria-label="Schematic on an illustrative 1000 millimetre roll: the same five pattern pieces, grain along the roll, first placed in a row, then the sleeves and rib band move into the free lane below the front and back. Occupied roll length shortens. No saving is claimed." style={{
       '--travel': -u(travel) + 'px', '--lift': u(laneY - M) + 'px',
       '--end-hi': u(markerEnds.baseline), '--end-lo': u(markerEnds.compact), '--end-run': u(travel),
@@ -133,7 +183,7 @@ export function Sustainability({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
           <p>Catch specification and drafting errors before sampling. Measure sample-room waste in a matched pilot and examine bulk-cutting layouts in a separate future study.</p>
         </header>
         <ResourcePlates />
-        <div className="marker-grid"><span className="roll-guide" aria-hidden="true" />
+        <div className="marker-runway"><div className="marker-grid"><span className="roll-guide" aria-hidden="true" />
           <div className="marker-copy">
             <p className="press-kicker">Optional downstream work</p>
             <h3>Same pieces.<br />Less occupied roll length.</h3>
@@ -141,7 +191,7 @@ export function Sustainability({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
             <a className="press-link" href={sdgUrl}>UN Target 12.5 <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>
           <MarkerFilm />
-        </div>
+        </div></div>
         <dl className="impact-reads">
           <div><dt>Sample acceptance</dt><dd>First-pass acceptance and physical revisions.</dd></div>
           <div><dt>Expert effort</dt><dd>Active minutes and attributable corrections.</dd></div>
