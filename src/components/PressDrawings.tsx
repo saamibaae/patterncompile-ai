@@ -111,7 +111,16 @@ export function PremierePlate({ closing = false }: { closing?: boolean }) {
         <text className="plate-label" x="549" y="290" textAnchor="end">01 / FRONT</text>
         <text className="plate-label muted" x="34" y="414">FINISHED CHEST WIDTH · MEASURED FLAT</text>
         <text className="plate-label muted" x="566" y="414" textAnchor="end">SCHEMATIC</text>
+        <g className="mobile-plate-pins">
+          <text x="549" y="48" textAnchor="end">04</text>
+          <text x="549" y="150" textAnchor="end">03</text>
+          <text x="549" y="285" textAnchor="end">01</text>
+        </g>
       </svg>
+      <figcaption className="mobile-plate-key">
+        <strong>520 mm finished chest</strong>
+        <span>01 Front · 03 Sleeve · 04 Rib neck</span>
+      </figcaption>
       {!closing && <div className="family-strip" aria-label="Initial garment and expansion concepts">
         {(Object.keys(familyDrawings) as Family[]).map((family) =>
           <div key={family}><SmallFlat family={family} /><span>{familyDrawings[family].label}</span></div>,

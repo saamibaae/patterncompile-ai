@@ -1,5 +1,6 @@
+import { useId } from 'react'
 import type { CSSProperties } from 'react'
-import { ArrowUpRight, ArrowDownRight } from 'lucide-react'
+import { ArrowUpRight, ArrowDownRight, ArrowRight } from 'lucide-react'
 import { complianceDocUrl, eventUrl, repositoryUrl, sdgUrl } from '../links'
 import { PieceInk, PremierePlate } from './PressDrawings'
 import type { Piece } from './PressDrawings'
@@ -13,10 +14,17 @@ const markerPositions: { piece: Piece; from: number; to: number; y: number }[] =
 ]
 
 function Marker({ compact }: { compact?: boolean }) {
+  const hatch = useId()
   return <figure className={compact ? 'fabric-marker compact-marker' : 'fabric-marker'}>
     <figcaption>{compact ? 'B / More compact arrangement' : 'A / Baseline arrangement'}</figcaption>
-    <svg viewBox="0 0 722 218" role="img" aria-label={(compact ? 'The same five pieces grouped closer along the roll.' : 'Five pieces spread along the fabric roll.') + ' Fixed grain direction and visible gaps between pieces.'}>
+    <svg className="marker-plot" viewBox="0 11 722 190" role="img" aria-label={(compact ? 'The same five pieces grouped closer along the roll.' : 'Five pieces spread along the fabric roll.') + ' Fixed grain direction and visible gaps between pieces.'}>
+      <defs>
+        <pattern id={hatch} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <path className="marker-hatch" d="M0 0V8" />
+        </pattern>
+      </defs>
       <path className="marker-roll" d="M21 21H700V191H21Z" />
+      {compact && <rect className="marker-remainder" x="428" y="21" width="271" height="170" fill={'url(#' + hatch + ')'} />}
       <path className="plate-guide" d="M21 185H700m-678-160h676M21 105H700" />
       {markerPositions.map(({ piece, from, to, y }, index) =>
         <g key={index} transform={'translate(' + (compact ? to : from) + ' ' + y + ')'}>
@@ -24,10 +32,11 @@ function Marker({ compact }: { compact?: boolean }) {
         </g>,
       )}
       <path className={compact ? "marker-end marker-piece" : "marker-end"} style={{ '--entry-x': '271px' } as CSSProperties} d={compact ? 'M428 21v170' : 'M699 21v170'} />
-      <path className="plate-accent" d="M26 204h62l-7-4m7 4-7 4" />
-      <text x="98" y="208" className="plate-label">ROLL LENGTH</text>
-      <text x="700" y="208" textAnchor="end" className="plate-label muted">SAME WIDTH / GRAIN / PIECES</text>
     </svg>
+    <div className="marker-key">
+      <span><ArrowRight size={15} aria-hidden="true" /> Roll length</span>
+      {compact ? <span><i aria-hidden="true" /> Unoccupied roll</span> : <span>Same width and grain</span>}
+    </div>
   </figure>
 }
 

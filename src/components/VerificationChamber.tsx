@@ -12,17 +12,25 @@ const cases = [
 
 function WidthRuler({ accepted }: { accepted: boolean }) {
   const ticks = ['510', '515', '520', '525', '530', '535']
-  return <svg className="review-ruler" viewBox="0 0 580 112" role="img" aria-label={accepted ? 'Prepared width 520 millimeters, within the 515 to 525 millimeter tolerance interval.' : 'Prepared width 530 millimeters, 5 millimeters above the 515 to 525 millimeter tolerance interval.'}>
-    <rect x="140" y="43" width="200" height="21" className="ruler-tolerance" />
-    <path d="M40 54H540" className="plate-guide" />
-    {ticks.map((tick, index) => <g key={tick} transform={'translate(' + (40 + index * 100) + ' 0)'}>
-      <path d="M0 47v14" className="plate-guide" />
-      <text x="0" y="88" textAnchor="middle" className="plate-label">{tick}</text>
-    </g>)}
-    <path d={accepted ? 'M240 28V68' : 'M440 28V68'} className="ruler-actual" />
-    <text x={accepted ? 240 : 440} y="20" textAnchor="middle" className="plate-label ruler-reading">EXPORT</text>
-    <text x="540" y="107" textAnchor="end" className="plate-label muted">MM</text>
-  </svg>
+  const exportWidth = accepted ? chestReview.target : chestReview.measured
+
+  return <div className="width-ruler">
+    <svg className="review-ruler" viewBox="0 0 580 112" role="img" aria-label={accepted ? 'Prepared width 520 millimeters, within the 515 to 525 millimeter tolerance interval.' : 'Prepared width 530 millimeters, 5 millimeters above the 515 to 525 millimeter tolerance interval.'}>
+      <rect x="140" y="43" width="200" height="21" className="ruler-tolerance" />
+      <path d="M40 54H540" className="plate-guide" />
+      {ticks.map((tick, index) => <g key={tick} transform={'translate(' + (40 + index * 100) + ' 0)'}>
+        <path d="M0 47v14" className="plate-guide" />
+        <text x="0" y="88" textAnchor="middle" className="plate-label">{tick}</text>
+      </g>)}
+      <path d={accepted ? 'M240 28V68' : 'M440 28V68'} className="ruler-actual" />
+      <text x={accepted ? 240 : 440} y="20" textAnchor="middle" className="plate-label ruler-reading">EXPORT</text>
+      <text x="540" y="107" textAnchor="end" className="plate-label muted">MM</text>
+    </svg>
+    <div className="mobile-review-key" aria-hidden="true">
+      <span>Allowed <strong>{chestReview.interval}</strong></span>
+      <span>Export <strong>{exportWidth}</strong></span>
+    </div>
+  </div>
 }
 
 export function VerificationChamber({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
@@ -61,7 +69,7 @@ export function VerificationChamber({ onOpenStudio }: { onOpenStudio: OpenStudio
               </g>}
             </svg>
             {!missing && <WidthRuler accepted={accepted} />}
-            <figcaption>Finished chest width measured flat. Drawing is schematic.</figcaption>
+            <figcaption>{missing ? 'Front technical flat supplied. Back view missing.' : 'Finished chest width measured flat. Drawing is schematic.'}</figcaption>
           </figure>
           <div className="inspection-report">
             <p className="press-kicker">Prepared digital disposition</p>
