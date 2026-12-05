@@ -19,7 +19,7 @@ export function VerifyPlate({ flagged }: { flagged: boolean }) {
       <path className="sv-cut" d={toPath(frontCut(e))} />
       <path className="sv-seam" d={toPath(frontSeam(e))} />
       <path className="sv-band" d="M250 280h20v400h-20zM-250 280h-20v400h20z" />
-      {flagged && <path className="sv-over" d={'M260 280H' + (260 + e) + 'V680H260ZM-260 280H' + (-260 - e) + 'V680H-260Z'} />}
+      {flagged && <path className="sv-over" d={'M260 280H' + (260 + e) + 'V690H260ZM-260 280H' + (-260 - e) + 'V690H-260Z'} />}
       <path className="sv-target" d={toPath(frontSeam())} />
       <path className="sv-chest" d={'M' + (-260 - e) + ' 300H' + (260 + e) + 'M' + (-260 - e) + ' 284v32M' + (260 + e) + ' 284v32'} />
       <rect className="sv-chest-box" x="-86" y="276" width="172" height="48" rx="3" />

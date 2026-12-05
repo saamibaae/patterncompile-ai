@@ -48,27 +48,70 @@
   .eco-mark-value { font-size: 26px; }
 }
 
-/* Finale: the open stitch closes */
-.chain { margin-top: clamp(2rem, 5vw, 3.6rem); padding-top: 1.6rem; border-top: 1px solid var(--press-rule); }
-.chain svg { display: block; width: 100%; height: auto; overflow: visible; }
-.chain-line { stroke: #efab7b; stroke-opacity: .22; stroke-width: 1; }
-.chain-stitch { stroke: #efab7b; stroke-width: 3.2; stroke-linecap: round; fill: none; }
-.chain-gap { opacity: 0; transition: opacity .35s ease; }
-.chain[data-closed="true"] .chain-gap { opacity: 1; }
-.chain-knot { fill: var(--forest-1); stroke: #efab7b; stroke-width: 2.4; }
-.chain-n { font: 700 12px var(--mono); fill: #efab7b; }
-.chain-seal { opacity: 0; transform-box: fill-box; transition: opacity .5s ease 1s; }
-.chain-seal circle { fill: rgba(12, 20, 15, .92); stroke: #efab7b; stroke-width: 2; }
-.chain-seal .chain-seal-in { fill: none; stroke-width: 1; stroke-dasharray: 3 3; }
-.chain-seal text { font: 700 15px var(--mono); fill: #ece3cd; letter-spacing: .08em; }
-.chain-seal .chain-seal-sm { font-size: 8.5px; fill: #cfc7b2; letter-spacing: .04em; }
-.chain[data-closed="true"] .chain-seal { opacity: 1; }
-.chain ol { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
-.chain li { display: grid; gap: .25rem; padding-top: .7rem; border-top: 1px solid var(--press-rule); }
-.chain li b { font: 650 .84rem/1.3 var(--mono); letter-spacing: .04em; color: var(--press-ivory); }
-.chain li span { color: var(--press-muted); font-size: .9rem; line-height: 1.5; }
-.chain-hash { margin: 1.2rem 0 0; font: 600 .8rem/1.5 var(--mono); color: #cfc7b2; }
-.chain-hash i { font-style: normal; color: var(--press-muted); }
+/* Finale: the open stitch closes. One knot per decision, aligned to its own column; the thread
+   after the HOLD stitches in only once the recheck is shown, then the record seal appears. */
+.chain { --knot: 30px; --gap: clamp(.8rem, 1.6vw, 1.4rem); margin-top: clamp(2rem, 5vw, 3.6rem); padding-top: 1.6rem; border-top: 1px solid var(--press-rule); }
+.chain-head { max-width: 68ch; }
+.chain-head h3 { margin: .45rem 0 .6rem; font: 610 clamp(1.4rem, 2.6vw, 2.1rem)/1.12 var(--display); letter-spacing: -.035em; color: var(--press-ivory); }
+.chain-head p:not(.press-kicker) { margin: 0; color: var(--press-muted); line-height: 1.6; }
+.chain-head b { color: var(--press-ivory); font-weight: 650; }
+.chain-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap); align-items: start; margin-top: 1.6rem; }
+.chain-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+.chain-steps li { position: relative; display: grid; align-content: start; gap: .4rem; }
+/* Thread segment from this knot's centre to the next knot's centre (the last one runs into the seal). */
+.chain-steps li::before { content: ""; position: absolute; top: calc(var(--knot) / 2 - 1.5px); left: calc(var(--knot) / 2); width: calc(100% + var(--gap)); height: 3px; border-radius: 2px; background: #efab7b; transform-origin: left center; z-index: 0; }
+.chain-steps li:last-child::before { width: calc(100% + var(--gap) + 10px); }
+.chain-steps li:nth-child(n+3)::before { transform: scaleX(0); transition: transform .45s cubic-bezier(.5,0,.3,1); transition-delay: calc((var(--k) - 2) * .5s + .2s); }
+.chain[data-closed="true"] .chain-steps li::before { transform: none; }
+.chain-knot { position: relative; z-index: 1; display: grid; place-items: center; width: var(--knot); height: var(--knot); border-radius: 50%; background: var(--forest-1, #13231a); border: 2.4px solid #efab7b; font: 700 .8rem var(--mono); color: #efab7b; }
+.chain-steps li[data-hold] .chain-knot { border-color: #ff7a66; color: #ffb3a6; background: #3a1d18; }
+.chain-steps li:nth-child(n+4) .chain-knot { opacity: .35; transition: opacity .3s ease; transition-delay: calc((var(--k) - 2) * .5s + .2s); }
+.chain[data-closed="true"] .chain-steps li .chain-knot { opacity: 1; }
+.chain-steps b { font: 650 .84rem/1.3 var(--mono); letter-spacing: .03em; color: var(--press-ivory); }
+.chain-text { color: var(--press-muted); font-size: .9rem; line-height: 1.5; }
+.chain-chip { justify-self: start; padding: .16rem .45rem; border: 1px solid #ff9a85; color: #ffb8a8; font: 650 .7rem/1.4 var(--mono); letter-spacing: .04em; }
+.chain-chip-ok { border-color: #8fd4ad; color: #a8e3c2; }
+.chain-seal { margin: 0; width: clamp(108px, 10vw, 132px); display: grid; justify-items: center; gap: .35rem; opacity: 0; transform: scale(.92); transition: opacity .5s ease 1.9s, transform .5s ease 1.9s; }
+.chain[data-closed="true"] .chain-seal { opacity: 1; transform: none; }
+.chain-seal svg { display: block; width: 100%; height: auto; }
+.chain-seal-out { fill: rgba(12, 20, 15, .94); stroke: #efab7b; stroke-width: 2.4; }
+.chain-seal-in { fill: none; stroke: #efab7b; stroke-width: 1; stroke-dasharray: 3 3; }
+.chain-seal-big { font: 700 22px var(--mono); fill: #ece3cd; letter-spacing: .1em; }
+.chain-seal-sm { font: 650 11px var(--mono); fill: #d8cfb9; letter-spacing: .08em; }
+.chain-seal figcaption { font: 600 .68rem var(--mono); color: var(--press-muted); letter-spacing: .05em; text-transform: uppercase; }
+.chain-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.2rem, 3vw, 2.6rem); margin-top: 1.8rem; padding-top: 1.3rem; border-top: 1px dashed var(--press-rule); }
+.chain-id { margin: 0; display: grid; gap: 1rem; }
+.chain-id div { display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; align-items: baseline; }
+.chain-id dt { font: 600 .72rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--press-muted); }
+.chain-id dd { margin: 0; font: 700 1rem var(--mono); color: #efab7b; letter-spacing: .04em; }
+.chain-id span { grid-column: 1 / -1; color: var(--press-muted); font-size: .88rem; line-height: 1.5; }
+.chain-gates-title { margin: 0 0 .7rem; font: 650 .84rem/1.4 var(--mono); color: var(--press-ivory); }
+.chain-gates ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--press-rule); }
+.chain-gates li { display: grid; gap: .2rem; align-content: start; padding: .7rem .75rem; border-left: 1px solid var(--press-rule); }
+.chain-gates li:first-child { border-left: 0; }
+.chain-gates b { font: 650 .74rem/1.3 var(--mono); letter-spacing: .03em; color: var(--press-muted); text-transform: uppercase; }
+.chain-gates span { font-weight: 650; color: var(--press-ivory); font-size: .92rem; }
+.chain-gates i { font-style: normal; color: var(--press-muted); font-size: .8rem; }
+.chain-gates li[data-gate="0"] span { color: #a8e3c2; }
+.chain-gates li[data-gate="1"] span { color: #efab7b; }
+@media (max-width: 64rem) {
+  .chain-foot { grid-template-columns: 1fr; }
+}
+@media (max-width: 52rem) {
+  .chain-row { grid-template-columns: 1fr; }
+  .chain-steps { grid-template-columns: 1fr; gap: 1.1rem; }
+  .chain-steps li { grid-template-columns: var(--knot) minmax(0, 1fr); column-gap: .9rem; }
+  .chain-steps li > :not(.chain-knot) { grid-column: 2; }
+  .chain-steps li .chain-knot { grid-row: 1 / span 3; }
+  .chain-steps li::before { top: calc(var(--knot) / 2); left: calc(var(--knot) / 2 - 1.5px); width: 3px; height: calc(100% + 1.1rem); transform-origin: center top; }
+  .chain-steps li:last-child::before { width: 3px; height: calc(100% + 1.1rem + var(--gap) + 10px); }
+  .chain-steps li:nth-child(n+3)::before { transform: scaleY(0); }
+  .chain-seal { justify-self: start; }
+  .chain-gates ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chain-gates li:nth-child(3) { border-left: 0; }
+  .chain-gates li:nth-child(n+3) { border-top: 1px solid var(--press-rule); }
+}
+@media (prefers-reduced-motion: reduce) { .chain-steps li::before, .chain-knot, .chain-seal { transition: none !important; } }
 .honesty { margin: 1.6rem 0 0; padding: .9rem 1.1rem; border: 1px solid #efab7b; max-width: 76ch; line-height: 1.55; color: var(--press-ivory); }
 .honesty b { color: #efab7b; font-weight: 650; }
 @media (max-width: 52rem) { .chain ol { grid-template-columns: 1fr; } }

@@ -58,4 +58,6 @@ export const T = {
   measure: [.765, .805] as const,
   holdStamp: [.806, .822] as const,
   correct: [.885, .925] as const,
+  // The verifier re-reads the corrected export; only a passing recheck clears the HOLD.
+  recheck: [.93, .962] as const,
 }

@@ -7,9 +7,9 @@ const seam = { front: toPath(frontSeam()), back: toPath(backSeam()), sleeve: sle
 
 /** Size of each cut piece in millimetres: [left, top, width, height]. */
 export const cutBox: Record<CutPiece, readonly [number, number, number, number]> = {
-  front: [-270, -4, 540, 709],
-  back: [-270, -4, 540, 709],
-  sleeve: [-196, 0, 392, 236],
+  front: [-270, -4, 540, 719],
+  back: [-270, -4, 540, 719],
+  sleeve: [-196, 0, 392, 240],
   band: [-190, -26, 380, 52],
 }
 
