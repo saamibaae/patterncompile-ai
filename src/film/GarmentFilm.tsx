@@ -201,6 +201,8 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const overLimit = shown > 525
     const measuring = caliper < .999 && corrected < .001
     root.dataset.over = overLimit ? 'true' : 'false'
+    // Once the HOLD stamp lands, the job is locked: the over band hatches and release closes.
+    root.dataset.held = overLimit && ramp(p, ...T.holdStamp) > .6 ? 'true' : 'false'
     for (const id of ['front', 'back'] as const) {
       const g = q(`[data-piece="${id}"]`)
       if (!g) continue
@@ -210,7 +212,8 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       // The grainline steps aside so it never strikes through the verifier's labels.
       const grain = g.querySelector<SVGPathElement>('[data-grain]')
       if (grain) grain.style.opacity = fmt(1 - verifyIn)
-      g.querySelector('[data-over]')?.setAttribute('d', 'M260 280H' + fmt(260 + measured) + 'V680H260ZM-260 280H' + fmt(-260 - measured) + 'V680H-260Z')
+      const overPath = 'M260 280H' + fmt(260 + measured) + 'V680H260ZM-260 280H' + fmt(-260 - measured) + 'V680H-260Z'
+      g.querySelectorAll('[data-over]').forEach((el) => el.setAttribute('d', overPath))
     }
     const front = q('[data-piece="front"]')
     if (front) {
@@ -230,6 +233,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     set('export', shown + ' mm')
     const dev = shown - 520
     set('deviation', (dev > 0 ? '+' : '') + dev + ' mm')
+    set('release', overLimit ? 'Blocked by HOLD' : measuring ? 'Awaiting check' : 'Open')
     set('status', overLimit ? 'HOLD · +' + (shown - 525) + ' mm beyond 525' : measuring ? 'Measuring…' : 'Within tolerance · to patternmaker')
     root.querySelectorAll('[data-readout-status]').forEach((el) => { (el as HTMLElement).dataset.status = overLimit ? 'hold' : measuring ? 'measuring' : 'ok' })
     root.style.setProperty('--gauge', fmt(width))
@@ -673,10 +677,17 @@ function PieceDetail({ piece, fontSize, tall }: { piece: PieceSpec; fontSize: nu
 }
 
 function Verification({ fontSize, piece }: { fontSize: number; piece: 'front' | 'back' }) {
+  const hatch = useId().replace(/:/g, '') + 'hatch'
   const seam = toPath(piece === 'front' ? frontSeam() : backSeam())
   return <g data-verify style={{ opacity: 0 }} className="film-verify" transform="translate(0 -340)">
     <path d="M250 280h20v400h-20zM-250 280h-20v400h20z" className="film-tolerance" />
+    <defs>
+      <pattern id={hatch} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <path d="M0 0V9" stroke="#b03a18" strokeWidth="3.2" />
+      </pattern>
+    </defs>
     <path data-over className="film-over" />
+    <path data-over className="film-over-hatch" fill={'url(#' + hatch + ')'} />
     <path d={seam} className="film-target" />
     {piece === 'front' && <>
       <path data-chest-line className="film-chest" />
@@ -751,5 +762,15 @@ function Gauge() {
       <div><dt>Deviation</dt><dd data-readout="deviation">{chestReview.deviation}</dd></div>
       <div data-readout-status data-status="hold"><dt>Status</dt><dd data-readout="status">HOLD · +5 mm beyond 525</dd></div>
     </dl>
+    {/* The release path. A HOLD locks it; only the corrected export opens it. Illustration only. */}
+    <div className="film-release" data-readout-status data-status="hold">
+      <svg viewBox="0 0 16 16" aria-hidden="true" className="film-release-icon">
+        <path className="film-release-shackle" d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" />
+        <rect x="3" y="7" width="10" height="7.5" rx="1.2" />
+      </svg>
+      <span className="film-release-to">Release · to patternmaker</span>
+      <span className="film-release-state" data-readout="release">Blocked by HOLD</span>
+      <span className="film-release-status" data-readout="status">HOLD · +5 mm beyond 525</span>
+    </div>
   </div>
 }
