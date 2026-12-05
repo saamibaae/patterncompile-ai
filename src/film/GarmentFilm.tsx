@@ -134,8 +134,12 @@ export function GarmentFilm({ onOpenStudio }: Props) {
 
     const ex = track(p, T.explode)
     const rig = q('[data-rig]')
-    if (rig) rig.style.transform = ex > .001 ? 'rotateX(' + fmt(52 * ex) + 'deg) rotateZ(' + fmt(-20 * ex) + 'deg)' : ''
+    // Short landscape windows: the tilted, exploded rig outgrows the frame, so it shrinks a little.
+    const rigScale = L.name === 'wide' ? 1 - clamp((760 - window.innerHeight) / 150) * .3 * ex : 1
+    if (rig) rig.style.transform = ex > .001 ? 'scale(' + rigScale.toFixed(4) + ') rotateX(' + fmt(52 * ex) + 'deg) rotateZ(' + fmt(-20 * ex) + 'deg)' : ''
     root.style.setProperty('--p', p.toFixed(4))
+    // Far layer: drifts at a slower rate than the drawing and grows less during the dolly, for depth.
+    root.style.setProperty('--depth', fmt(track(p, [[.37, 0], [.47, 1], [.5, 1], [.565, 0]])))
     root.dataset.light = p >= T.lightSwitch ? 'paper' : 'dark'
 
     const G = garmentPose(p, L)
@@ -163,8 +167,8 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const f = ramp(p, fa, fb)
       const lift = Math.sin(Math.PI * f)
       const [edx, edy, ez] = piece.explode
-      const ax = (piece.mirror ? -piece.clothAnchor[0] : piece.clothAnchor[0]) + edx * ex * (L.name === 'tall' ? .5 : 1)
-      const ay = piece.clothAnchor[1] + edy * ex * (L.name === 'tall' ? .7 : 1)
+      const ax = (piece.mirror ? -piece.clothAnchor[0] : piece.clothAnchor[0]) + edx * ex * (L.name === 'tall' ? .42 : .8)
+      const ay = piece.clothAnchor[1] + edy * ex * (L.name === 'tall' ? .7 : .78)
       const [wx, wy] = toWorld(G, ax, ay)
       const target = L.table[piece.id]
       const x = mix(wx, target.x, f) + piece.arc[0] * lift
@@ -417,6 +421,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
         <div className="film-stage" ref={stage} data-beat={beat}>
           <div className="film-room" aria-hidden="true">
             <div className="film-lamp" />
+            <div className="film-depth" />
             <div className="film-paper" />
           </div>
 
