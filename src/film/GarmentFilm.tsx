@@ -421,15 +421,26 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     let raf = 0
     let last = -1
     let near = true
+    // The film eases toward the scroll position instead of jumping with it, so a mouse wheel's
+    // coarse steps glide at the display's frame rate. Same frames, same order; large jumps
+    // (deep links, first paint) still land at once.
+    let shown = -1
+    let prevT = 0
     const measure = () => {
       raf = 0
       if (!near) return
       const rect = el.getBoundingClientRect()
       const span = Math.max(1, el.offsetHeight - st.offsetHeight)
-      const p = clamp(-rect.top / span)
-      if (Math.abs(p - last) < 1e-5) return
-      last = p
-      paint(p)
+      const target = clamp(-rect.top / span)
+      const now = performance.now()
+      const dt = prevT ? Math.min(64, now - prevT) : 16
+      prevT = now
+      if (shown < 0 || Math.abs(target - shown) > .06) shown = target
+      else shown += (target - shown) * (1 - Math.exp(-dt / 80))
+      if (Math.abs(target - shown) < 2e-5) shown = target
+      if (Math.abs(shown - last) >= 1e-5) { last = shown; paint(shown) }
+      if (shown !== target) raf = requestAnimationFrame(measure)
+      else prevT = 0
     }
     const schedule = () => { if (!raf) raf = requestAnimationFrame(measure) }
     const io = new IntersectionObserver(([entry]) => {
