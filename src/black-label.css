@@ -553,7 +553,6 @@
   border: 1px solid #7b9c89;
   background: #12271d;
 }
-.marker-film[data-arrangement="compact"] { --marker-progress: 1; }
 .marker-film .marker-plot { display: block; width: 100%; height: auto; }
 /* Staged, collision-free choreography (see Sustainability.tsx): lift first, then slide.
    The occupied end follows the rightmost piece, so the cut edge never crosses a piece. */
@@ -579,24 +578,15 @@
   transform-origin: left center;
   transform: scaleX(calc(var(--mk-end) / var(--end-hi)));
 }
-@media (prefers-reduced-motion: no-preference) {
-  .marker-film:not([data-arrangement="scroll"]) { transition: --marker-progress 1.2s cubic-bezier(.45,0,.25,1); }
-}
 .marker-film[data-scroll-motion="false"] .marker-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .marker-controls { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: .65rem; border-top: 1px solid var(--press-rule); }
 .marker-film .marker-key { font-family: var(--sans); padding-inline: .45rem; }
-@supports (animation-timeline: view()) and (animation-range: contain 4% contain 75%) {
-  @media (prefers-reduced-motion: no-preference) {
-    .marker-film[data-arrangement="scroll"] {
-      animation: advance-marker cubic-bezier(.33,0,.56,1) both;
-      view-timeline: --marker-roll block;
-      view-timeline-inset: var(--press-top) 4%;
-      animation-timeline: --marker-roll;
-      animation-range: contain 4% contain 75%;
-    }
-  }
+/* Wide screens: the marker plate is pinned while a long stretch of scroll plays the placement
+   (src/components/Sustainability.tsx reads the runway). Phones and reduced motion keep the plain flow. */
+@media (min-width: 64rem) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .marker-runway::after { content: ""; display: block; height: 150vh; }
+  .marker-runway > .marker-grid { position: sticky; top: calc(var(--press-top, 4.5rem) + 1.5rem); }
 }
-@keyframes advance-marker { to { --marker-progress: 1; } }
 @keyframes align-market-type { from { transform: translateY(6px); } }
 
 

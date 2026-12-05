@@ -134,7 +134,7 @@ export const draftDetail = {
   },
   sleeve: {
     notches: 'M0 0v12M-112 64l9 7M108 60l-9 7M118 68l-9 7',
-    grain: 'M0 52V198M-7 64 0 52 7 64M-7 186 0 198 7 186',
+    grain: 'M0 36V128M-7 48 0 36 7 48M-7 116 0 128 7 116', // ends above the piece label, never through it
   },
   band: {
     notches: 'M-95-26v10M0-26v10M95-26v10',

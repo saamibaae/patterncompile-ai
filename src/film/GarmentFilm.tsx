@@ -10,7 +10,7 @@ import { layouts, tallQuery, type FilmLayout, type PieceId, type Pose } from './
 import { navigateTo } from '../nav'
 import { beatAt, beatRest, beats, clamp, mix, ramp, T, track, trackVec } from './timeline'
 import { AscensionOverlay } from './Ascension'
-import { ascCaptions, ascRest, ASC_COUNT, paintAscension, stations, toFilm, toGlobal, uToGlobal } from './ascension'
+import { ascCaptions, ascRest, ASC_COUNT, P_AT, paintAscension, stations, toFilm, toGlobal, uToGlobal } from './ascension'
 import { st014 } from '../content/prepared'
 
 /** Visual exaggeration of the +5 mm per-side export deviation, labelled on screen. */
@@ -305,6 +305,10 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       if (holdEl) {
         const k = hs < .65 ? mix(1.9, .93, hs / .65) : mix(.93, 1, (hs - .65) / .35)
         holdEl.style.opacity = fmt(Math.min(1, hs * 2.5) * (1 - ramp(recheck, .85, .95)))
+        // State A names the failure; once a correction is on the table the stamp says the HOLD is waiting on the recheck.
+        const sub = holdEl.querySelector('[data-stamp-sub]')
+        const subText = recheck > .001 ? 'RECHECK RUNNING' : corrected > .02 ? 'RECHECK PENDING' : '+5 MM OVER LIMIT'
+        if (sub && sub.textContent !== subText) sub.textContent = subText
         holdEl.setAttribute('transform', 'translate(0 470) scale(' + k.toFixed(3) + ') translate(0 -470)')
         const ink = holdEl.querySelector<SVGRectElement>('[data-stamp-ink]')
         if (ink) {
@@ -345,7 +349,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const dev = reading - 520
     set('deviation', rechecking ? '…' : (dev > 0 ? '+' : '') + dev + ' mm')
     set('release', overLimit || correcting ? 'Blocked by HOLD' : rechecking ? 'Awaiting recheck' : measuring ? 'Awaiting check' : 'Open for review')
-    set('status', correcting ? 'HOLD · correction under review' : overLimit ? 'HOLD · +' + (shown - 525) + ' mm beyond 525' : rechecking ? 'Rechecking the corrected export…' : measuring ? 'Measuring…' : 'Recheck passed · HOLD cleared')
+    set('status', correcting ? 'HOLD · corrected to 520, recheck pending' : overLimit ? 'HOLD · +' + (shown - 525) + ' mm beyond 525' : rechecking ? 'HOLD · independent recheck running' : measuring ? 'Measuring…' : 'Recheck passed · HOLD cleared')
     root.querySelectorAll('[data-readout-status]').forEach((el) => { (el as HTMLElement).dataset.status = overLimit || correcting ? 'hold' : measuring || rechecking ? 'measuring' : 'ok' })
     root.style.setProperty('--gauge', fmt(correcting ? st014.exportChest : rechecking ? mix(st014.exportChest, width, recheck / .85) : width))
 
@@ -407,7 +411,10 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     if (grid) grid.style.opacity = String(lit)
 
     if (p > .03 && root.dataset.intro) delete root.dataset.intro
-    const next = beatAt(p)
+    // After the six stations the film resumes at the stitched tee; that moment already belongs to
+    // the flats that follow, so the garment caption (shown before the stations) is not repeated.
+    const at = beatAt(p)
+    const next = at === 1 && p > P_AT + 1e-6 ? 2 : at
     if (next !== beatRef.current) {
       beatRef.current = next
       setBeat(next)
@@ -904,7 +911,7 @@ function Verification({ fontSize, piece }: { fontSize: number; piece: 'front' | 
           <rect data-stamp-ink x={-fontSize * 6.4} y={470 - fontSize * 2.2} width={fontSize * 12.8} height={fontSize * 3.9} rx="3" className="film-stamp-ink" />
           <rect x={-fontSize * 6.4} y={470 - fontSize * 2.2} width={fontSize * 12.8} height={fontSize * 3.9} rx="3" />
           <text x="0" y={470 + fontSize * .1} textAnchor="middle" style={{ fontSize: fontSize * 2 }}>HOLD</text>
-          <text x="0" y={470 + fontSize * 1.25} textAnchor="middle" style={{ fontSize: fontSize * .72 }}>+5 MM OVER LIMIT</text>
+          <text data-stamp-sub x="0" y={470 + fontSize * 1.25} textAnchor="middle" style={{ fontSize: fontSize * .72 }}>+5 MM OVER LIMIT</text>
         </g>
       </g>
       <g data-stamp="ok" className="film-stamp film-stamp-ok" style={{ opacity: 0 }}>
