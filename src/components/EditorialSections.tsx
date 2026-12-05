@@ -1,6 +1,5 @@
 import { ArrowUpRight, RotateCcw } from 'lucide-react'
-import { CompilerSequence } from './CompilerSequence'
-import type { OpenStudio } from './CompilerSequence'
+import type { OpenStudio } from '../types'
 import { ComponentGallery } from './ComponentGallery'
 import { EvidenceRegister, industryCaseUrl, tradeSourceUrl } from './EvidenceRegister'
 import { PieceInk, SmallFlat } from './PressDrawings'
@@ -133,7 +132,6 @@ function BusinessChapter() {
 
 export function EditorialSections({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
   return <>
-    <CompilerSequence />
     <VerificationChamber onOpenStudio={onOpenStudio} />
     <SampleRoom />
     <ComponentGallery />

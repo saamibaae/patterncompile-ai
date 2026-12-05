@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight, CircleCheck, CircleHelp, OctagonAlert } from 'lucide-react'
 import { chestReview, reviewCases } from '../examples'
-import type { OpenStudio } from './CompilerSequence'
+import type { OpenStudio } from '../types'
 import { FlatInk, PieceInk } from './PressDrawings'
 
 const cases = [
@@ -41,7 +41,7 @@ export function VerificationChamber({ onOpenStudio }: { onOpenStudio: OpenStudio
   const accepted = review.id === 'crew'
   const Icon = review.icon
 
-  return <section id="review" className="press-section inspection-section" aria-labelledby="verification-title">
+  return <section id="review-conditions" className="press-section inspection-section" aria-labelledby="verification-title">
     <div className="press-wrap">
       <header className="chapter-heading">
         <p className="press-kicker">The release gate</p>

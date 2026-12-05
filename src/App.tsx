@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { ActRail } from './components/ActRail'
-import { CinematicHero } from './components/CinematicHero'
-import { EditorialSections } from './components/EditorialSections'
+import { GarmentFilm } from './film/GarmentFilm'
 import { projectTitle } from './examples'
 import { SiteHeader } from './components/SiteHeader'
 import type { StudioView } from './Workspace'
@@ -12,6 +11,12 @@ function loadWorkspace() {
 }
 
 const Workspace = lazy(loadWorkspace)
+
+function loadSections() {
+  return import('./components/EditorialSections').then(({ EditorialSections }) => ({ default: EditorialSections }))
+}
+
+const EditorialSections = lazy(loadSections)
 
 interface StudioSeed {
   exampleId: string
@@ -55,19 +60,25 @@ export function App() {
     if (!hash || hash === '#prototype') return
     const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
     if (navigation && navigation.type !== 'navigate') return
-    const target = document.getElementById(hash.slice(1))
-    if (!target) return
-    const align = () => target.scrollIntoView({ behavior: 'instant' })
-    align()
+    const find = () => document.getElementById(hash.slice(1))
+    const align = () => find()?.scrollIntoView({ behavior: 'instant' })
+    // Chapters below the film load as a separate chunk, so wait for the target to mount.
+    let tries = 0
+    const settle = () => {
+      if (controller.signal.aborted) return
+      if (find()) align()
+      else if (tries++ < 240) requestAnimationFrame(settle)
+    }
     // The first font swap can move deep links past their original anchor.
     const controller = new AbortController()
     const cancel = () => controller.abort()
+    void loadSections()
+    settle()
     for (const event of ['wheel', 'pointerdown', 'keydown', 'touchstart']) {
       window.addEventListener(event, cancel, { passive: true, signal: controller.signal })
     }
     void document.fonts.ready.then(() => {
       if (!controller.signal.aborted && window.location.hash === hash) align()
-      cancel()
     })
     return cancel
   }, [])
@@ -140,8 +151,10 @@ export function App() {
         <>
           <SiteHeader onOpenStudio={() => openStudio('crew', 'pattern')} onStudioIntent={() => { void loadWorkspace().catch(() => {}) }} />
           <main id="main-content" ref={mainRef} tabIndex={-1}>
-            <CinematicHero />
-            <EditorialSections onOpenStudio={openStudio} />
+            <GarmentFilm onOpenStudio={() => openStudio('crew', 'pattern')} />
+            <Suspense fallback={<div className="sections-loading" />}>
+              <EditorialSections onOpenStudio={openStudio} />
+            </Suspense>
           </main>
           <ActRail />
         </>
