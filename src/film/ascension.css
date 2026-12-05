@@ -130,6 +130,9 @@
 /* The outgoing station dissolves before it reaches the record card on the left, so the two never overlap. */
 @media (min-width: 56.01rem) and (min-aspect-ratio: 1/1) {
   .asc-window { -webkit-mask-image: linear-gradient(90deg, transparent 17cqw, #000 21cqw); mask-image: linear-gradient(90deg, transparent 17cqw, #000 21cqw); }
+  /* The drawing fits the height its row actually has (viewBox 400x240), so on short windows it never runs into the IN/OUT lines below. */
+  .asc-drawing { container-type: size; }
+  .asc-drawing svg { width: min(100%, 38em, calc(100cqh * 1.6667)); }
 }
 .asc-track { position: absolute; inset: 0; will-change: transform; }
 .asc-station {
