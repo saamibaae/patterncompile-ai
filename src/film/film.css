@@ -287,12 +287,17 @@
 .film-transcript strong { color: var(--press-ivory); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .film-stage[data-beat="0"] .film-hero h1 span, .film-stage[data-beat="0"] .film-hero h1 em { animation: film-rise .9s cubic-bezier(.2, .7, .1, 1) both; }
-  .film-stage[data-beat="0"] .film-hero h1 span:nth-child(2) { animation-delay: .08s; }
-  .film-stage[data-beat="0"] .film-hero h1 em { animation-delay: .16s; }
-  .film-art { animation: film-art-in 1.3s .1s cubic-bezier(.2, .7, .1, 1) both; }
+  /* Headline words rise inside their own line box (clipped below), so nothing crosses the lede;
+     the lede and actions arrive once the words have landed. --hero-t carries the time the
+     build-time shell has already played, so the app picks the animation up where it was. */
+  .film-stage[data-beat="0"] .film-hero h1 span, .film-stage[data-beat="0"] .film-hero h1 em { animation: film-rise .9s cubic-bezier(.2, .7, .1, 1) var(--hero-t, 0s) both; }
+  .film-stage[data-beat="0"] .film-hero h1 span:nth-child(2) { animation-delay: calc(.08s + var(--hero-t, 0s)); }
+  .film-stage[data-beat="0"] .film-hero h1 em { animation-delay: calc(.16s + var(--hero-t, 0s)); }
+  .film-stage[data-beat="0"] .film-hero > :not(h1) { animation: film-after .6s ease calc(.62s + var(--hero-t, 0s)) both; }
+  .film-art { animation: film-art-in 1.3s cubic-bezier(.2, .7, .1, 1) calc(.1s + var(--hero-t, 0s)) both; }
 }
-@keyframes film-rise { from { opacity: 0; transform: translateY(.35em); } }
+@keyframes film-rise { from { opacity: 0; transform: translateY(.35em); clip-path: inset(0 0 .35em 0); } to { clip-path: inset(0 0 -.3em 0); } }
+@keyframes film-after { from { opacity: 0; transform: translateY(.4rem); } }
 @keyframes film-art-in { from { opacity: 0; transform: scale(.965) translateY(1.5%); } }
 
 /* Reduced motion: no pinning, step through the beats with the controls. */
@@ -363,17 +368,15 @@
 .film-panel { fill: var(--panel-fill); stroke: var(--panel-line); transition: fill .45s ease, stroke .45s ease; }
 .film-paper-shadow { fill: var(--shadow-ink); fill-opacity: .2; transition: fill .45s ease; }
 .film-stitched { stroke: var(--panel-line); }
-/* The lamp comes on as a pool of light that spreads from the table centre (time-based, about
-   .8 s, so no half-lit frame is ever held on scroll). Without @property support it simply switches. */
+/* The lamp comes on as a pool of light that spreads from the table centre. Its radius is driven
+   by scroll (GarmentFilm sets --pool and opacity inline), so it grows and reverses with the reader. */
 @property --pool { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 .film-paper {
   --pool: 0%;
   -webkit-mask-image: radial-gradient(circle at 64% 46%, #000 calc(var(--pool) - 28%), transparent var(--pool)) !important;
   mask-image: radial-gradient(circle at 64% 46%, #000 calc(var(--pool) - 28%), transparent var(--pool)) !important;
   opacity: 0;
-  transition: --pool .5s cubic-bezier(.5, 0, .9, .4), opacity .25s ease .3s;
 }
-.film-stage[data-light="paper"] .film-paper { --pool: 175%; opacity: 1; transition: --pool 1.1s cubic-bezier(.45, .05, .3, 1), opacity .12s ease; }
 .film-stage .film-caption > p, .film-stage .film-kicker, .film-stage .film-readout dt, .film-stage .film-spec dt { transition: color .4s ease; }
 /* While the pool edge crosses the copy column, each line keeps a soft halo of the light it was
    written for (forest behind light text, paper behind dark text), and the swap itself is quick and
@@ -381,13 +384,13 @@
 .film-stage .film-caption h2, .film-stage .film-caption > p, .film-stage .film-kicker { text-shadow: 0 0 .45em rgba(12, 20, 15, .9), 0 0 1.1em rgba(12, 20, 15, .55); }
 .film-stage[data-light="paper"] .film-caption h2, .film-stage[data-light="paper"] .film-caption > p, .film-stage[data-light="paper"] .film-kicker { text-shadow: 0 0 .45em rgba(244, 239, 226, .9), 0 0 1.1em rgba(244, 239, 226, .55); }
 .film-stage[data-light="paper"] .film-copy, .film-stage[data-light="paper"] .film-caption h2,
-.film-stage[data-light="paper"] .film-caption > p, .film-stage[data-light="paper"] .film-kicker { transition: color .2s ease .3s, text-shadow .2s ease .3s; }
+.film-stage[data-light="paper"] .film-caption > p, .film-stage[data-light="paper"] .film-kicker { transition: color .18s ease, text-shadow .18s ease; }
 .film-stage[data-light="paper"] .film-panel { transition-delay: .12s; }
 .film-stage [data-sheet-grid] { transition: opacity .5s ease; }
 .film-stage .film-copy, .film-stage .film-caption h2, .film-stage .film-hud, .film-acts button, .film-step { transition: color .45s ease, background-color .45s ease, border-color .45s ease; }
 .film-verify-key { fill: #1e634a !important; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) {
-  .film-panel, .film-paper, .film-paper-shadow, .film-stage[data-light="paper"] .film-paper { transition: none; }
+  .film-panel, .film-paper-shadow { transition: none; }
 }
 
 /* Navigation veil (src/nav.ts): tinted with the destination background. */
@@ -561,3 +564,15 @@
   .film-caption > p:not(.film-kicker) { max-width: 54ch; font-size: 1rem; }
   .film-lede { max-width: 46ch; }
 }
+
+/* HOLD on the garment (H1): blocked cut line, ink spread, and the rest of the job held behind a lock. */
+.film-cut-track { fill: none; stroke: var(--film-paper-ink); stroke-width: 1; stroke-dasharray: 2 5; opacity: .35; vector-effect: non-scaling-stroke; }
+.film-cut-run { fill: none; stroke: #a33315; stroke-width: 2.2; stroke-dasharray: 9 5; vector-effect: non-scaling-stroke; }
+.film-cut-stop { fill: none; stroke: #a33315; stroke-width: 2.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.film-cut .film-cut-label { fill: #a33315 !important; font-weight: 800; letter-spacing: .14em; }
+.film-cut[data-state="clear"] .film-cut-run { stroke: #1e634a; }
+.film-cut[data-state="clear"] .film-cut-label { fill: #1e634a !important; }
+.film-stamp .film-stamp-ink { fill: none; stroke: #a33315; stroke-width: 6; opacity: 0; filter: blur(1.5px); }
+.film-held-lock path, .film-held-lock rect { fill: none; stroke: #a33315; stroke-width: 2.2; vector-effect: non-scaling-stroke; }
+.film-held-lock rect { fill: rgba(163, 51, 21, .08); }
+.film-held-lock .film-held-label { fill: #a33315 !important; font-weight: 800; letter-spacing: .12em; }

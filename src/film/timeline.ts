@@ -43,6 +43,7 @@ export const T = {
   explode: [[.37, 0], [.435, 1], [.49, 1], [.56, 0]] as const,
   unfold: [.425, .475] as const,
   lightSwitch: .566,
+  lamp: [.548, .59] as const,
   light: [[.5, 0], [.585, 1]] as const,
   flights: { back: [.49, .56], front: [.493, .563], left: [.5, .57], right: [.503, .573], band: [.508, .578] } as const,
   stitchDraw: [.06, .125] as const,

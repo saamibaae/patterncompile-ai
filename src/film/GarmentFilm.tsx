@@ -140,6 +140,13 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     root.style.setProperty('--p', p.toFixed(4))
     // Far layer: drifts at a slower rate than the drawing and grows less during the dolly, for depth.
     root.style.setProperty('--depth', fmt(track(p, [[.37, 0], [.47, 1], [.5, 1], [.565, 0]])))
+    // Lamp: the pool radius follows scroll. The copy flips to paper ink as the pool edge clears it.
+    const lamp = ramp(p, ...T.lamp)
+    const paperEl = q('.film-paper')
+    if (paperEl) {
+      paperEl.style.setProperty('--pool', (lamp * 175).toFixed(1) + '%')
+      paperEl.style.opacity = lamp > 0 ? '1' : '0'
+    }
     root.dataset.light = p >= T.lightSwitch ? 'paper' : 'dark'
 
     const G = garmentPose(p, L)
@@ -156,6 +163,8 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const panelOpacity = track(p, [[0, 0], [.36, 0], [.43, .94], [.5, .94], [.56, 1]])
     const outlineOpacity = track(p, [[0, 0], [.1, 0], [.13, 1]])
     const corrected = ramp(p, ...T.correct)
+    // While held, the rest of the job waits behind a lock and steps back.
+    const held = ramp(p, T.holdStamp[0], T.holdStamp[1] + .006) * (1 - ramp(corrected, .35, .6))
     const e = SIDE_DEVIATION * (1 - corrected)
     const detail = ramp(p, ...T.detail)
 
@@ -178,7 +187,9 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const z = ez * ex * (L.name === 'tall' ? .45 : 1)
       layer.style.transform = z ? 'translateZ(' + fmt(z) + 'px)' : ''
       // On narrow screens the check frames the front piece alone, so the other pieces step back.
-      layer.style.opacity = L.name === 'tall' && piece.id !== 'front' ? fmt(1 - ramp(p, .745, .78)) : ''
+      layer.style.opacity = piece.id === 'front' ? '' : L.name === 'tall' ? fmt(1 - ramp(p, .745, .78)) : held > 0 ? fmt(1 - .42 * held) : ''
+      const lock = group.querySelector<SVGGElement>('[data-held-lock]')
+      if (lock) lock.style.opacity = fmt(held)
       // Sleeves and rib open while the garment comes apart; body panels flatten as they land.
       const unfold = piece.id === 'front' || piece.id === 'back' ? f : Math.max(f, ramp(p, ...T.unfold))
       const d = morph(piece.cloth, piece.clothAnchor, piece.paper(piece.id === 'front' || piece.id === 'back' ? e : 0), piece.paperAnchor, unfold)
@@ -244,7 +255,40 @@ export function GarmentFilm({ onOpenStudio }: Props) {
         el.style.opacity = fmt(t)
         el.setAttribute('transform', 'translate(0 470) scale(' + (1.22 - .22 * t).toFixed(3) + ') translate(0 -470)')
       }
-      stamp(front.querySelector('[data-stamp="hold"]'), ramp(p, ...T.holdStamp) * (1 - ramp(corrected, .45, .5)))
+      // HOLD strikes down: it drops in large, overshoots below size, settles, and its ink spreads.
+      const hs = ramp(p, ...T.holdStamp)
+      const holdEl = front.querySelector<SVGGElement>('[data-stamp="hold"]')
+      if (holdEl) {
+        const k = hs < .65 ? mix(1.9, .93, hs / .65) : mix(.93, 1, (hs - .65) / .35)
+        holdEl.style.opacity = fmt(Math.min(1, hs * 2.5) * (1 - ramp(corrected, .45, .5)))
+        holdEl.setAttribute('transform', 'translate(0 470) scale(' + k.toFixed(3) + ') translate(0 -470)')
+        const ink = holdEl.querySelector<SVGRectElement>('[data-stamp-ink]')
+        if (ink) {
+          const spread = ramp(p, T.holdStamp[1] - .004, T.holdStamp[1] + .012)
+          ink.style.opacity = fmt(.5 * (1 - spread) * (spread > 0 ? 1 : 0))
+          ink.setAttribute('transform', 'translate(0 470) scale(' + (1 + .22 * spread).toFixed(3) + ') translate(0 -470)')
+        }
+      }
+      // Cut line: runs out toward both side seams, is stopped at the over-wide seams while held,
+      // and runs clear through once the correction lands.
+      const cut = front.querySelector<SVGGElement>('[data-cut]')
+      if (cut) {
+        const run = ramp(p, .79, .806)
+        const clear = ramp(corrected, .6, .95)
+        const seam = 260 + measured
+        const reach = mix(0, seam + 6, run) + (330 - seam - 6) * clear
+        cut.style.opacity = fmt(verifyIn * ramp(p, .785, .792) * (1 - ramp(p, .95, .975)))
+        cut.dataset.state = clear > 0 ? 'clear' : 'blocked'
+        cut.querySelector('[data-cut-run]')?.setAttribute('d', 'M' + fmt(-reach) + ' 724H' + fmt(reach))
+        const stop = cut.querySelector<SVGPathElement>('[data-cut-stop]')
+        if (stop) {
+          const x = seam + 6, r = 9
+          stop.setAttribute('d', 'M' + fmt(-x - r) + ' ' + (724 - r) + 'l' + 2 * r + ' ' + 2 * r + 'm0 ' + -2 * r + 'l' + -2 * r + ' ' + 2 * r + 'M' + fmt(x - r) + ' ' + (724 - r) + 'l' + 2 * r + ' ' + 2 * r + 'm0 ' + -2 * r + 'l' + -2 * r + ' ' + 2 * r)
+          stop.style.opacity = fmt(ramp(p, .804, .81) * (1 - clear))
+        }
+        const label = cut.querySelector('[data-cut-label]')
+        if (label) label.textContent = clear > 0 ? 'CUT LINE CLEAR' : 'CUTTING BLOCKED'
+      }
       stamp(front.querySelector('[data-stamp="ok"]'), ramp(corrected, .55, .75))
     }
     const set = (key: string, text: string) => root.querySelectorAll(`[data-readout="${key}"]`).forEach((el) => { el.textContent = text })
@@ -740,6 +784,13 @@ function Verification({ fontSize, piece }: { fontSize: number; piece: 'front' | 
     <path data-over className="film-over" />
     <path data-over className="film-over-hatch" fill={'url(#' + hatch + ')'} />
     <path d={seam} className="film-target" />
+    {piece === 'back' && <g data-held-lock className="film-held-lock" style={{ opacity: 0 }}>
+      <g transform={'translate(0 330) scale(' + (fontSize / 9).toFixed(3) + ')'}>
+        <path d="M-9 -2V-9a9 9 0 0 1 18 0v7" />
+        <rect x="-13" y="-2" width="26" height="20" rx="3" />
+      </g>
+      <text x="0" y={330 + fontSize * 3.6} textAnchor="middle" className="film-lbl film-held-label" style={{ fontSize: fontSize * .85 }}>HELD WITH 01 FRONT</text>
+    </g>}
     {piece === 'front' && <>
       <path data-chest-line className="film-chest" />
       <rect x={-fontSize * 3.4} y={300 - fontSize * 1.05} width={fontSize * 6.8} height={fontSize * 1.6} rx="2" className="film-chest-box" />
@@ -747,8 +798,16 @@ function Verification({ fontSize, piece }: { fontSize: number; piece: 'front' | 
       <text x="0" y={300 + fontSize * 2.1} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .78 }}>FLAT CHEST · ALLOWED 515–525</text>
       <text x="0" y={300 - fontSize * 2.6} textAnchor="middle" className="film-lbl film-verify-key" style={{ fontSize: fontSize * .78 }}>GREEN = TARGET 520</text>
       <text x="0" y={300 - fontSize * 1.55} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .7 }}>DEVIATION DRAWN ×{EXAGGERATE}</text>
+      {/* The cut line runs out from the centre along the hem and stops dead at the over-wide seams. */}
+      <g data-cut className="film-cut" style={{ opacity: 0 }}>
+        <path d="M-330 724H330" className="film-cut-track" />
+        <path data-cut-run className="film-cut-run" />
+        <path data-cut-stop className="film-cut-stop" />
+        <text data-cut-label x="0" y={724 + fontSize * 1.55} textAnchor="middle" className="film-lbl film-cut-label" style={{ fontSize: fontSize * .8 }}>CUTTING BLOCKED</text>
+      </g>
       <g data-stamp="hold" className="film-stamp film-stamp-hold" style={{ opacity: 0 }}>
         <g transform="rotate(-4 0 470)">
+          <rect data-stamp-ink x={-fontSize * 6.4} y={470 - fontSize * 2.2} width={fontSize * 12.8} height={fontSize * 3.9} rx="3" className="film-stamp-ink" />
           <rect x={-fontSize * 6.4} y={470 - fontSize * 2.2} width={fontSize * 12.8} height={fontSize * 3.9} rx="3" />
           <text x="0" y={470 + fontSize * .1} textAnchor="middle" style={{ fontSize: fontSize * 2 }}>HOLD</text>
           <text x="0" y={470 + fontSize * 1.25} textAnchor="middle" style={{ fontSize: fontSize * .72 }}>+5 MM OVER LIMIT</text>
