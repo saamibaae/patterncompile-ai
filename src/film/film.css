@@ -366,3 +366,70 @@
 .film-captions, .film-caption { pointer-events: none; }
 .film-caption[data-active="true"] { pointer-events: auto; }
 .film-stage:not([data-beat="0"]) .film-hero > :not(h1) { visibility: hidden; transition: opacity .45s, transform .45s, visibility 0s .45s; }
+
+/* ==========================================================================
+   Copy column fits the space between the header and the stage controls.
+   The column is a size container: headline and caption type scale with its
+   height as well as the viewport width, and short landscape windows switch
+   to a compact layout, so no text ever runs under the stage controls.
+   ========================================================================== */
+.film-copy { container-type: size; }
+@media (min-width: 56.01rem) and (min-aspect-ratio: 1/1) {
+  .film-copy { align-items: safe center; bottom: calc(1.2rem + 2.6rem + 1.4rem); }
+  .film-hero h1 { font-size: clamp(2.1rem, min(6.4vw, calc((100cqh - 22rem) / 3.5)), 6.9rem); }
+  .film-lede { font-size: clamp(.92rem, min(1.3vw, 3.4cqh), 1.2rem); margin-top: clamp(.6rem, 3cqh, 1.6rem); }
+  .film-actions { margin-top: clamp(.7rem, 3.4cqh, 1.8rem); }
+  .film-scope { margin-top: clamp(.6rem, 3cqh, 1.5rem); }
+  .film-caption h2 { font-size: clamp(1.55rem, min(3.3vw, 8.4cqh), 3.5rem); }
+  .film-caption > p:not(.film-kicker) { font-size: clamp(.86rem, min(1.12vw, 3.3cqh), 1.08rem); margin-top: clamp(.5rem, 2.4cqh, 1.1rem); }
+  .film-kicker { margin-bottom: clamp(.45rem, 2.2cqh, 1rem); }
+  .film-spec, .film-readout { margin-top: clamp(.6rem, 2.6cqh, 1.3rem); }
+  .film-spec div, .film-readout div { padding-block: clamp(.25rem, 1.15cqh, .55rem); }
+  .film-gauge { margin-top: clamp(.5rem, 2.4cqh, 1.2rem); }
+  .film-gauge svg { max-height: max(2.6rem, 13cqh); }
+}
+
+/* Short landscape windows (laptops with browser chrome): compact the data blocks. */
+@media (min-aspect-ratio: 1/1) and (min-width: 56.01rem) and (max-height: 52rem) {
+  .film-spec, .film-readout { grid-template-columns: 1fr 1fr; column-gap: 1.2rem; }
+  .film-readout [data-status] { grid-column: 1 / -1; }
+  .film-spec dd, .film-readout dd { font-size: .78rem; }
+  .film-spec dt, .film-readout dt { font-size: .62rem; }
+  .film-caption .film-note { display: none; }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 56.01rem) and (max-height: 42rem) {
+  .film-caption > p:not(.film-kicker) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .film-hero .prototype-flag { margin-bottom: .6rem; }
+}
+
+/* Portrait: headline and caption type also follow the copy box height. */
+@media (max-width: 56rem), (max-aspect-ratio: 1/1) {
+  .film-hero h1 { font-size: clamp(1.9rem, min(10.4vw, 13cqh), 4.4rem); }
+  .film-caption h2 { font-size: clamp(1.3rem, min(6.6vw, 9.5cqh), 2.2rem); }
+  .film-spec div { padding-block: clamp(.16rem, 1cqh, .32rem); }
+  .film-lede { font-size: clamp(.82rem, 4.2cqh, .95rem); }
+  .film-copy { bottom: 5rem; height: calc(100svh - var(--press-top) - 2.4rem - 47svh - 5.2rem); }
+}
+@media ((max-width: 56rem) or (max-aspect-ratio: 1/1)) and (max-height: 48rem) {
+  .film-copy { height: calc(100svh - var(--press-top) - 2.4rem - 42svh - 5.2rem); }
+}
+
+/* Short phones: a smaller drawing leaves the copy room above the controls. */
+@media ((max-width: 56rem) or (max-aspect-ratio: 1/1)) and (max-height: 44rem) {
+  .film-art { height: 36svh; }
+  .film-copy { height: calc(100svh - var(--press-top) - 2.4rem - 36svh - 5.2rem); }
+  .film-hero h1 { font-size: clamp(1.9rem, min(9vw, 15cqh), 3.4rem); }
+  .film-lede { font-size: .84rem; margin-top: .45rem; }
+  .film-actions { margin-top: .6rem; }
+  .film-caption h2 { font-size: clamp(1.3rem, min(6vw, 11cqh), 2rem); }
+  .film-caption > p:not(.film-kicker) { font-size: .82rem; margin-top: .4rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .film-kicker { margin-bottom: .35rem; }
+  .film-spec { margin-top: .4rem; }
+  .film-spec div { padding-block: .2rem; }
+  .film-gauge { margin-top: .35rem; }
+  .film-gauge svg { max-height: 2.6rem; }
+}
+@media ((max-width: 56rem) or (max-aspect-ratio: 1/1)) and (max-height: 36rem) {
+  .film-art { height: 31svh; }
+  .film-copy { height: calc(100svh - var(--press-top) - 2.4rem - 31svh - 5.2rem); }
+}
