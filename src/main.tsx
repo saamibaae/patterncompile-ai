@@ -11,6 +11,10 @@ import './final-ascension.css'
 import './film/film.css'
 import './sections.css'
 
+// The build-time shell may already be playing the hero entrance; carry its elapsed time over.
+const fcp = performance.getEntriesByType('paint').find((entry) => entry.name === 'first-contentful-paint')?.startTime
+if (fcp !== undefined) document.documentElement.style.setProperty('--hero-t', -Math.round(performance.now() - fcp) + 'ms')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
