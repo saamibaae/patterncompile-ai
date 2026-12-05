@@ -13,3 +13,13 @@ Reviewed December 5, 2026, Bangladesh time. Rules cited from the [official ruleb
 | Full Round 1 submission (§3.2) | This repository covers the code and web prototype. The rulebook also requires public links for the pitch deck and video. They are outside this work. |
 
 The preliminary technical review establishes the scope of this artifact. Team eligibility, registration, final submission and rule enforcement remain the responsibility of the competition team and organizers.
+
+## December 6 update: extended deadline and the 3.0 static frontend
+
+On December 5, 2026 at 23:36 (Bangladesh time), the organizers (aethermind@bracucc.org) wrote to registered teams that the preliminary deadline was extended to **December 6, 2026, 11:59 AM** and invited teams to "use this additional window to refine your work" before the portal closes. The message calls this the final extension. It does not mention the static-frontend window (§5.3, November 25 to December 5), so the rulebook text and the email do not state outright that frontend changes are allowed in the extra window.
+
+The project owner (GitHub `saamibaae`) read the email, accepted that remaining interpretive uncertainty and, on December 6 at 03:20 (Bangladesh time), explicitly authorized the 3.0 static frontend and its deployment to the existing production site. We record both facts here rather than treat the question as closed: the interpretation is the owner's, and the organizers can still rule against it.
+
+What the 3.0 change contains: a static website only. It adds prepared illustrations, authored copy and modeled scenario arithmetic that runs in the browser as plain functions (`src/content/commercial.ts`). It adds no backend, database, API, model call, drafting, verification or export logic, and the build has no network code (a source scan for `fetch`, `XMLHttpRequest`, `WebSocket`, storage and workers returns nothing). The rollback point is commit `988ba9b`, the version submitted before the extension.
+
+Everything else in this file stands as reviewed on December 5.

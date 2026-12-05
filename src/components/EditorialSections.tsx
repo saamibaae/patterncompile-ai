@@ -1,6 +1,7 @@
 import { ArrowUpRight, RotateCcw } from 'lucide-react'
 import type { OpenStudio } from '../types'
 import { ComponentGallery } from './ComponentGallery'
+import { EconomicsChapter } from './Economics'
 import { EvidenceRegister, industryCaseUrl, tradeSourceUrl } from './EvidenceRegister'
 import { SmallFlat } from './PressDrawings'
 import { CutInk } from '../film/CutInk'
@@ -59,7 +60,7 @@ function SampleRoom() {
       <div className="sample-evidence">
         <div>
           <p className="press-kicker">Documented Bangladesh export order</p>
-          <dl><div><dt>Order</dt><dd>73,890 pieces</dd></div><div><dt>Styling approval</dt><dd>18 days vs. 8 usual</dd></div><div><dt>Shipment</dt><dd>45 days late</dd></div></dl>
+          <dl><div><dt>Order</dt><dd>73,890 pieces</dd></div><div><dt>Shipment</dt><dd>45-day extension</dd></div></dl>
           <p>An initial size-set sample was rejected for incorrect measurements. The shipment delay had multiple overlapping causes.</p>
           <a href={industryCaseUrl} className="press-link">Abir’s case study · 2020 <ArrowUpRight size={15} aria-hidden="true" /></a>
         </div>
@@ -114,30 +115,13 @@ function MarketChapter() {
   </section>
 }
 
-function BusinessChapter() {
-  return <section id="business" className="press-section business-section" aria-labelledby="business-title">
-    <div className="press-wrap">
-      <header className="chapter-heading">
-        <p className="press-kicker">Business and scalability</p>
-        <h2 id="business-title">Pilot first.<br /><em>Scale through components.</em></h2>
-        <p>Start with knitwear sample rooms and buying-house technical teams. Direct demos and referrals could lead to pilots, then to qualified woven, denim and sweater sample rooms.</p>
-      </header>
-      <div className="business-grid">
-        <div><p className="press-kicker">Proposed 60-day pilot</p><strong>BDT 25,000</strong><span>per site · pricing hypothesis</span><p>Test onboarding, rights-cleared reference blocks and paired timing against the current workflow.</p></div>
-        <div><p className="press-kicker">Proposed site license</p><strong>BDT 15,000</strong><span>per month · pricing hypothesis</span><p>Test whether repeatable drafting and traceable review justify continued use and support.</p></div>
-      </div>
-      <div className="value-equation"><span className="press-kicker">Net monthly value to test</span><p>Saved expert time × loaded labor rate <b>+</b> attributable avoided rework and fabric cost <b>−</b> subscription <b>−</b> incremental review and onboarding costs</p></div>
-    </div>
-  </section>
-}
-
 export function EditorialSections({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
   return <>
     <VerificationChamber onOpenStudio={onOpenStudio} />
     <SampleRoom />
     <ComponentGallery />
     <MarketChapter />
-    <BusinessChapter />
+    <EconomicsChapter />
     <EvidenceRegister />
     <Sustainability onOpenStudio={onOpenStudio} />
   </>

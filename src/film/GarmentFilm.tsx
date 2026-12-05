@@ -8,7 +8,10 @@ import {
 } from './geometry'
 import { layouts, tallQuery, type FilmLayout, type PieceId, type Pose } from './layouts'
 import { navigateTo } from '../nav'
-import { acts, beatAt, beatRest, beats, clamp, mix, ramp, T, track, trackVec } from './timeline'
+import { beatAt, beatRest, beats, clamp, mix, ramp, T, track, trackVec } from './timeline'
+import { AscensionOverlay } from './Ascension'
+import { ascCaptions, ascRest, ASC_COUNT, paintAscension, stations, toFilm, toGlobal, uToGlobal } from './ascension'
+import { st014 } from '../content/prepared'
 
 /** Visual exaggeration of the +5 mm per-side export deviation, labelled on screen. */
 const EXAGGERATE = 4
@@ -37,16 +40,16 @@ const pieces: PieceSpec[] = [
 ]
 
 const captions = [
-  { kicker: '01 · Garment', title: 'Read how it is built.', body: 'A knit tee is a few cut pieces joined by seams. Shoulder, armhole, neckband and hem stitching show its construction.' },
-  { kicker: '02 · Inputs', title: 'Front and back, as technical flats.', body: 'The workflow starts from paired flats. A front view alone cannot establish the back neckline or hidden construction.' },
-  { kicker: '03 · AI proposal', title: 'The model proposes. A person decides.', body: 'A frozen vision model would suggest visible attributes: rib neckband, short set-in sleeves, twin-needle hem. Material comes from the measured profile, never from the drawing. These highlights are prepared.' },
-  { kicker: '04 · Confirmation', title: 'The operator confirms the numbers.', body: 'Finished measurements come from the buyer’s specification and are confirmed by a person. Missing or conflicting values stop the job for review.' },
-  { kicker: '05 · Decomposition', title: 'Separate the cutting pieces.', body: 'A typed garment recipe names every component: front, back, a pair of set-in sleeves and a rib neckband.' },
-  { kicker: '06 · Compilation', title: 'Each component becomes a pattern piece.', body: 'Deterministic rules would draft each piece from the confirmed recipe. The folded sleeve opens around its cap and the rib straightens into a strip. The paths shown are pre-drawn.' },
-  { kicker: '07 · Drafting detail', title: 'Seams, notches and grain.', body: 'Each piece carries a seam allowance, matching notches (single at the front armhole, double at the back) and a grainline for cutting.' },
-  { kicker: '08 · Pattern sheet', title: 'One sheet you can inspect.', body: 'Proposed outputs: versioned JSON, editable SVG and an actual-size tiled PDF with a 100 mm calibration square.' },
-  { kicker: '09 · Independent check', title: 'Generated is not the same as ready.', body: 'A separate verifier would check the export against the confirmed spec. This one is 10 mm too wide at the chest, so it is held before any cutting.' },
-  { kicker: '10 · Prepared correction', title: 'Corrected, then handed to a person.', body: 'The side seams return to 520 mm, inside 515–525. A digital pass is not proof. Next: patternmaker approval, then a sewn sample, measured.' },
+  { kicker: '01 · The garment', title: 'Read how it is built.', body: 'A knit tee is a few cut pieces joined by seams. Shoulder, armhole, neckband and hem stitching show its construction.' },
+  { kicker: 'Module 06 · Inputs', title: 'Front and back, as technical flats.', body: 'The workflow starts from paired flats. A front view alone cannot establish the back neckline or hidden construction.' },
+  { kicker: 'Module 06 · AI proposal', title: 'The model proposes. A person decides.', body: 'A frozen vision model would suggest visible attributes: rib neckband, short set-in sleeves, twin-needle hem. Material comes from the measured profile, never from the drawing. These highlights are prepared.' },
+  { kicker: 'Module 06 · Confirmation', title: 'The operator confirms the numbers.', body: 'Finished measurements come from the buyer’s specification and are confirmed by a person. Missing or conflicting values stop the job for review.' },
+  { kicker: 'Module 06 · Decomposition', title: 'Separate the cutting pieces.', body: 'A typed garment recipe names every component: front, back, a pair of set-in sleeves and a rib neckband.' },
+  { kicker: 'Module 06 · Compilation', title: 'Each component becomes a pattern piece.', body: 'Deterministic rules would draft each piece from the confirmed recipe. The folded sleeve opens around its cap and the rib straightens into a strip. The paths shown are pre-drawn.' },
+  { kicker: 'Module 06 · Drafting detail', title: 'Seams, notches and grain.', body: 'Each piece carries a seam allowance, matching notches (single at the front armhole, double at the back) and a grainline for cutting.' },
+  { kicker: 'Module 06 · Pattern sheet', title: 'One sheet you can inspect.', body: 'Proposed outputs: versioned JSON, editable SVG and an actual-size tiled PDF with a 100 mm calibration square.' },
+  { kicker: 'Module 06 · Independent check', title: 'Generated is not the same as ready.', body: 'A separate verifier would check the export against the confirmed spec. This one is 10 mm too wide at the chest, so it is held before any cutting.' },
+  { kicker: 'Module 06 · Prepared correction', title: 'Corrected, then handed to a person.', body: 'The side seams return to 520 mm, inside 515–525. A digital pass is not proof. Next: patternmaker approval, then a sewn sample, measured.' },
 ] as const
 
 function garmentPose(p: number, L: FilmLayout): Pose {
@@ -101,14 +104,42 @@ function flatAnnotations(L: FilmLayout) {
       { d: 'M' + fmt(chestL) + ' ' + fmt(chestY) + 'H' + fmt(chestR) + 'M' + fmt(chestL) + ' ' + fmt(chestY - tick) + 'v' + tick * 2 + 'M' + fmt(chestR) + ' ' + fmt(chestY - tick) + 'v' + tick * 2,
         label: '520 ± 5', x: (chestL + chestR) / 2, y: chestY - 8 },
       { d: 'M' + fmt(lenX) + ' ' + fmt(hps[1]) + 'V' + fmt(hemY) + 'M' + fmt(lenX - tick) + ' ' + fmt(hps[1]) + 'H' + fmt(hps[0]) + 'M' + fmt(lenX - tick) + ' ' + fmt(hemY) + 'h' + tick * 2,
-        label: '680', x: lenX - 8, y: (hps[1] + hemY) / 2, vertical: true },
+        label: String(st014.body.revB), x: lenX - 8, y: (hps[1] + hemY) / 2, vertical: true },
       { d: 'M' + fmt(sa[0]) + ' ' + fmt(sa[1]) + 'L' + fmt(sb[0]) + ' ' + fmt(sb[1]),
-        label: '210', x: (sa[0] + sb[0]) / 2 + 6, y: (sa[1] + sb[1]) / 2 - 8 },
+        label: String(st014.sleeve.revB), x: (sa[0] + sb[0]) / 2 + 6, y: (sa[1] + sb[1]) / 2 - 8 },
     ],
   }
 }
 
 interface Props { onOpenStudio: () => void }
+
+/** The hero hem stitch stops five stitches short. The finale closes it. */
+const heroStitches = { ...stitches, hem: 'M-260 652H-50M50 652H260M-260 660H-50M50 660H260' }
+const openEnds = [-50, 50].map((x) => 'M' + (x + 7) + ' 656a7 7 0 1 0 -14 0a7 7 0 1 0 14 0').join('')
+
+/** One list of stops for the stage buttons: film beats and the 3.0 acts, in reading order. */
+type Stop = { kind: 'film'; beat: number } | { kind: 'asc'; k: number }
+const stops: Stop[] = [
+  { kind: 'film', beat: 0 }, { kind: 'film', beat: 1 },
+  ...Array.from({ length: ASC_COUNT }, (_, k): Stop => ({ kind: 'asc', k })),
+  ...Array.from({ length: captions.length - 1 }, (_, n): Stop => ({ kind: 'film', beat: n + 2 })),
+]
+const stopP = stops.map((st) => st.kind === 'film' ? toGlobal(beatRest[st.beat]) : uToGlobal(ascRest[st.k]))
+const stopOf = (asc: number, beat: number) => asc >= 0 ? 2 + asc : beat <= 1 ? beat : beat + ASC_COUNT
+const filmStop = (beat: number) => stopOf(-1, beat)
+const navActs = [
+  { label: 'Garment', stop: 0, range: '01' },
+  { label: 'Paperwork', stop: 2, range: '02' },
+  { label: 'Record', stop: 3, range: '03' },
+  { label: 'Bench', stop: 4, range: '04' },
+  { label: 'Inputs', stop: filmStop(2), range: '05' },
+  { label: 'Confirm', stop: filmStop(4), range: '06' },
+  { label: 'Draft', stop: filmStop(5), range: '07' },
+  { label: 'Verify', stop: filmStop(9), range: '08' },
+] as const
+/** Reading order for the text transcript. */
+const sequence = [captions[0], ...ascCaptions, ...captions.slice(1)]
+
 
 export function GarmentFilm({ onOpenStudio }: Props) {
   const uid = useId().replace(/:/g, '')
@@ -118,6 +149,8 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     typeof window !== 'undefined' && window.matchMedia(tallQuery).matches ? 'tall' : 'wide')
   const L = layouts[layoutName]
   const [beat, setBeat] = useState(0)
+  const [asc, setAsc] = useState(-1)
+  const ascRef = useRef(-1)
   const [reduced, setReduced] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const beatRef = useRef(0)
@@ -336,6 +369,8 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const half = Math.round(mix(410, 272, ramp(drainGy, 200, 300)) / LOOP) * LOOP
       drainLine.setAttribute('d', 'M' + -half + ' ' + fmt(drainGy) + ('a' + LOOP / 2 + ' ' + LOOP / 2 + ' 0 0 1 ' + LOOP + ' 0').repeat(2 * half / LOOP))
     }
+    const openEndsEl = q('[data-open-ends]')
+    if (openEndsEl) openEndsEl.style.opacity = fmt(ramp(p, .07, .1) * (1 - ramp(p, .123, .135)))
     const stitched = q('[data-stitched]')
     if (stitched) stitched.style.opacity = fmt(ramp(p, .07, .125) * stitchOut)
     const sweep = q('[data-sweep]')
@@ -371,6 +406,25 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     }
   }, [L])
 
+  /** Paints the whole stage for global scroll progress P: the original film and the 3.0 acts. */
+  const paintAll = useCallback((P: number) => {
+    const root = stage.current
+    if (!root) return
+    paint(toFilm(P))
+    root.style.setProperty('--p', P.toFixed(4))
+    const act = paintAscension(root, P)
+    if (act !== ascRef.current) {
+      ascRef.current = act
+      setAsc(act)
+    }
+  }, [paint])
+
+  /** Reduced motion: the stage buttons step through stops instead of scrolling. */
+  const setStopIndex = useCallback((index: number) => {
+    const i = Math.max(0, Math.min(stops.length - 1, index))
+    paintAll(stopP[i])
+  }, [paintAll])
+
   // Track the layout and motion preference.
   useEffect(() => {
     const tall = window.matchMedia(tallQuery)
@@ -398,11 +452,9 @@ export function GarmentFilm({ onOpenStudio }: Props) {
   useEffect(() => {
     if (!reduced) return
     const open = () => {
-      const target = { '#studio-reveal': 2, '#review': 9, '#overview': 0 }[window.location.hash]
+      const target = { '#paperwork': 2, '#record': 3, '#bench': 4, '#studio-reveal': filmStop(2), '#review': filmStop(9), '#overview': 0 }[window.location.hash]
       if (target === undefined) return
-      beatRef.current = target
-      setBeat(target)
-      paint(beatRest[target])
+      setStopIndex(target)
     }
     open()
     window.addEventListener('hashchange', open)
@@ -415,7 +467,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const st = stage.current
     if (!el || !st) return
     if (reduced) {
-      paint(beatRest[beatRef.current])
+      setStopIndex(stopOf(ascRef.current, beatRef.current))
       return
     }
     let raf = 0
@@ -429,7 +481,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const p = clamp(-rect.top / span)
       if (Math.abs(p - last) < 1e-5) return
       last = p
-      paint(p)
+      paintAll(p)
     }
     const schedule = () => { if (!raf) raf = requestAnimationFrame(measure) }
     const io = new IntersectionObserver(([entry]) => {
@@ -447,28 +499,27 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
     }
-  }, [paint, reduced])
+  }, [paintAll, setStopIndex, reduced])
 
   function seek(target: number) {
-    const index = Math.max(0, Math.min(captions.length, target))
+    const index = Math.max(0, Math.min(stops.length - 1, target))
     if (reduced) {
-      beatRef.current = index
-      setBeat(index)
-      paint(beatRest[index])
+      setStopIndex(index)
       return
     }
     const el = section.current
     const st = stage.current
     if (!el || !st) return
     const span = el.offsetHeight - st.offsetHeight
-    navigateTo(el.getBoundingClientRect().top + window.scrollY + span * beatRest[index], st)
+    navigateTo(el.getBoundingClientRect().top + window.scrollY + span * stopP[index], st)
   }
 
   const world = L.world
   const viewBox = '0 0 ' + world[0] + ' ' + world[1]
   const svgProps = { 'data-world': true, viewBox, preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': true, focusable: false } as const
   const lbl = L.lbl
-  const actIndex = acts.reduce((active, act, index) => beat >= act.beat ? index : active, 0)
+  const stopIndex = stopOf(asc, beat)
+  const actIndex = navActs.reduce((active, act, index) => stopIndex >= act.stop ? index : active, 0)
 
   return (
     <>
@@ -480,8 +531,11 @@ export function GarmentFilm({ onOpenStudio }: Props) {
         data-layout={L.name}
       >
         <span id="home" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: 0 }} />
-        <span id="studio-reveal" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: beats[2] + .01 }} />
-        <span id="review" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: beats[9] + .01 }} />
+        <span id="paperwork" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: uToGlobal(.06) }} />
+        <span id="record" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: uToGlobal(.5) }} />
+        <span id="bench" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: uToGlobal(ascRest[2]) }} />
+        <span id="studio-reveal" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: toGlobal(beats[2] + .01) }} />
+        <span id="review" className="film-anchor" aria-hidden="true" style={{ ['--at' as string]: toGlobal(beats[9] + .01) }} />
 
         <div className="film-stage" ref={stage} data-beat={beat}>
           <div className="film-room" aria-hidden="true">
@@ -571,19 +625,24 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                       <text x="0" y="259" textAnchor="middle" className="film-lbl film-caliper-lbl" style={{ fontSize: lbl / L.hero.s }}>520 MM</text>
                       <text x="-500" y="-74" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>FRONT · FINISHED GARMENT</text>
                       <text x="500" y="-74" textAnchor="end" className="film-lbl film-lbl-muted film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>SINGLE JERSEY · RIB</text>
+                      {/* The hem stitch stops five stitches short. The finale closes it. */}
+                      <path d={heroStitches.hem} className="film-stitch-line film-hero-hem" />
+                      <path d={openEnds} className="film-open-ends" />
+                      <text x="0" y="700" textAnchor="middle" className="film-lbl film-lbl-accent film-wide-only" style={{ fontSize: lbl * .9 / L.hero.s }}>OPEN STITCH</text>
                     </g>
                     <g className="film-intro">
-                      {Object.entries(stitches).filter(([key]) => key !== 'ribTicks' && key !== 'centre').map(([key, d]) =>
+                      {Object.entries(heroStitches).filter(([key]) => key !== 'ribTicks' && key !== 'centre').map(([key, d]) =>
                         <path key={key} d={d} pathLength={1} />)}
                     </g>
                     <g data-needle className="film-needle">
-                      {Object.entries(stitches).filter(([key]) => key !== 'ribTicks' && key !== 'centre').map(([key, d]) =>
+                      {Object.entries(heroStitches).filter(([key]) => key !== 'ribTicks' && key !== 'centre').map(([key, d]) =>
                         <path key={key} d={d} pathLength={1} />)}
                     </g>
                     <path data-drain-line className="film-drain-line" d="M0 0" style={{ opacity: 0 }} />
                     <g data-stitched className="film-stitched" style={{ opacity: 0 }}>
                       <path d={stitches.shoulders + stitches.armholes + stitches.neckSeam} className="film-stitch-line" />
-                      <path d={stitches.hem + stitches.sleeveHems} className="film-stitch-line" />
+                      <path d={heroStitches.hem + stitches.sleeveHems} className="film-stitch-line" />
+                      <path data-open-ends d={openEnds} className="film-open-ends" />
                       <path d={stitches.ribTicks} className="film-rib-ticks" />
                     </g>
                   </g>
@@ -617,37 +676,44 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                 </svg>
               </div>
             </div>
+            <AscensionOverlay />
           </div>}
 
           <div className="film-hud" aria-hidden="true">
             <span className="film-hud-tag"><span className="film-hud-long">Prepared illustration</span><span className="film-hud-short">Prepared</span><span className="film-hud-extra"> · not generated</span></span>
-            <span className="film-hud-count">{beat === 0 ? 'Adult crew-neck knit tee' : String(beat).padStart(2, '0') + ' / 10'}</span>
+            <span className="film-hud-count">{stopIndex === 0 ? 'Adult crew-neck knit tee' : String(stopIndex + 1).padStart(2, '0') + ' / ' + stops.length}</span>
             <span className="film-hud-bar"><span /></span>
           </div>
 
           <div className="film-copy">
             <div className="film-hero">
               <p className="prototype-flag">Round 1 / Concept prototype</p>
-              <h1 id="hero-heading"><span>From design.</span> <span>To verified</span> <em>production.</em></h1>
-              <p className="film-lede">AI-assisted garment pattern engineering for sample rooms in Bangladesh’s export industry, designed to catch avoidable errors before the first cut.</p>
+              <h1 id="hero-heading"><span>One garment.</span> <span>Every revision.</span> <em>Every consequence.</em></h1>
+              <p className="film-lede">A proposed garment-engineering layer for Bangladesh sample rooms: it turns buyer specifications, samples and costs into one confirmed record.</p>
               <div className="film-actions">
-                <button type="button" className="press-button" onClick={() => seek(1)} tabIndex={beat !== 0 ? -1 : undefined}>Watch the walkthrough <ArrowDownRight size={19} aria-hidden="true" /></button>
+                <button type="button" className="press-button" onClick={() => seek(2)} tabIndex={beat !== 0 ? -1 : undefined}>Watch the walkthrough <ArrowDownRight size={19} aria-hidden="true" /></button>
                 <a className="press-link film-studio-link" href="#prototype" tabIndex={beat !== 0 ? -1 : undefined} onClick={(event) => { event.preventDefault(); onOpenStudio() }}>Open Pattern Studio <ArrowUpRight size={15} aria-hidden="true" /></a>
               </div>
               <p className="film-scope">Every frame below is a prepared illustration of the proposed workflow. Physical validation is planned.</p>
             </div>
 
             <div className="film-captions" aria-live={reduced ? 'polite' : undefined}>
+              {ascCaptions.map((caption, k) => <div key={caption.kicker} className="film-caption" data-active={asc === k} aria-hidden={asc !== k}>
+                <p className="film-kicker">{caption.kicker}</p>
+                <h2>{caption.title}</h2>
+                <p>{caption.body}</p>
+                {caption.note && <p className="film-note">{caption.note}</p>}
+              </div>)}
               {captions.map((caption, index) => {
-                const active = beat === index + 1
+                const active = asc < 0 && beat === index + 1
                 return <div key={caption.kicker} className="film-caption" data-active={active} aria-hidden={!active}>
                   <p className="film-kicker">{caption.kicker}</p>
                   <h2>{caption.title}</h2>
                   <p>{caption.body}</p>
                   {index === 3 && <dl className="film-spec">
                     <div><dt>Finished chest, flat</dt><dd>520 mm ± 5</dd></div>
-                    <div><dt>Body length, HPS</dt><dd>680 mm</dd></div>
-                    <div><dt>Sleeve length</dt><dd>210 mm</dd></div>
+                    <div><dt>Body length, HPS</dt><dd>{st014.body.revB} mm</dd></div>
+                    <div><dt>Sleeve length</dt><dd>{st014.sleeve.revB} mm</dd></div>
                     <div><dt>Material</dt><dd>Measured jersey + rib</dd></div>
                   </dl>}
                   {index === 1 && <p className="film-note">Front view cannot show the back neck. That comes from the back flat, or the job goes to review.</p>}
@@ -659,20 +725,22 @@ export function GarmentFilm({ onOpenStudio }: Props) {
           </div>
 
           <div className="film-nav">
-            <button type="button" className="film-step" onClick={() => seek(beat - 1)} disabled={beat === 0} aria-label="Previous stage"><ChevronLeft size={18} aria-hidden="true" /></button>
+            <button type="button" className="film-step" onClick={() => seek(stopIndex - 1)} disabled={stopIndex === 0} aria-label="Previous stage"><ChevronLeft size={18} aria-hidden="true" /></button>
             <div className="film-acts" role="group" aria-label="Jump to a stage of the prepared sequence">
-              {acts.map((act, index) => <button key={act.label} type="button" aria-pressed={index === actIndex} onClick={() => seek(act.beat)}>
+              {navActs.map((act, index) => <button key={act.label} type="button" aria-pressed={index === actIndex} onClick={() => seek(act.stop)}>
                 <span aria-hidden="true">{act.range}</span>{act.label}
               </button>)}
             </div>
-            <button type="button" className="film-step" onClick={() => seek(beat + 1)} disabled={beat === captions.length} aria-label="Next stage"><ChevronRight size={18} aria-hidden="true" /></button>
+            <button type="button" className="film-step" onClick={() => seek(stopIndex + 1)} disabled={stopIndex === stops.length - 1} aria-label="Next stage"><ChevronRight size={18} aria-hidden="true" /></button>
           </div>
         </div>
       </section>
       <div className="film-transcript press-wrap">
         <details className="press-details">
           <summary>Read the full sequence as text</summary>
-          <ol>{captions.map(({ kicker, title, body }) => <li key={kicker}><strong>{kicker.replace(/^\d+ · /, '')}: {title}</strong> {body}</li>)}</ol>
+          <ol>{sequence.map(({ kicker, title, body }) => <li key={kicker}><strong>{kicker.replace(/^\d+ · /, '')}: {title}</strong> {body}</li>)}</ol>
+          <h3>The six stations, as text</h3>
+          <ul>{stations.map((s) => <li key={s.code}><strong>{s.code} {s.name}.</strong> In: {s.inLine} For: {s.forLine} Does: {s.doesLine} Out: {s.outLine} Human: {s.humanLine}</li>)}</ul>
         </details>
       </div>
     </>

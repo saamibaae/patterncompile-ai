@@ -1,9 +1,10 @@
 /**
  * Prepared presentation geometry for the Round 1 garment film.
  *
- * Every coordinate below is hand-authored in millimetres for one adult
- * crew-neck knit tee laid flat (finished chest 520 mm, body length 680 mm from
- * the high point shoulder, sleeve length 210 mm). Nothing here drafts, grades
+ * Every coordinate below is hand-authored in near-millimetre units for one adult
+ * crew-neck knit tee laid flat. The drawing is an illustration: its body length (about 680)
+ * and sleeve differ by a few millimetres from the revision B values in ST-014
+ * (src/content/prepared.ts), which the labels carry (body 690, sleeve 205). Nothing here drafts, grades
  * or measures anything at runtime: the film only interpolates between these
  * fixed drawings.
  */

@@ -1,3 +1,4 @@
+import { st014 } from './content/prepared'
 export type SketchKind = 'tee' | 'missing'
 export type Outcome = 'review' | 'discrepancy' | 'abstain'
 
@@ -58,8 +59,8 @@ const teeSpec = {
   constraints: 'One measured body lot and one qualified rib',
   measurements: {
     'Finished chest width (flat)': chestReview.target,
-    'Body length': '680 mm',
-    'Sleeve length': '210 mm',
+    'Body length': st014.body.revB + ' mm',
+    'Sleeve length': st014.sleeve.revB + ' mm',
   },
 }
 

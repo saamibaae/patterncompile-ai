@@ -3,9 +3,10 @@ import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { repositoryUrl } from '../links'
 
 const navItems = [
-  { href: '#studio-reveal', label: 'Compiler' },
+  { href: '#record', label: 'Record' },
+  { href: '#bench', label: 'Six modules' },
   { href: '#review', label: 'Verification' },
-  { href: '#research', label: 'Research' },
+  { href: '#economics', label: 'Economics' },
   { href: '#impact', label: 'Impact' },
 ] as const
 

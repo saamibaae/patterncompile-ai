@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { chestReview, pieceDetails } from './examples'
 import { studioPieces } from './components/garmentAssets'
 import type { SketchKind } from './examples'
+import { st014 } from './content/prepared'
 
 const { front, back, sleeve, band, heroFlat } = studioPieces
 export const pieceNumbers = pieceDetails.map(({ id }) => id)
@@ -72,7 +73,7 @@ export function PatternBoard({ labels, selected, stitch = true, dimensions = tru
         <g>
           <path className="dimension-line" d="M59 351v32m194-32v32M59 378H131m49 0h73M59 378l6-3m-6 3 6 3m188-3-6-3m6 3-6 3M54 56H30m24 293H30M35 56v140m0 16v137m0-293-3 6m3-6 3 6m-3 287-3-6m3 6 3-6" />
           <text x="156" y="382" className="dimension-label" textAnchor="middle">{discrepancy ? chestReview.measured : chestReview.target}</text>
-          <text x="35" y="207" className="dimension-label" textAnchor="middle" transform="rotate(-90 35 207)">680 mm</text>
+          <text x="35" y="207" className="dimension-label" textAnchor="middle" transform="rotate(-90 35 207)">{st014.body.revB} mm</text>
         </g>
       )}
     </svg>
@@ -100,7 +101,7 @@ export function MobilePieceDrawing({ label, selected, stitch, dimensions, discre
       {dimensions && selected === 0 && (
         <g>
           <path className="dimension-line" d="M-5 7h-20m20 292h-20m6-292v134m0 23v135m-3-287 3-5 3 5m-6 282 3 5 3-5M0 306v23m194-23v23M0 324h68m58 0h68m-189-3-5 3 5 3m184-6 5 3-5 3" />
-          <text x="-19" y="153" className="dimension-label" textAnchor="middle" transform="rotate(-90 -19 153)">680 mm</text>
+          <text x="-19" y="153" className="dimension-label" textAnchor="middle" transform="rotate(-90 -19 153)">{st014.body.revB} mm</text>
           <text x="97" y="328" className="dimension-label" textAnchor="middle">{discrepancy ? chestReview.measured : chestReview.target}</text>
         </g>
       )}
