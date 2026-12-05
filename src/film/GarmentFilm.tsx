@@ -142,10 +142,15 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const gT = 'translate(' + fmt(G.x) + ' ' + fmt(G.y) + ') scale(' + G.s.toFixed(4) + ') translate(0 -340)'
     qa('[data-garment-space]').forEach((g) => g.setAttribute('transform', gT))
 
-    const fabric = track(p, T.fabricOut)
+    // The fabric drains away from the top down while the copper stitching and the cut outline stay,
+    // so the flat drawing is what is left of the tee rather than a second picture faded in over it.
+    const drain = ramp(p, ...T.fabricDrain)
+    const fabric = 1 - drain
+    const drainGy = mix(-60, 780, drain)
+    const drainWorldY = G.y + G.s * (drainGy - 340)
     const lit = p >= T.lightSwitch ? 1 : 0
     const panelOpacity = track(p, [[0, 0], [.36, 0], [.43, .94], [.5, .94], [.56, 1]])
-    const outlineOpacity = track(p, [[0, 0], [.125, 0], [.18, 1]])
+    const outlineOpacity = track(p, [[0, 0], [.1, 0], [.13, 1]])
     const corrected = ramp(p, ...T.correct)
     const e = SIDE_DEVIATION * (1 - corrected)
     const detail = ramp(p, ...T.detail)
@@ -175,7 +180,16 @@ export function GarmentFilm({ onOpenStudio }: Props) {
       const d = morph(piece.cloth, piece.clothAnchor, piece.paper(piece.id === 'front' || piece.id === 'back' ? e : 0), piece.paperAnchor, unfold)
       group.querySelectorAll('[data-shape]').forEach((path) => path.setAttribute('d', d))
       const fabricPath = group.querySelector<SVGGElement>('[data-fabric]')
-      if (fabricPath) fabricPath.style.opacity = fmt(fabric)
+      if (fabricPath) {
+        fabricPath.style.opacity = drain >= 1 ? '0' : ''
+        if (drain > 0 && drain < 1) {
+          const edge = (drainWorldY - y) / s
+          const grad = group.ownerSVGElement?.querySelector('[data-drain-grad]')
+          grad?.setAttribute('y1', fmt(edge - 46))
+          grad?.setAttribute('y2', fmt(edge))
+          fabricPath.setAttribute('mask', 'url(#' + fabricPath.dataset.mask + ')')
+        } else fabricPath.removeAttribute('mask')
+      }
       const panelPath = group.querySelector<SVGPathElement>('[data-panel]')
       if (panelPath) {
         panelPath.style.fillOpacity = fmt(panelOpacity)
@@ -258,6 +272,13 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     if (needle) {
       needle.style.strokeDashoffset = fmt(1 - sd)
       needle.style.opacity = fmt(track(p, [[.055, 0], [.065, 1], [.125, 1], [.15, 0]]))
+    }
+    const drainLine = q('[data-drain-line]')
+    if (drainLine) {
+      drainLine.style.opacity = fmt(Math.sin(Math.PI * drain))
+      // Spans the sleeves near the top, then only the body below the armholes.
+      const half = mix(410, 272, ramp(drainGy, 200, 300))
+      drainLine.setAttribute('d', 'M' + fmt(-half) + ' ' + fmt(drainGy) + 'H' + fmt(half))
     }
     const stitched = q('[data-stitched]')
     if (stitched) stitched.style.opacity = fmt(ramp(p, .07, .125) * stitchOut)
@@ -445,7 +466,15 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                     <FabricDefs uid={uid + piece.id} clip={piece.id === 'front' ? uid + 'clip' : undefined} />
                     <g data-piece={piece.id}>
                       <path data-shape data-paper-shadow className="film-paper-shadow" transform="translate(7 11)" style={{ opacity: 0 }} />
-                      <g data-fabric>
+                      <defs>
+                        <linearGradient id={uid + piece.id + 'drain'} data-drain-grad gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-5000" y2="-4950">
+                          <stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" />
+                        </linearGradient>
+                        <mask id={uid + piece.id + 'drainmask'} maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000">
+                          <rect x="-4000" y="-4000" width="8000" height="8000" fill={'url(#' + uid + piece.id + 'drain)'} />
+                        </mask>
+                      </defs>
+                      <g data-fabric data-mask={uid + piece.id + 'drainmask'}>
                         <path data-shape fill={'url(#' + uid + piece.id + (piece.id === 'band' ? 'rib' : piece.id === 'back' ? 'back' : piece.id === 'front' ? 'jersey' : 'sleeve') + ')'} />
                         <path data-shape fill={'url(#' + uid + piece.id + 'knit)'} opacity=".6" className="film-knit" />
                         <FabricLight piece={piece.id} uid={uid + piece.id} />
@@ -477,6 +506,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                       {Object.entries(stitches).filter(([key]) => key !== 'ribTicks' && key !== 'centre').map(([key, d]) =>
                         <path key={key} d={d} pathLength={1} />)}
                     </g>
+                    <path data-drain-line className="film-drain-line" d="M0 0" style={{ opacity: 0 }} />
                     <g data-stitched className="film-stitched" style={{ opacity: 0 }}>
                       <path d={stitches.shoulders + stitches.armholes + stitches.neckSeam} className="film-stitch-line" />
                       <path d={stitches.hem + stitches.sleeveHems} className="film-stitch-line" />

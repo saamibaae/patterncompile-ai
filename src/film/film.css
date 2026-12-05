@@ -522,3 +522,6 @@
   .film-release-status { display: inline; white-space: nowrap; }
   .film-gauge .film-release-icon { width: .85rem; height: .85rem; }
 }
+
+/* Fabric drain line (G1): a copper read-line passes down the tee as the fabric gives way to the drawing. */
+.film-drain-line { fill: none; stroke: var(--film-accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgba(239, 171, 123, .75)); }
