@@ -24,7 +24,8 @@ export const ASC_COUNT = ascRest.length
 
 /** The act under reading position u, or -1 outside the hold. */
 export function actAt(u: number) {
-  if (u <= 0.012 || u >= 1) return -1
+  // The last station hands over at the midpoint of the bench fade, the same rule as the pans between stations.
+  if (u <= 0.012 || u >= 0.975) return -1
   if (u < 0.225) return 0
   if (u < 0.54) return 1
   const stop = ascRest.slice(2)
