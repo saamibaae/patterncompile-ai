@@ -719,11 +719,18 @@ function FabricDefs({ uid, clip }: { uid: string; clip?: string }) {
 /** Light, drape and edge shading for the garment, drawn once in garment millimetres. */
 function FabricLight({ piece, uid }: { piece: PieceId; uid: string }) {
   if (piece === 'band') return <g transform={'translate(0 -' + anchors.bandCloth[1] + ')'}>
+    {/* 1x1 rib: wales run across the band, so a dashed stroke along its middle draws them square to the edge. */}
+    <clipPath id={uid + 'bclip'}><path d={toPath(bandCloth)} /></clipPath>
+    <g clipPath={'url(#' + uid + 'bclip)'}>
+      <path d="M-90 2C-86 128.5 86 128.5 90 2" fill="none" stroke="#06100a" strokeOpacity=".42" strokeWidth="34" strokeDasharray="1.3 2.1" />
+      <path d="M-90 2C-86 128.5 86 128.5 90 2" fill="none" stroke="#eef0cf" strokeOpacity=".14" strokeWidth="34" strokeDasharray=".8 2.6" strokeDashoffset="1.9" />
+    </g>
     <path d="M-100 6C-96 145 96 145 100 6" fill="none" stroke="#06100a" strokeOpacity=".5" strokeWidth="4" />
     <path d="M-80-2C-76 112 76 112 80-2" fill="none" stroke="#e8eed8" strokeOpacity=".22" strokeWidth="3" />
   </g>
   if (piece === 'back') return <g transform="translate(0 -340)">
     <path d={backRib} fill="none" stroke={'url(#' + uid + 'rib)'} strokeWidth="18" />
+    <path d={backRib} fill="none" stroke="#06100a" strokeOpacity=".4" strokeWidth="18" strokeDasharray="1.3 2.1" />
     <path d="M-80-2C-76 40 76 40 80-2" fill="none" stroke="#030805" strokeOpacity=".5" strokeWidth="26" />
   </g>
   if (piece === 'left' || piece === 'right') return <g transform={'translate(' + -anchors.sleeveCloth[0] + ' ' + -anchors.sleeveCloth[1] + ')'}>
