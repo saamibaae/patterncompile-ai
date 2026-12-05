@@ -45,8 +45,8 @@ const captions = [
   { kicker: '06 · Compilation', title: 'Each component becomes a pattern piece.', body: 'Deterministic rules would draft each piece from the confirmed recipe. The folded sleeve opens around its cap and the rib straightens into a strip. The paths shown are pre-drawn.' },
   { kicker: '07 · Drafting detail', title: 'Seams, notches and grain.', body: 'Each piece carries a seam allowance, matching notches (single at the front armhole, double at the back) and a grainline for cutting.' },
   { kicker: '08 · Pattern sheet', title: 'One sheet you can inspect.', body: 'Proposed outputs: versioned JSON, editable SVG and an actual-size tiled PDF with a 100 mm calibration square.' },
-  { kicker: '09 · Independent check', title: 'Generated is not the same as ready.', body: 'A separate verifier would read the exported geometry back against the confirmed specification. Here the prepared export is too wide at the chest, so the pattern is held before any fabric is cut.' },
-  { kicker: '10 · Prepared correction', title: 'Corrected, then handed to a person.', body: 'In this prepared example the side seams return to 520 mm, inside the 515–525 mm interval. A digital pass is not physical proof: patternmaker approval and a sewn, measured sample still follow.' },
+  { kicker: '09 · Independent check', title: 'Generated is not the same as ready.', body: 'A separate verifier would check the export against the confirmed spec. This one is 10 mm too wide at the chest, so it is held before any cutting.' },
+  { kicker: '10 · Prepared correction', title: 'Corrected, then handed to a person.', body: 'The side seams return to 520 mm, inside 515–525. A digital pass is not proof. Next: patternmaker approval, then a sewn sample, measured.' },
 ] as const
 
 function garmentPose(p: number, L: FilmLayout): Pose {
@@ -436,7 +436,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                         <text className="film-lbl film-tag" x={piece.mirror ? 0 : 0} y={piece.id === 'band' ? -70 : -230}
                           transform={piece.mirror ? 'scale(-1 1)' : undefined} textAnchor="middle" style={{ fontSize: lbl / L.explode.s }}>{piece.label}</text>
                       </g>
-                      <PieceDetail piece={piece} fontSize={lbl / L.table[piece.id].s} />
+                      <PieceDetail piece={piece} fontSize={lbl / L.table[piece.id].s} tall={L.name === 'tall'} />
                       {(piece.id === 'front' || piece.id === 'back') && <Verification piece={piece.id} fontSize={(L.name === 'tall' ? 9.5 : lbl) / L.table.front.s} />}
                     </g>
                   </svg>
@@ -620,7 +620,7 @@ function FabricLight({ piece, uid }: { piece: PieceId; uid: string }) {
   </g>
 }
 
-function PieceDetail({ piece, fontSize }: { piece: PieceSpec; fontSize: number }) {
+function PieceDetail({ piece, fontSize, tall }: { piece: PieceSpec; fontSize: number; tall: boolean }) {
   const flip = piece.mirror ? 'scale(-1 1)' : undefined
   if (piece.id === 'band') {
     const d = draftDetail.band
@@ -628,8 +628,8 @@ function PieceDetail({ piece, fontSize }: { piece: PieceSpec; fontSize: number }
       <path d={d.seam} className="film-seamline" />
       <path d={d.fold} className="film-fold" />
       <path d={d.notches + d.grain} className="film-mark" />
-      <text x="-176" y={-36} className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
-      <text x="176" y={-36} textAnchor="end" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.cut}</text>
+      <text x={tall ? 0 : -176} y={-36} textAnchor={tall ? 'middle' : undefined} className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
+      <text x={tall ? 0 : 176} y={tall ? 26 + fontSize * 1.05 : -36} textAnchor={tall ? 'middle' : 'end'} className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.cut}</text>
     </g>
   }
   if (piece.id === 'left' || piece.id === 'right') {
@@ -638,8 +638,8 @@ function PieceDetail({ piece, fontSize }: { piece: PieceSpec; fontSize: number }
       <path d={sleeveSeamline} className="film-seamline" />
       <path d={d.notches + d.grain} className="film-mark" />
       <g transform={flip}>
-        <text x="0" y="158" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
-        <text x="0" y={158 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{piece.cut}</text>
+        <text x="0" y="158" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{tall ? piece.label.replace('LEFT', 'L').replace('RIGHT', 'R') : piece.label}</text>
+        <text x="0" y={158 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .82 }}>{tall ? piece.cut.replace(' · MIRROR OF LEFT', ' · MIRROR') : piece.cut}</text>
       </g>
     </g>
   }
@@ -696,7 +696,7 @@ function SheetBlock({ L }: { L: FilmLayout }) {
       const col = tall ? i % 2 : i
       const row = tall ? Math.floor(i / 2) : 0
       const cx = x + 12 + col * cw
-      const cy = y + 22 + row * (h / 2)
+      const cy = tall ? y + 22 + row * (h / 2) : y + h / 2 - f * .35
       return <g key={k}>
         <text x={cx} y={cy} className="film-lbl film-sheet-k" style={{ fontSize: f * .78 }}>{k}</text>
         <text x={cx} y={cy + f * 1.5} className="film-sheet-v" style={{ fontSize: f * 1.08 }}>{v}</text>
@@ -705,7 +705,7 @@ function SheetBlock({ L }: { L: FilmLayout }) {
     <g transform={'translate(' + (x + w - sq - 14) + ' ' + (y + (h - sq) / 2) + ')'}>
       <rect width={sq} height={sq} className="film-calib" />
       <path d={'M0 ' + sq / 2 + 'h' + sq + 'M' + sq / 2 + ' 0v' + sq} className="film-calib-cross" />
-      <text x={sq / 2} y={sq / 2 - 5} textAnchor="middle" className="film-lbl" style={{ fontSize: f * .72 }}>100 MM</text>
+      <text x={sq / 2} y={sq / 2 - 5} textAnchor="middle" className="film-lbl" style={{ fontSize: Math.min(f * .72, sq / 5.2) }}>100 MM</text>
     </g>
   </g>
 }
