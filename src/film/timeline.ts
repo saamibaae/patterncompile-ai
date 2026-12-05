@@ -26,7 +26,7 @@ export function trackVec<T extends readonly number[]>(p: number, stops: readonly
 export const beats = [0, .055, .13, .215, .29, .37, .49, .585, .66, .74, .875] as const
 export const beatAt = (p: number) => beats.reduce<number>((active, start, index) => p >= start ? index : active, 0)
 /** A resting progress inside each beat, used by the stage buttons and reduced motion. */
-export const beatRest = [.02, .105, .19, .265, .345, .455, .565, .635, .715, .83, .993] as const
+export const beatRest = [.02, .105, .19, .265, .345, .455, .578, .635, .715, .83, .993] as const
 
 export const acts = [
   { label: 'Garment', beat: 0, range: '01' },
@@ -42,10 +42,12 @@ export const T = {
   flatsOut: [.37, .44] as const,
   explode: [[.37, 0], [.435, 1], [.49, 1], [.56, 0]] as const,
   unfold: [.425, .475] as const,
-  lightSwitch: .566,
-  lamp: [.548, .59] as const,
+  lightSwitch: .559,
+  lamp: [.553, .565] as const,
   light: [[.5, 0], [.585, 1]] as const,
-  flights: { back: [.49, .555], front: [.493, .558], left: [.512, .578], right: [.498, .565], band: [.505, .572] } as const,
+  // The small pieces are placed one at a time over the still-open garment (right sleeve first, to free
+  // its slot), then the two body panels slide into place, so no two pieces cross in the air.
+  flights: { right: [.49, .522], left: [.494, .546], band: [.502, .55], back: [.515, .556], front: [.518, .558] } as const,
   stitchDraw: [.06, .125] as const,
   fabricDrain: [.122, .192] as const,
   callouts: [.225, .27] as const,
