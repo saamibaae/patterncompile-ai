@@ -437,7 +437,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                       <path data-shape data-paper-shadow className="film-paper-shadow" transform="translate(7 11)" style={{ opacity: 0 }} />
                       <g data-fabric>
                         <path data-shape fill={'url(#' + uid + piece.id + (piece.id === 'band' ? 'rib' : piece.id === 'back' ? 'back' : piece.id === 'front' ? 'jersey' : 'sleeve') + ')'} />
-                        <path data-shape fill={'url(#' + uid + piece.id + 'knit)'} opacity=".55" />
+                        <path data-shape fill={'url(#' + uid + piece.id + 'knit)'} opacity=".6" className="film-knit" />
                         <FabricLight piece={piece.id} uid={uid + piece.id} />
                       </g>
                       <path data-shape data-panel className="film-panel" style={{ fillOpacity: 0, strokeOpacity: 0 }} />
@@ -582,9 +582,12 @@ function FabricDefs({ uid, clip }: { uid: string; clip?: string }) {
     <linearGradient id={uid + 'sweep'} x1="0" y1="0" x2="1" y2="0">
       <stop stopColor="#fff6df" stopOpacity="0" /><stop offset=".5" stopColor="#fff6df" stopOpacity=".2" /><stop offset="1" stopColor="#fff6df" stopOpacity="0" />
     </linearGradient>
-    <pattern id={uid + 'knit'} width="5" height="6.5" patternUnits="userSpaceOnUse">
-      <path d="M.6 0Q.6 2.6 2.5 5.4Q4.4 2.6 4.4 0" fill="none" stroke="#e6e2bd" strokeOpacity=".34" strokeWidth=".7" />
-      <path d="M1.2 0l1.3 3.6L3.8 0" fill="none" stroke="#06110a" strokeOpacity=".45" strokeWidth=".55" />
+    {/* Single-jersey face: columns of V-shaped loops (wales), drawn larger than life so they read at hero size. */}
+    <pattern id={uid + 'knit'} width="8" height="9" patternUnits="userSpaceOnUse">
+      <path d="M.7-.5C.9 3 2.4 6.2 4 8.6" fill="none" stroke="#eef0cf" strokeOpacity=".42" strokeWidth="1.15" strokeLinecap="round" />
+      <path d="M7.3-.5C7.1 3 5.6 6.2 4 8.6" fill="none" stroke="#eef0cf" strokeOpacity=".3" strokeWidth="1.15" strokeLinecap="round" />
+      <path d="M2.2 0C2.6 2.4 3.3 4.6 4 6.2C4.7 4.6 5.4 2.4 5.8 0" fill="none" stroke="#041008" strokeOpacity=".55" strokeWidth=".8" />
+      <path d="M0 8.9H8" stroke="#041008" strokeOpacity=".18" strokeWidth=".5" />
     </pattern>
     {clip && <clipPath id={clip}><path d={toPath(frontSeam())} /></clipPath>}
   </defs>

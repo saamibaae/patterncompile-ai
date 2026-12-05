@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { CutInk } from '../film/CutInk'
 import { Flat } from '../film/Flat'
 
@@ -11,7 +11,27 @@ export function ClosingSheet() {
   const id = useId()
   const s = .48 // flat: mm to plate units
   const chestY = 100 + 300 * s
-  return <svg className="proof-art" viewBox="0 0 690 565" role="img" aria-label="Closing plate: the crew-neck tee as a technical flat, its five cut pieces, a 520 millimetre chest guide, and the prepared release state, to patternmaker." focusable="false">
+  // The plate assembles once, when it comes into view: the cut pieces start laid over the
+  // tee at its scale, then step out to the margin as the finished flat appears.
+  const ref = useRef<SVGSVGElement>(null)
+  const [state, setState] = useState<'cut' | 'sewn'>('sewn')
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (el.getBoundingClientRect().top < window.innerHeight * .8) return
+    setState('cut')
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setState('sewn'); io.disconnect() }
+    }, { threshold: .45 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  /** CSS transform that carries a piece from its margin position to its place on the tee. */
+  const lay = (orbit: [number, number], scale: number, target: [number, number]) => {
+    const k = s / scale
+    return { '--lay': 'translate(' + (target[0] - k * orbit[0]) + 'px, ' + (target[1] - k * orbit[1]) + 'px) scale(' + k + ')' } as React.CSSProperties
+  }
+  return <svg ref={ref} data-state={state} className="proof-art" viewBox="0 0 690 565" role="img" aria-label="Closing plate: the crew-neck tee as a technical flat, its five cut pieces, a 520 millimetre chest guide, and the prepared release state, to patternmaker." focusable="false">
     <defs>
       <pattern id={id + '-grid'} width="22" height="22" patternUnits="userSpaceOnUse">
         <path d="M22 0H0V22M9 11h4m-2-2v4" fill="none" stroke="#799487" strokeOpacity=".22" />
@@ -29,11 +49,11 @@ export function ClosingSheet() {
     <path className="proof-corners" d="M34 67V36h31m560 0h31v31M34 496v31h31m560 0h31v-31M31 485h628m-628 28h628" />
 
     <g className="proof-orbit-pieces">
-      <g><g transform="translate(98 90) scale(.14)"><CutInk piece="front" /></g></g>
-      <g><g transform="translate(592 90) scale(.14)"><CutInk piece="back" /></g></g>
-      <g><g transform="translate(98 330) scale(.18)"><CutInk piece="sleeve" /></g></g>
-      <g><g transform="translate(592 330) scale(-.18 .18)"><CutInk piece="sleeve" /></g></g>
-      <g><g transform="translate(345 456) scale(.26)"><CutInk piece="band" /></g></g>
+      <g style={lay([592, 90], .14, [345, 100])}><g transform="translate(592 90) scale(.14)"><CutInk piece="back" /></g></g>
+      <g style={lay([98, 90], .14, [345, 100])}><g transform="translate(98 90) scale(.14)"><CutInk piece="front" /></g></g>
+      <g style={lay([98, 330], .18, [182, 126])}><g transform="translate(98 330) scale(.18)"><CutInk piece="sleeve" /></g></g>
+      <g style={lay([592, 330], .18, [508, 126])}><g transform="translate(592 330) scale(-.18 .18)"><CutInk piece="sleeve" /></g></g>
+      <g style={lay([345, 456], .26, [345, 106])}><g transform="translate(345 456) scale(.26)"><CutInk piece="band" /></g></g>
     </g>
 
     <g className="proof-material" transform={'translate(345 100) scale(' + s + ')'}>

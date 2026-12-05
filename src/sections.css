@@ -140,3 +140,22 @@ html:has(.site.in-showcase), html:has(.site.in-showcase) body { background: var(
   .closing-chest { transform-origin: center; transform: scale(1.5); }
   .closing-stamp { transform-origin: right bottom; transform: scale(1.9); }
 }
+
+/* Finale callback: the cut pieces start laid over the tee at its own scale, then step out to
+   the margin as the sewn flat appears (src/components/ClosingSheet.tsx sets data-state). */
+.proof-orbit-pieces, .proof-orbit-pieces > g, .proof-material, .proof-metrology { animation: none !important; }
+.proof-orbit-pieces > g { transition: transform 1.05s cubic-bezier(.2, .7, .1, 1), opacity .5s ease; }
+.proof-orbit-pieces > g:nth-child(2) { transition-delay: 60ms; }
+.proof-orbit-pieces > g:nth-child(3) { transition-delay: 120ms; }
+.proof-orbit-pieces > g:nth-child(4) { transition-delay: 160ms; }
+.proof-orbit-pieces > g:nth-child(5) { transition-delay: 220ms; }
+.proof-material { transition: opacity .7s ease .5s; }
+.proof-art .closing-chest, .proof-art .closing-stamp, .proof-art .proof-metrology { transition: opacity .5s ease 1s; }
+.proof-art[data-state="cut"] .proof-orbit-pieces > g { transform: var(--lay); }
+.proof-art[data-state="cut"] .proof-material,
+.proof-art[data-state="cut"] .closing-stamp,
+.proof-art[data-state="cut"] .proof-metrology { opacity: 0; }
+.proof-art[data-state="cut"] .proof-orbit-pieces .plate-outline { fill: #34523f; }
+@media (prefers-reduced-motion: reduce) {
+  .proof-orbit-pieces > g, .proof-material, .proof-art .closing-stamp, .proof-art .proof-metrology { transition: none; }
+}
