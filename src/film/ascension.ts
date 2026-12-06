@@ -22,6 +22,24 @@ export const uToGlobal = (u: number) => A + HOLD * u
 export const ascRest = [0.205, 0.5, 0.575, 0.645, 0.715, 0.785, 0.855, 0.93] as const
 export const ASC_COUNT = ascRest.length
 
+/**
+ * Where a pause between two stations settles: the resting P of the nearer station, or null when P is not
+ * mid-pan. Used only to ease the drawing after scrolling stops; the page itself never moves.
+ */
+export function settleP(P: number): number | null {
+  const u = holdU(P)
+  const stops = ascRest.slice(2)
+  if (u <= stops[0] || u >= stops[stops.length - 1]) return null
+  for (let i = 0; i < stops.length - 1; i++) {
+    const a = stops[i], b = stops[i + 1]
+    if (u > a && u < b) {
+      if (u - a <= 0.011 || b - u <= 0.011) return null
+      return uToGlobal(u < (a + b) / 2 ? a : b)
+    }
+  }
+  return null
+}
+
 /** The act under reading position u, or -1 outside the hold. */
 export function actAt(u: number) {
   // The last station hands over at the midpoint of the bench fade, the same rule as the pans between stations.
@@ -120,8 +138,14 @@ export function paintAscension(stage: HTMLElement, P: number) {
   const rest = ascRest.slice(2)
   const bx = track(u, [[0.53, 0] as const, ...rest.flatMap((r, k) => [[r - 0.011, k] as const, [r + 0.011, k] as const]), [1, 5] as const])
   set('--bx', bx)
-  stage.style.setProperty('--bench', (ramp(u, 0.538, 0.576) * (1 - ramp(u, 0.955, 0.995))).toFixed(4))
+  const bench = ramp(u, 0.538, 0.576) * (1 - ramp(u, 0.955, 0.995))
+  stage.style.setProperty('--bench', bench.toFixed(4))
   for (let i = 0; i < 6; i++) set('--st' + i, clamp(1 - Math.abs(bx - i) * 1.7))
+  // Station captions are drawn from the same bench position as the panels, frame by frame: a caption is full
+  // while its panel is the one in front and gone by the pan midpoint, where the next one takes over.
+  // No CSS timing, so a fast or reversed scroll can never leave one module's caption beside another's panel.
+  const benchIn = clamp(bench * 2 - 1)
+  for (let i = 0; i < 6; i++) stage.style.setProperty('--sc' + i, (clamp((0.5 - Math.abs(bx - i)) * 3.2) * benchIn).toFixed(4))
   for (let i = 0; i < 6; i++) set('--ret' + i, ramp(bx, i - 0.35, i + 0.1))
 
   // Threads are drawn in pixels from the sheets' current positions.

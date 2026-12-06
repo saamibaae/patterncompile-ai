@@ -221,6 +221,9 @@
   transition: opacity .14s, transform .14s, visibility 0s .14s;
 }
 .film-caption[data-active="true"] { opacity: 1; visibility: visible; transform: none; transition: opacity .22s .06s, transform .22s .06s, visibility 0s; }
+/* Station captions follow the bench frame by frame (--cap from the same position as the panels), so they carry no CSS timing. */
+.film-caption[data-station] { transition: none; }
+.film-caption[data-station][data-active="true"] { opacity: var(--cap, 1); transform: translateY(calc((1 - var(--cap, 1)) * .8rem)); transition: none; }
 .film-kicker { margin: 0 0 1rem; font: 600 .72rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--film-accent); display: flex; align-items: center; gap: .7rem; }
 .film-kicker::before { content: ''; width: 1.6rem; height: 1px; background: currentColor; }
 .film-caption h2 { margin: 0; font: 560 clamp(2rem, 3.3vw, 3.5rem)/.98 var(--display); letter-spacing: -.055em; text-wrap: balance; }

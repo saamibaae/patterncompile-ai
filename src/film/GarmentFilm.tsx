@@ -10,7 +10,7 @@ import { layouts, tallQuery, type FilmLayout, type PieceId, type Pose } from './
 import { navigateTo } from '../nav'
 import { beatAt, beatRest, beats, clamp, mix, ramp, T, track, trackVec } from './timeline'
 import { AscensionOverlay } from './Ascension'
-import { ascCaptions, ascRest, ASC_COUNT, P_AT, paintAscension, stations, toFilm, toGlobal, uToGlobal } from './ascension'
+import { ascCaptions, ascRest, ASC_COUNT, P_AT, paintAscension, settleP, stations, toFilm, toGlobal, uToGlobal } from './ascension'
 import { st014 } from '../content/prepared'
 
 /** Visual exaggeration of the +5 mm per-side export deviation, labelled on screen. */
@@ -309,7 +309,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
         holdEl.style.opacity = fmt(Math.min(1, hs * 2.5) * (1 - ramp(recheck, .85, .95)))
         // State A names the failure; once a correction is on the table the stamp says the HOLD is waiting on the recheck.
         const sub = holdEl.querySelector('[data-stamp-sub]')
-        const subText = recheck > .001 ? 'RECHECK RUNNING' : corrected > .02 ? 'RECHECK PENDING' : '+5 MM OVER LIMIT'
+        const subText = recheck > .001 ? 'RECHECK RUNNING' : corrected >= .999 ? 'RECHECK PENDING' : corrected > .001 ? 'CORRECTION IN PROGRESS' : '+5 MM OVER LIMIT'
         if (sub && sub.textContent !== subText) sub.textContent = subText
         holdEl.setAttribute('transform', 'translate(0 470) scale(' + k.toFixed(3) + ') translate(0 -470)')
         const ink = holdEl.querySelector<SVGRectElement>('[data-stamp-ink]')
@@ -344,16 +344,20 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     const set = (key: string, text: string) => root.querySelectorAll(`[data-readout="${key}"]`).forEach((el) => { el.textContent = text })
     // The verifier's panel reports only what it has read from an exported file: while the draft is being
     // corrected it still shows the held reading, then it re-reads the corrected export, and only then clears.
-    const correcting = corrected > .001 && recheck < .001
+    // One value drives the drawing, its label, the gauge and the readout: the whole-millimetre width `shown`.
+    // While the correction runs every number moves together and the status says so; "corrected to 520"
+    // appears only once the draft reaches 520, and the HOLD clears only after the recheck passes.
+    const inCorrection = corrected > .001 && corrected < .999 && recheck < .001
+    const correctedPending = corrected >= .999 && recheck < .001
     const rechecking = recheck >= .001 && !passed
-    const reading = correcting ? st014.exportChest : shown
-    set('export', rechecking ? 'Re-reading…' : reading + ' mm')
-    const dev = reading - 520
-    set('deviation', rechecking ? '…' : (dev > 0 ? '+' : '') + dev + ' mm')
-    set('release', overLimit || correcting ? 'Blocked by HOLD' : rechecking ? 'Awaiting recheck' : measuring ? 'Awaiting check' : 'Open for review')
-    set('status', correcting ? 'HOLD · corrected to 520, recheck pending' : overLimit ? 'HOLD · +' + (shown - 525) + ' mm beyond 525' : rechecking ? 'HOLD · independent recheck running' : measuring ? 'Measuring…' : 'Recheck passed · HOLD cleared')
-    root.querySelectorAll('[data-readout-status]').forEach((el) => { (el as HTMLElement).dataset.status = overLimit || correcting ? 'hold' : measuring || rechecking ? 'measuring' : 'ok' })
-    root.style.setProperty('--gauge', fmt(correcting ? st014.exportChest : rechecking ? mix(st014.exportChest, width, recheck / .85) : width))
+    const correcting = inCorrection || correctedPending
+    set('export', shown + ' mm')
+    const dev = shown - 520
+    set('deviation', (dev > 0 ? '+' : '') + dev + ' mm')
+    set('release', overLimit || correcting || rechecking ? 'Blocked by HOLD' : measuring ? 'Awaiting check' : 'Open for review')
+    set('status', inCorrection ? 'HOLD · correction in progress' : correctedPending ? 'HOLD · corrected to 520, recheck pending' : rechecking ? 'HOLD · independent recheck running' : overLimit ? 'HOLD · +' + (shown - 525) + ' mm beyond 525' : measuring ? 'Measuring…' : 'Recheck passed · HOLD cleared')
+    root.querySelectorAll('[data-readout-status]').forEach((el) => { (el as HTMLElement).dataset.status = overLimit || correcting || rechecking ? 'hold' : measuring ? 'measuring' : 'ok' })
+    root.style.setProperty('--gauge', fmt(width))
 
     // Back technical flat slides out from behind the garment, then returns.
     const bf = q('[data-backflat]')
@@ -491,28 +495,53 @@ export function GarmentFilm({ onOpenStudio }: Props) {
     let raf = 0
     let last = -1
     let near = true
-    const measure = () => {
+    // Settle: when scrolling stops between two stations, the drawing eases to the nearer station so no panel
+    // is left half-panned under the record mask. Only what is drawn moves (an offset on P); the page never
+    // scrolls. Any new scroll eases the offset back to zero, so the film rejoins the scroll position smoothly.
+    let offset = 0
+    let tween: { from: number; to: number; t0: number; d: number } | null = null
+    let idle = 0
+    const scrollP = () => clamp(-el.getBoundingClientRect().top / Math.max(1, el.offsetHeight - st.offsetHeight))
+    const ease = (t: number) => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
+    const measure = (now: number) => {
       raf = 0
       if (!near) return
-      const rect = el.getBoundingClientRect()
-      const span = Math.max(1, el.offsetHeight - st.offsetHeight)
-      const p = clamp(-rect.top / span)
+      if (tween) {
+        const k = clamp((now - tween.t0) / tween.d)
+        offset = tween.from + (tween.to - tween.from) * ease(k)
+        if (k >= 1) tween = null
+      }
+      const p = clamp(scrollP() + offset)
+      if (tween) raf = requestAnimationFrame(measure)
       if (Math.abs(p - last) < 1e-5) return
       last = p
       paintAll(p)
     }
-    const schedule = () => { if (!raf) raf = requestAnimationFrame(measure) }
+    const settle = () => {
+      const p = scrollP()
+      const target = settleP(p)
+      if (target === null) return
+      tween = { from: offset, to: target - p, t0: performance.now(), d: 420 }
+      if (!raf) raf = requestAnimationFrame(measure)
+    }
+    const schedule = () => {
+      if (offset !== 0 || tween) tween = { from: offset, to: 0, t0: performance.now(), d: 240 }
+      window.clearTimeout(idle)
+      idle = window.setTimeout(settle, 320)
+      if (!raf) raf = requestAnimationFrame(measure)
+    }
     const io = new IntersectionObserver(([entry]) => {
       near = entry.isIntersecting
       if (near) schedule()
     }, { rootMargin: '200px 0px' })
     io.observe(el)
     last = -1
-    measure()
+    measure(performance.now())
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     return () => {
       cancelAnimationFrame(raf)
+      window.clearTimeout(idle)
       io.disconnect()
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
@@ -624,10 +653,10 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                       <path data-shape data-panel className="film-panel" style={{ fillOpacity: 0, strokeOpacity: 0 }} />
                       <g data-explode-tag style={{ opacity: 0 }}>
                         <text className="film-lbl film-tag" x={piece.mirror ? 0 : 0} y={piece.id === 'band' ? -70 : -230}
-                          transform={piece.mirror ? 'scale(-1 1)' : undefined} textAnchor="middle" style={{ fontSize: lbl / L.explode.s }}>{L.name === 'tall' ? piece.label.replace('03 SLEEVE · ', 'SLEEVE ') : piece.label}</text>
+                          transform={piece.mirror ? 'scale(-1 1)' : undefined} textAnchor="middle" style={{ fontSize: lbl * (L.name === 'wide' ? 1.18 : 1) / L.explode.s }}>{L.name === 'tall' ? piece.label.replace('03 SLEEVE · ', 'SLEEVE ') : piece.label}</text>
                       </g>
-                      <PieceDetail piece={piece} fontSize={lbl / L.table[piece.id].s} tall={L.name === 'tall'} />
-                      {(piece.id === 'front' || piece.id === 'back') && <Verification piece={piece.id} fontSize={(L.name === 'tall' ? 13.5 : lbl) / L.table.front.s} />}
+                      <PieceDetail piece={piece} fontSize={lbl * (L.name === 'wide' && piece.id !== 'band' ? 1.22 : 1) / L.table[piece.id].s} tall={L.name === 'tall'} />
+                      {(piece.id === 'front' || piece.id === 'back') && <Verification piece={piece.id} wide={L.name === 'wide'} fontSize={(L.name === 'tall' ? 13.5 : lbl * 1.2) / L.table.front.s} />}
                     </g>
                   </svg>
                 </div>
@@ -683,7 +712,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
                     {L.name === 'wide' && <text x={L.flatBack.x} y={640} textAnchor="middle" className="film-lbl film-lbl-muted" style={{ fontSize: lbl * 1.1 }}>MATERIAL · FROM MEASURED PROFILE, NOT THE DRAWING</text>}
                   </g>
                   <g data-dims style={{ opacity: 0 }} className="film-dims">
-                    <text x={L.flatFront.x} y={L.name === 'tall' ? 52 : 92} textAnchor="middle" className="film-lbl film-lbl-accent" style={{ fontSize: lbl }}>CONFIRMED SPECIFICATION · MM</text>
+                    <text x={L.flatFront.x} y={L.name === 'tall' ? 52 : 92} textAnchor="middle" className="film-lbl film-lbl-accent" style={{ fontSize: lbl * (L.name === 'wide' ? 1.15 : 1) }}>CONFIRMED SPECIFICATION · MM</text>
                     {annotations.dims.map(({ d, label, x, y, vertical }) => <g key={label}>
                       <path d={d} pathLength={1} />
                       <text x={x} y={y} textAnchor="middle" className="film-dim-label" style={{ fontSize: lbl * 1.15 }}
@@ -716,7 +745,7 @@ export function GarmentFilm({ onOpenStudio }: Props) {
             </div>
 
             <div className="film-captions" aria-live={reduced ? 'polite' : undefined}>
-              {ascCaptions.map((caption, k) => <div key={caption.kicker} className="film-caption" data-active={asc === k} aria-hidden={asc !== k}>
+              {ascCaptions.map((caption, k) => <div key={caption.kicker} className="film-caption" data-active={asc === k} aria-hidden={asc !== k} data-station={k >= 2 ? k - 2 : undefined} style={k >= 2 ? { '--cap': `var(--sc${k - 2}, 1)` } as React.CSSProperties : undefined}>
                 <p className="film-kicker">{caption.kicker}</p>
                 <h2>{caption.title}</h2>
                 <p>{caption.body}</p>
@@ -850,7 +879,7 @@ function PieceDetail({ piece, fontSize, tall }: { piece: PieceSpec; fontSize: nu
       <path d={d.fold} className="film-fold" />
       <path d={d.notches + d.grain} className="film-mark" />
       <text x={tall ? 0 : -176} y={-36} textAnchor={tall ? 'middle' : undefined} className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
-      <text x={tall ? 0 : 176} y={tall ? 26 + fontSize * 1.05 : -36} textAnchor={tall ? 'middle' : 'end'} className="film-lbl film-piece-sub" style={{ fontSize: fontSize * (tall ? .9 : .82) }}>{piece.cut}</text>
+      <text x={tall ? 0 : 176} y={tall ? 26 + fontSize * 1.05 : -36} textAnchor={tall ? 'middle' : 'end'} className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .9 }}>{piece.cut}</text>
     </g>
   }
   if (piece.id === 'left' || piece.id === 'right') {
@@ -861,7 +890,7 @@ function PieceDetail({ piece, fontSize, tall }: { piece: PieceSpec; fontSize: nu
       <g transform={flip}>
         {/* Phone labels are large, so they say less and sit inside the sleeve, clear of the hem seam. */}
         <text x="0" y={tall ? 148 : 158} textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{tall ? 'SLEEVE' : piece.label}</text>
-        <text x="0" y={tall ? 148 + fontSize * 1.02 : 158 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * (tall ? .9 : .82) }}>{tall ? (piece.mirror ? 'RIGHT' : 'LEFT') : piece.cut}</text>
+        <text x="0" y={tall ? 148 + fontSize * 1.02 : 158 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .9 }}>{tall ? (piece.mirror ? 'RIGHT' : 'LEFT') : piece.cut}</text>
       </g>
     </g>
   }
@@ -871,11 +900,13 @@ function PieceDetail({ piece, fontSize, tall }: { piece: PieceSpec; fontSize: nu
     <path d={d.notches} className="film-mark" />
     <path d={d.grain} className="film-mark" data-grain />
     <text x="0" y="600" textAnchor="middle" className="film-lbl film-piece-lbl" style={{ fontSize }}>{piece.label}</text>
-    <text x="0" y={600 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * (tall ? .9 : .82) }}>{tall ? piece.cut.replace(' · SINGLE ', ' · ') : piece.cut}</text>
+    <text x="0" y={600 + fontSize * 1.25} textAnchor="middle" className="film-lbl film-piece-sub" style={{ fontSize: fontSize * .9 }}>{tall ? piece.cut.replace(' · SINGLE ', ' · ') : piece.cut}</text>
   </g>
 }
 
-function Verification({ fontSize, piece }: { fontSize: number; piece: 'front' | 'back' }) {
+function Verification({ fontSize, piece, wide = false }: { fontSize: number; piece: 'front' | 'back'; wide?: boolean }) {
+  // Desktop: secondary verification notes read at a size closer to the value they explain.
+  const note = wide ? .86 : .78, fine = wide ? .8 : .7
   const hatch = useId().replace(/:/g, '') + 'hatch'
   const seam = toPath(piece === 'front' ? frontSeam() : backSeam())
   return <g data-verify style={{ opacity: 0 }} className="film-verify" transform="translate(0 -340)">
@@ -899,9 +930,9 @@ function Verification({ fontSize, piece }: { fontSize: number; piece: 'front' | 
       <path data-chest-line className="film-chest" />
       <rect x={-fontSize * 3.4} y={300 - fontSize * 1.05} width={fontSize * 6.8} height={fontSize * 1.6} rx="2" className="film-chest-box" />
       <text data-chest-value x="0" y={300 + fontSize * .34} textAnchor="middle" className="film-lbl film-chest-value" style={{ fontSize }}>530 MM</text>
-      <text x="0" y={300 + fontSize * 2.1} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .78 }}>FLAT CHEST · ALLOWED 515–525</text>
-      <text x="0" y={300 - fontSize * 2.6} textAnchor="middle" className="film-lbl film-verify-key" style={{ fontSize: fontSize * .78 }}>GREEN = TARGET 520</text>
-      <text x="0" y={300 - fontSize * 1.55} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * .7 }}>DEVIATION DRAWN ×{EXAGGERATE}</text>
+      <text x="0" y={300 + fontSize * 2.1} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * note }}>FLAT CHEST · ALLOWED 515–525</text>
+      <text x="0" y={300 - fontSize * 2.6} textAnchor="middle" className="film-lbl film-verify-key" style={{ fontSize: fontSize * note }}>GREEN = TARGET 520</text>
+      <text x="0" y={300 - fontSize * 1.55} textAnchor="middle" className="film-lbl film-verify-note" style={{ fontSize: fontSize * fine }}>DEVIATION DRAWN ×{EXAGGERATE}</text>
       {/* The cut line runs out from the centre along the hem and stops dead at the over-wide seams. */}
       <g data-cut className="film-cut" style={{ opacity: 0 }}>
         <path d="M-330 724H330" className="film-cut-track" />
@@ -920,7 +951,7 @@ function Verification({ fontSize, piece }: { fontSize: number; piece: 'front' | 
       <g data-stamp="ok" className="film-stamp film-stamp-ok" style={{ opacity: 0 }}>
         <rect x={-fontSize * 9} y={470 - fontSize * 2.2} width={fontSize * 18} height={fontSize * 3.9} rx="3" />
         <text x="0" y={470 + fontSize * .05} textAnchor="middle" style={{ fontSize: fontSize * 1.12 }}>WITHIN TOLERANCE</text>
-        <text x="0" y={470 + fontSize * 1.25} textAnchor="middle" style={{ fontSize: fontSize * .7 }}>PREPARED · TO PATTERNMAKER</text>
+        <text x="0" y={470 + fontSize * 1.25} textAnchor="middle" style={{ fontSize: fontSize * fine }}>PREPARED · TO PATTERNMAKER</text>
       </g>
     </>}
   </g>
@@ -943,7 +974,7 @@ function SheetBlock({ L }: { L: FilmLayout }) {
       const cx = x + 12 + col * cw
       const cy = tall ? y + 22 + row * (h / 2) : y + h / 2 - f * .35
       return <g key={k}>
-        <text x={cx} y={cy} className="film-lbl film-sheet-k" style={{ fontSize: f * (tall ? .9 : .78) }}>{k}</text>
+        <text x={cx} y={cy} className="film-lbl film-sheet-k" style={{ fontSize: f * (tall ? .9 : 1) }}>{k}</text>
         <text x={cx} y={cy + f * 1.5} className="film-sheet-v" style={{ fontSize: f * (tall ? .95 : 1.08) }}>{v}</text>
       </g>
     })}

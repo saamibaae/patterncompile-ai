@@ -71,7 +71,7 @@
 .asc-evidence > p:not(.asc-chip):not(.asc-not) { color: #d8d0bb; }
 .asc-not { color: var(--film-muted); font-size: .94em; }
 .asc-not::before { content: ''; display: block; margin-bottom: .3em; width: 1.4em; height: 1px; background: var(--copper); }
-.asc-chip { display: inline-block; padding: .12em .5em; font: 650 .74em/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--copper); border: 1px solid currentColor; }
+.asc-chip { display: inline-block; padding: .12em .5em; font: 650 .8em/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--copper); border: 1px solid currentColor; }
 
 /* Act III: the record */
 .asc-plate {
@@ -124,15 +124,14 @@
 }
 .asc-ghost-title { font: 650 .96em/1.2 var(--mono); padding-bottom: .4em; border-bottom: 2px solid var(--ink); }
 .asc-ghost ul { margin-top: .4em; display: grid; gap: .25em; }
-.asc-ghost li { font: 600 .72em/1.2 var(--mono); color: var(--copper-d); white-space: nowrap; }
+.asc-ghost li { font: 600 .8em/1.2 var(--mono); color: var(--copper-d); white-space: nowrap; }
+@media (max-width: 75rem) { .asc-ghost li { font-size: .72em; } .asc-ghost { left: 3cqw; width: 15.5cqw; } }
 .asc-ghost li::before { content: '↩ '; }
 .asc-window { position: absolute; inset: 0; }
-/* The outgoing station dissolves before it reaches the record card on the left, so the two never overlap. */
+/* The outgoing station dissolves before it reaches the record card on the left, so the two never overlap.
+   The mask ends before a resting panel's left edge (19.5cqw), so it only ever touches a panel mid-pan. */
 @media (min-width: 56.01rem) and (min-aspect-ratio: 1/1) {
-  .asc-window { -webkit-mask-image: linear-gradient(90deg, transparent 17cqw, #000 21cqw); mask-image: linear-gradient(90deg, transparent 17cqw, #000 21cqw); }
-  /* The drawing fits the height its row actually has (viewBox 400x240), so on short windows it never runs into the IN/OUT lines below. */
-  .asc-drawing { container-type: size; }
-  .asc-drawing svg { width: min(100%, 38em, calc(100cqh * 1.6667)); }
+  .asc-window { -webkit-mask-image: linear-gradient(90deg, transparent 17.5cqw, #000 19.4cqw); mask-image: linear-gradient(90deg, transparent 17.5cqw, #000 19.4cqw); }
 }
 .asc-track { position: absolute; inset: 0; will-change: transform; }
 .asc-station {
@@ -148,10 +147,16 @@
 .asc-code { font: 700 1.5em/1 var(--mono); color: var(--copper); }
 .asc-drawing { min-height: 0; display: grid; align-items: center; }
 .asc-drawing svg { width: min(100%, 38em, calc(100cqh * 1.5)); height: auto; margin-inline: auto; overflow: visible; }
+/* The drawing fits the height its row actually has (viewBox 400x240), so it never runs into the IN/OUT lines below,
+   on short laptop windows or in the phone band. */
+.asc-drawing { container-type: size; }
+.asc-drawing svg { width: min(100%, 38em, calc(100cqh * 1.6667)); }
+/* Too little room for a legible drawing (phone band): leave the module's lines on their own rather than shrink it to a smudge. */
+@container (max-height: 5.5rem) { .asc-drawing svg { display: none; } }
 .asc-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 1.05em 2em; align-content: start; margin: 0; padding-top: 1.1em; border-top: 1px solid color-mix(in srgb, var(--film-ink) 20%, transparent); }
 .asc-lines > div { display: grid; gap: .38em; align-content: start; }
 .asc-lines dd { margin: 0; line-height: 1.45; }
-.asc-lines dt { font: 700 .78em/1.2 var(--mono); letter-spacing: .12em; color: var(--copper); }
+.asc-lines dt { font: 700 .86em/1.2 var(--mono); letter-spacing: .12em; color: var(--copper); }
 .asc-lines dd { color: #ddd6c2; }
 
 .d-lbl { font: 650 10px var(--mono); letter-spacing: .1em; fill: var(--copper); }
