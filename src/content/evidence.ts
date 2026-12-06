@@ -347,7 +347,7 @@ export const evidence: Evidence[] = [
   { id: 'K4', ref: 'doc 05', cat: 'K', title: 'Ten-day authorised build masterplan', by: 'PatternCompile-AI team', year: '2026', kind: 'project', status: 'model', locator: '05_TEN_DAY_BUILD_MASTERPLAN §3',
     finding: 'Dec 11–20: deterministic cores first, a vertical slice by day 3 (pack → proposals → confirmation → record → sample HOLD), all six modules at smoke level by day 6, printed-scale and sew-out gates, feature freeze day 8.',
     relevance: 'Maturity levels are assigned from evidence at the end, not claimed in advance.',
-    limits: 'A plan. Allowed only after Round 1, from Dec 11 at noon.', modules: [0, 1, 2, 3, 4, 5, 6] },
+    limits: 'An earlier V3 plan, kept as a record. Allowed only after Round 1, from Dec 11 at noon; the actual build scope will be decided after Round 1 and the five layers are not a build commitment.', modules: [0, 1, 2, 3, 4, 5, 6] },
   { id: 'K5', ref: 'doc 06', cat: 'K', title: 'Validation masterplan', by: 'PatternCompile-AI team', year: '2026', kind: 'project', status: 'model', locator: '06_VALIDATION_MASTERPLAN',
     finding: 'Each module is compared with a simpler baseline (templates, spreadsheet, existing CAD) on held-out data, with seeded faults and an independent reference built by a different person.',
     relevance: 'Research benchmarks are not treated as our performance; our numbers come from these tests.',
