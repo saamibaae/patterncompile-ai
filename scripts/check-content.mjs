@@ -57,6 +57,12 @@ function walk(dir) {
 for (const file of [...walk(root + 'src'), root + 'index.html']) {
   const text = readFileSync(file, 'utf8')
   for (const [re, label] of banned) if (re.test(text)) failures.push(file.replace(root, '') + ': ' + label)
+  // The pilot fee covers the whole 60-day pilot; it must never read as a monthly price.
+  for (const m of text.matchAll(/25,000|pricing\.pilot\)/g)) {
+    const near = text.slice(Math.max(0, m.index - 120), m.index + 120)
+    if (!/60-day/.test(near)) failures.push(file.replace(root, '') + ': pilot price without its 60-day period')
+  }
+  if (/narrow, qualified scope|one measured jersey lot/i.test(text)) failures.push(file.replace(root, '') + ': validation scope worded as already qualified')
 }
 if (failures.length) { console.error('check-content failed:\n - ' + failures.join('\n - ')); process.exit(1) }
 console.log('check-content: scenario and commercial figures match; no retired claims in src')

@@ -228,7 +228,7 @@ export const stations: Station[] = [
     outLine: 'Two prepared placements of the same five pieces on the same width, drawn to proportion. Not an executed optimization. No saving is claimed.',
     humanLine: 'A person approves the layout.' },
   { code: '06', name: 'Generalized Pattern Engineering Intelligence', title: 'Compile pieces, then re-read the file.',
-    inLine: 'The confirmed record, visible cues from flats, a qualified block.',
+    inLine: 'The confirmed record, visible cues from flats, a garment block to be qualified.',
     forLine: 'Pieces drafted from a specification can break at seams, notches or scale.',
     doesLine: 'Proposed: compile from a typed recipe, then an independent verifier re-reads the exported file.',
     outLine: 'Front, back, two sleeves and a neckband, with closure, seam, notch and scale checks listed as proposed. Initial scope: one tee.',

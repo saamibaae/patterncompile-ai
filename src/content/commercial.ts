@@ -54,6 +54,8 @@ export function model(s: Scenario) {
     breakEvenReview: breakEven(pricing.review, review),
     breakEvenFull: breakEven(pricing.full, full),
     cashOnlyFull: Math.round(0.7 * pool - 0.7 * failure + 0.3 * teePool - 0.3 * teeFailure),
+    cashNetFull: Math.round(0.7 * pool - 0.7 * failure + 0.3 * teePool - 0.3 * teeFailure - pricing.full - s.otherCost),
+    timeFull: Math.round(time.intake + time.sample + time.grading + time.cost + time.draft),
     v2wedge: Math.round(v2),
   }
 }

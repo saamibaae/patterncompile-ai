@@ -56,7 +56,7 @@ const teeSpec = {
   sleeve: 'Short set-in',
   neckline: 'Crew neck',
   fabric: 'Cotton single jersey · rib neckband',
-  constraints: 'One measured body lot and one qualified rib',
+  constraints: 'One jersey body lot to be measured and one rib to be qualified',
   measurements: {
     'Finished chest width (flat)': chestReview.target,
     'Body length': st014.body.revB + ' mm',

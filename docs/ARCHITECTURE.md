@@ -2,7 +2,7 @@
 
 ## Product scope
 
-The first garment is one adult short-sleeve, set-in crew-neck knit tee made with one measured cotton single-jersey body lot and one qualified rib neckband. The operator confirms the construction choices, finished measurements and material profile. Fit, hidden construction and fabric behavior require separate evidence. The Round 1 exhibit and workspace use original schematic drawings and prepared outcomes.
+The first garment is one adult short-sleeve, set-in crew-neck knit tee made with one cotton single-jersey body lot to be measured and one rib neckband to be qualified. The operator confirms the construction choices, finished measurements and material profile. Fit, hidden construction and fabric behavior require separate evidence. The Round 1 exhibit and workspace use original schematic drawings and prepared outcomes.
 
 ## Proposed system
 

@@ -29,4 +29,4 @@ Small and mid-size Bangladesh sample rooms lack an affordable connected record; 
 
 ## 5. Initial adoption strategy
 
-Enter at Layer 1 in knit sample rooms and technical merchandising, where errors are cheapest to stop and incumbents are least present for smaller sites. Paid shadow pilot (BDT 25,000, hypothesis) measured against the site's current process; Review and Full tiers only if the pilot shows value. Later layers open only when the previous layer is measured and a site asks for them; none is priced.
+Enter at Layer 1 in knit sample rooms and technical merchandising, where errors are cheapest to stop and incumbents are least present for smaller sites. Paid 60-day shadow pilot (BDT 25,000 per site for the whole pilot, hypothesis) measured against the site's current process; Review and Full tiers only if the pilot shows value. Later layers open only when the previous layer is measured and a site asks for them; none is priced.
