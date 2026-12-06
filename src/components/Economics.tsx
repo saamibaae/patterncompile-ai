@@ -1,3 +1,4 @@
+import { buyers, expansion } from '../content/layers'
 import { pricing, published, results, scenarios } from '../content/commercial'
 
 const bdt = (n: number) => (n < 0 ? '−' : n > 0 ? '+' : '') + Math.abs(n).toLocaleString('en-US')
@@ -114,6 +115,13 @@ export function EconomicsChapter() {
           <ul>{advantages.map((a) => <li key={a}>{a}</li>)}</ul>
           <p className="eco-note">No deployment cost, and no cost reduction, is stated or implied.</p>
         </div>
+      </div>
+      <div className="expand" id="expansion">
+        <p className="press-kicker">Commercial entry and expansion</p>
+        <h3>Start with one paid problem. Earn the next layer.</h3>
+        <p>The five layers are an expansion strategy, not a timetable. Only the first stage has hypothesis prices. Nothing in Layers 2 to 5 is included in the Full tier, and no price is set for them until willingness to pay, qualification requirements and delivery cost are researched.</p>
+        <ol className="expand-path">{expansion.map((e, i) => <li key={e.stage}><b>{String(i + 1).padStart(2, '0')} · {e.stage}</b><span>{e.what}</span><i>{e.price}</i></li>)}</ol>
+        <dl className="expand-buyers">{buyers.map(([role, who]) => <div key={role}><dt>{role}</dt><dd>{who}</dd></div>)}</dl>
       </div>
     </div>
   </section>

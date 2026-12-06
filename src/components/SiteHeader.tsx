@@ -3,7 +3,7 @@ import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { repositoryUrl } from '../links'
 
 const navItems = [
-  { href: '#record', label: 'Record' },
+  { href: '#layers', label: 'Five layers' },
   { href: '#bench', label: 'Six modules' },
   { href: '#review', label: 'Verification' },
   { href: '#economics', label: 'Economics' },

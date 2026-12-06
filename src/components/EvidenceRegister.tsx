@@ -1,7 +1,8 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { ArrowUpRight, Search } from 'lucide-react'
 import { architectureDocUrl, repositoryUrl, roadmapDocUrl, rulebookUrl } from '../links'
-import { categories, evidence, kinds, moduleNames, statuses } from '../content/evidence'
+import { categories, evidence, kinds, layersOf, moduleNames, statuses } from '../content/evidence'
+import { layers } from '../content/layers'
 import type { Category, Evidence, Status } from '../content/evidence'
 import { navigateToElement, whenMounted } from '../nav'
 import '../research.css'
@@ -35,22 +36,18 @@ const roles = [
 
 const levels = [
   ['L1', 'Today', 'Static, prepared concept: this site and Pattern Studio. Nothing runs.'],
-  ['L2', 'Build target, Dec 20', 'Each module runs end to end on prepared and synthetic data, with its limits written down.'],
+  ['L2', 'Next gate', 'Each module runs end to end on prepared and synthetic data, with its limits written down.'],
   ['L3', 'Qualified', 'Passes stated thresholds on an independent, fingerprinted reference set.'],
   ['L4', 'In use', 'A real site on real documents, measured against its current process.'],
 ] as const
 
-const sprint = [
-  ['Dec 11', 'Contracts frozen, model benchmarks on the RTX 3050, licence scan.'],
-  ['Dec 12', 'Deterministic cores: units and tolerances, grading audit, cost ledger, tee geometry. Synthetic pack set v1.'],
-  ['Dec 13', 'Checkpoint 1: pack → source-linked proposals → confirmation → record → sample HOLD, end to end.'],
-  ['Dec 14', 'Revision diff and ambiguity flags; tee compile and SVG export; independent reference by a second person.'],
-  ['Dec 15', 'Printed scale test (±1 mm); sew-out only if the digital gates pass.'],
-  ['Dec 16', 'Checkpoint 2: all six modules at L2 smoke on the same style and revision.'],
-  ['Dec 17', 'Benchmarks against baselines, verifier mutation tests, measure the sewn sample.'],
-  ['Dec 18', 'Hardening, claims register review, feature freeze.'],
-  ['Dec 19–20', 'Bug fixes, maturity levels assigned from evidence, release candidate.'],
-  ['Dec 21', 'Demo Day. Code freeze at 2:00 PM.'],
+const feasibility = [
+  ['Foundation that exists', 'A narrow, qualified scope: one adult crew-neck knit tee, one block, one measured jersey lot and one rib. Static exhibit only today.'],
+  ['Reusable architecture', 'One Confirmed Garment Record per style and revision. Later layers link records to it instead of copying values.'],
+  ['AI kept apart from checking', 'Model proposals never reach a decision without deterministic checks and a person. Every AI capability has a baseline, an abstention rule and a metric.'],
+  ['Independent verification', 'A separate verifier reads the exported artifact itself. Manual review is the fallback whenever coverage or confidence is missing.'],
+  ['Data and physical evidence needed', 'Real tech packs with permission, measured samples, weighed waste, fabric tests. None exists in the project yet.'],
+  ['Conditions for later layers', 'Layer 2 needs integration with a site’s CAD and planning exports; Layers 3–5 need authorised historical records and site qualification. Each opens only after the previous one is measured.'],
 ] as const
 
 const catOrder = Object.keys(categories) as Category[]
@@ -72,6 +69,7 @@ function Entry({ e, open, onToggle }: { e: Evidence; open: boolean; onToggle: (o
       <p className="ev-meta">
         {e.locator && <span>Where: {e.locator}</span>}
         <span>Modules: {e.modules.map((m) => m === 0 ? 'Record' : '0' + m).join(', ')}</span>
+        <span>Layers: {layersOf(e).map((n) => '0' + n).join(', ')}</span>
         <span>Register: {e.ref}</span>
         <span title={statuses[e.status].note}>{statuses[e.status].note}</span>
       </p>
@@ -84,17 +82,18 @@ function EvidenceBrowser() {
   const [query, setQuery] = useState('')
   const [cat, setCat] = useState<Category | 'all'>('all')
   const [mod, setMod] = useState(-1)
+  const [layer, setLayer] = useState(0)
   const [status, setStatus] = useState<Status | 'all'>('all')
   const [opened, setOpened] = useState<Set<string>>(() => new Set())
   const [everything, setEverything] = useState(false)
   const deferred = useDeferredValue(query)
   const shown = useMemo(() => {
     const words = deferred.toLowerCase().split(/\s+/).filter(Boolean)
-    return evidence.filter((e) => (cat === 'all' || inCat(e, cat)) && (mod < 0 || e.modules.includes(mod)) && (status === 'all' || e.status === status) &&
+    return evidence.filter((e) => (cat === 'all' || inCat(e, cat)) && (mod < 0 || e.modules.includes(mod)) && (!layer || layersOf(e).includes(layer)) && (status === 'all' || e.status === status) &&
       words.every((w) => (e.id + ' ' + e.title + ' ' + e.by + ' ' + e.year + ' ' + e.finding + ' ' + e.relevance + ' ' + e.limits + ' ' + kinds[e.kind]).toLowerCase().includes(w)))
-  }, [deferred, cat, mod, status])
+  }, [deferred, cat, mod, layer, status])
   const toggle = (id: string, open: boolean) => setOpened((prev) => { const next = new Set(prev); if (open) next.add(id); else next.delete(id); return next })
-  const reset = () => { setQuery(''); setCat('all'); setMod(-1); setStatus('all') }
+  const reset = () => { setQuery(''); setCat('all'); setMod(-1); setLayer(0); setStatus('all') }
   const filtered = shown.length !== total
   const visible = filtered || everything ? shown : shown.slice(0, PREVIEW)
 
@@ -102,13 +101,19 @@ function EvidenceBrowser() {
   useEffect(() => {
     const onReveal = (event: Event) => {
       const id = (event as CustomEvent<string>).detail
-      setQuery(''); setCat('all'); setMod(-1); setStatus('all'); setEverything(true)
+      setQuery(''); setCat('all'); setMod(-1); setLayer(0); setStatus('all'); setEverything(true)
       setOpened((prev) => new Set(prev).add(id))
       whenMounted('ev-' + id, (el) => navigateToElement(el))
     }
+    const onLayer = (event: Event) => {
+      setQuery(''); setCat('all'); setMod(-1); setStatus('all'); setLayer((event as CustomEvent<number>).detail)
+      whenMounted('evidence-register', (el) => navigateToElement(el))
+    }
     window.addEventListener('ev-reveal', onReveal)
-    return () => window.removeEventListener('ev-reveal', onReveal)
+    window.addEventListener('ev-layer', onLayer)
+    return () => { window.removeEventListener('ev-reveal', onReveal); window.removeEventListener('ev-layer', onLayer) }
   }, [])
+  const L = layer ? layers[layer - 1] : null
 
   return <div className="ev-browser" id="evidence-register">
     <div className="ev-controls">
@@ -125,12 +130,24 @@ function EvidenceBrowser() {
           {(Object.keys(statuses) as Status[]).map((s) => <option key={s} value={s}>{statuses[s].name}</option>)}
         </select></label>
     </div>
+    <div className="ev-cats ev-layers" role="group" aria-label="Filter by product layer">
+      <button type="button" aria-pressed={layer === 0} onClick={() => setLayer(0)}>All layers</button>
+      {layers.map((x) => <button type="button" key={x.n} aria-pressed={layer === x.n} onClick={() => setLayer(x.n)} title={x.question}>
+        <span aria-hidden="true">{'0' + x.n}</span> {x.name} <b>{tally((e) => layersOf(e).includes(x.n))}</b></button>)}
+    </div>
+    {L && <dl className="ev-layer-summary" aria-live="polite">
+      <h4>Layer {'0' + L.n} · {L.name} · {L.question}</h4>
+      <div><dt>Why the problem is credible</dt><dd>{L.role}</dd></div>
+      <div><dt>What others already do</dt><dd>{L.precedent}</dd></div>
+      <div><dt>What remains unvalidated</dt><dd>{L.unvalidated}</dd></div>
+      <div><dt>Evidence that would qualify it</dt><dd>{L.qualify}</dd></div>
+    </dl>}
     <div className="ev-cats" role="group" aria-label="Filter by research category">
       <button type="button" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>All <b>{total}</b></button>
       {catOrder.map((c) => <button type="button" key={c} aria-pressed={cat === c} onClick={() => setCat(c)} title={categories[c].name}>
         <span aria-hidden="true">{c}</span> {categories[c].short} <b>{tally((e) => inCat(e, c))}</b></button>)}
     </div>
-    <p className="ev-count" aria-live="polite">{shown.length === total ? `All ${total} entries` : `${shown.length} of ${total} entries`}{cat !== 'all' && ` · ${categories[cat].name}`}
+    <p className="ev-count" aria-live="polite">{shown.length === total ? `All ${total} entries` : `${shown.length} of ${total} entries`}{cat !== 'all' && ` · ${categories[cat].name}`}{L && ` · Layer 0${L.n}`}
       {(shown.length !== total) && <button type="button" className="ev-reset" onClick={reset}>Clear filters</button>}</p>
     <div className="ev-list">
       {visible.map((e) => <Entry key={e.id} e={e} open={opened.has(e.id)} onToggle={(open) => toggle(e.id, open)} />)}
@@ -148,7 +165,7 @@ export function EvidenceRegister() {
       <header className="chapter-heading">
         <p className="press-kicker">Research &amp; Evidence</p>
         <h2 id="research-title">Every claim,<br /><em>traced to its source.</em></h2>
-        <p>One register behind the whole proposal: who said it, where, what it shows, and what it does not. Peer-reviewed research, industry and official sources, vendor claims and our own hypotheses are labelled differently and never mixed.</p>
+        <p>One register behind the whole proposal, all five layers included: who said it, where, what it shows, and what it does not. Peer-reviewed research, standards, official sources, vendor claims and our own hypotheses are labelled differently and never mixed.</p>
       </header>
 
       <dl className="ev-stats">
@@ -188,17 +205,15 @@ export function EvidenceRegister() {
 
       <div className="ev-register-head">
         <h3>The evidence register</h3>
-        <p>Search or filter by research area, product module or how far a source was checked. Open an entry for its finding, its limits and a direct link.</p>
+        <p>Search or filter by product layer, research area, module or how far a source was checked. One source can support several layers and appears once. Open an entry for its finding, its limits and a direct link.</p>
       </div>
       <EvidenceBrowser />
-      <p className="ev-note">Excluded from the register: claims we could not open or verify (a vendor quality-platform capability seen only in search snippets, and two unconfirmed factory leads). The full inventory, including merged duplicates and exclusions, is <a href={evidenceDocUrl}>in the repository</a>.</p>
+      <p className="ev-note">Excluded from the register: claims we could not open or verify (a vendor quality-platform capability seen only in search snippets, and two unconfirmed factory leads), and the DMAIC paper’s 35% defect figure, which its own tables do not reconcile. The full inventory, including merged duplicates and exclusions, is <a href={evidenceDocUrl}>in the repository</a>.</p>
 
-      <div id="roadmap" className="roadmap ev-roadmap">
-        <h3>Authorised build, Dec 11–20</h3>
-        <p>Allowed only after Round 1, from December 11 at noon (Bangladesh time), with commits on at least eight build days. Each day has exit criteria; a failed gate stops expansion.</p>
-        <details className="press-details"><summary>Day-by-day plan and gates</summary>
-          <dl className="sprint-plan">{sprint.map(([date, step]) => <div key={date}><dt>{date}</dt><dd>{step}</dd></div>)}</dl>
-        </details>
+      <div id="roadmap" className="roadmap ev-roadmap feasible">
+        <h3>Feasibility is gated by evidence, not by a calendar.</h3>
+        <p>The five layers describe product vision, not a commitment to build every capability in the competition sprint. Implementation scope for the authorised build window (from December 11 at noon) will be set after Round 1. What makes each step feasible:</p>
+        <dl className="feasible-list">{feasibility.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <div className="press-actions"><a href={rulebookUrl} className="press-link">Official rulebook <ArrowUpRight size={15} aria-hidden="true" /></a><a href={roadmapDocUrl} className="press-link">Validation gates <ArrowUpRight size={15} aria-hidden="true" /></a></div>
       </div>
     </div>

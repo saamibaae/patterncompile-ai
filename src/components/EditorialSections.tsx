@@ -7,6 +7,36 @@ import { SmallFlat } from './PressDrawings'
 import { CutInk } from '../film/CutInk'
 import { Sustainability } from './Sustainability'
 import { VerificationChamber } from './VerificationChamber'
+import { FiveLayers } from './FiveLayers'
+import { FactoryStory } from './FactoryStory'
+import { coexistence, landscape } from '../content/layers'
+
+const reveal = (id: string) => window.dispatchEvent(new CustomEvent('ev-reveal', { detail: id }))
+
+function Coexistence() {
+  return <>
+    <div className="coexist" id="competition">
+      <p className="press-kicker">Coexistence, not replacement</p>
+      <h3>Existing systems keep their authority.</h3>
+      <p>PatternCompile-AI adds a focused engineering intelligence and verification layer around consequential decisions. It is not an ERP, PLM, CAD, MES or QMS.</p>
+      <ol className="coexist-ring">
+        {coexistence.map(({ system, keeps }) => <li key={system}><b>{system}</b><span>{keeps}</span></li>)}
+        <li className="coexist-us"><b>PatternCompile-AI</b><span>Confirms the garment record, checks artifacts against it, and links later decisions back to the exact revision.</span></li>
+      </ol>
+    </div>
+    <table className="landscape">
+      <caption>Competitive landscape · what the evidence shows, not a checklist</caption>
+      <thead><tr><th scope="col">Capability area</th><th scope="col">What established tools are documented to do</th><th scope="col">Evidence status</th><th scope="col">PatternCompile-AI (proposed)</th></tr></thead>
+      <tbody>{landscape.map((r) => <tr key={r.area}>
+        <th scope="row">{r.area}<small>Layer {'0' + r.layer}</small></th>
+        <td>{r.incumbents} <span className="landscape-refs">{r.refs.map((id) => <button key={id} type="button" className="ev-inline" onClick={() => reveal(id)}>{id}</button>)}</span></td>
+        <td><span data-s={r.status}>{r.status}</span></td>
+        <td>{r.ours}</td>
+      </tr>)}</tbody>
+    </table>
+    <p className="landscape-note">Not finding documentation for a capability does not mean a competitor lacks it. Vendor-reported figures are the vendor’s, never our projection. Our differentiation, a human-confirmed garment record connected to independent artifact verification, engineering-aware decisions, traceable outcomes and controlled improvement, is a thesis to test against a competent incumbent workflow.</p>
+  </>
+}
 
 const sampleFlow = [
   ['Buyer flats and spec', 'Pair front and back drawings with the buyer’s finished measurements.'],
@@ -111,6 +141,7 @@ function MarketChapter() {
         <div><p className="press-kicker">Existing workflows</p><p><a href="https://www.lectra.com/en/fashion/products/gerber-accumark-fashion">Lectra</a> and <a href="https://optitex.com/">Optitex</a> cover established drafting, grading and markers. <a href="https://www.clo3d.com/">CLO</a> and <a href="https://browzwear.com/">Browzwear</a> support digital garment development and virtual sampling. <a href="https://fashioninsta.ai/how-to">fashionINSTA</a> describes an AI workflow using manufacturers’ own pattern libraries.</p></div>
         <div><p className="press-kicker">Hypothesis to test</p><h3>Fewer correction minutes at matched quality.</h3><p>Test whether paired flats, operator-confirmed specifications and an independent export gate reduce correction effort alongside the current CAD workflow.</p></div>
       </div>
+      <Coexistence />
     </div>
   </section>
 }
@@ -119,6 +150,8 @@ export function EditorialSections({ onOpenStudio }: { onOpenStudio: OpenStudio }
   return <>
     <VerificationChamber onOpenStudio={onOpenStudio} />
     <SampleRoom />
+    <FiveLayers />
+    <FactoryStory />
     <ComponentGallery />
     <MarketChapter />
     <EconomicsChapter />
