@@ -1,5 +1,7 @@
 # Proposed ten-day development roadmap
 
+> **December 6 note.** The five-layer product vision is product scope, not a build commitment. The implementation scope for the authorised build window (from December 11 at noon) will be decided after Round 1; the day-by-day plan below is kept as a record of the earlier V3 plan and is no longer shown on the website.
+
 All times are Bangladesh time. Functional work is scheduled for December 11, 2026 at noon through December 20 at 11:59 PM, conditional on qualification and confirmation. Record real commits on at least eight distinct build days. [Official rulebook, §5](https://media.aethermind.bracucc.org/Aethermind%202026%20Official%20Rulebook.pdf#page=12)
 
 | Days | Proposed outcome (Rev4) |
