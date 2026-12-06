@@ -175,7 +175,7 @@ function LayerFilm() {
           </div>
         })}
         <div className="fl-steps" role="group" aria-label="Jump to a layer">
-          {['Garment', '01', '02', '03', '04', '05', 'Loop'].map((label, k) => <button key={label} type="button" aria-pressed={scene === k} onClick={() => seek(k)} aria-label={k === 0 ? 'Start' : k === 6 ? 'Closed loop' : 'Layer ' + label + ' ' + layers[k - 1].name}>{label}</button>)}
+          {['Garment', '01', '02', '03', '04', '05', 'Loop'].map((label, k) => <button key={label} type="button" aria-pressed={scene === k} onClick={() => seek(k)} aria-label={k === 0 ? 'Garment: the starting record' : k === 6 ? 'Loop: the closed loop' : 'Layer ' + label + ' ' + layers[k - 1].name}>{label}</button>)}
         </div>
       </div>
     </div>
@@ -263,11 +263,20 @@ function LinkedRecords() {
 }
 
 function LayerDetails() {
+  // Bodies render on first open: the closed list stays light, and an opened entry keeps its content.
+  const [seen, setSeen] = useState<Set<number>>(() => new Set())
+  useEffect(() => {
+    const open = (id: string) => { const L = layers.find((x) => 'layer-' + x.slug === id); if (L) setSeen((s) => new Set(s).add(L.n)) }
+    if (typeof window !== 'undefined') open(window.location.hash.slice(1))
+    const onHash = () => open(window.location.hash.slice(1))
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   return <div className="fl-details">
     <header><p className="press-kicker">For technical evaluators</p><h3>Each layer: its question, its boundaries, its evidence.</h3></header>
-    {layers.map((L) => <details key={L.n} className="fl-detail" id={'layer-' + L.slug}>
+    {layers.map((L) => <details key={L.n} className="fl-detail" id={'layer-' + L.slug} onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setSeen((s) => s.has(L.n) ? s : new Set(s).add(L.n)) }}>
       <summary><span className="fl-detail-n">{'0' + L.n}</span><span className="fl-detail-h"><b>{L.name}</b><small>Versions {L.versions} · {L.status}</small></span><span className="fl-detail-q">{L.question}</span></summary>
-      <div className="fl-detail-body">
+      {seen.has(L.n) && <div className="fl-detail-body">
         <p>{L.role}</p>
         <ul className="fl-caps">{L.capabilities.map((c) => <li key={c}>{c}</li>)}</ul>
         <dl className="fl-roles">
@@ -286,7 +295,7 @@ function LayerDetails() {
         <p className="fl-metrics"><b>Proposed metrics:</b> {L.metrics.join(' · ')}</p>
         <p className="fl-ev">Evidence: {L.evidence.map((id) => <button key={id} type="button" onClick={() => reveal(id)}>{id}</button>)}
           <a className="press-link" href="#research" onClick={() => window.dispatchEvent(new CustomEvent('ev-layer', { detail: L.n }))}>All layer {L.n} evidence <ArrowUpRight size={14} aria-hidden="true" /></a></p>
-      </div>
+      </div>}
     </details>)}
   </div>
 }

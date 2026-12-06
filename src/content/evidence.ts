@@ -359,9 +359,9 @@ export const evidence: Evidence[] = [
 
   // ---------- L. Lifecycle traceability and continuous improvement ----------
   { id: 'L1', ref: 'Five-layer audit §17.10', cat: 'L', also: ['A'], layers: [3, 5], title: 'A Case Study of Six Sigma Define-Measure-Analyze-Improve-Control (DMAIC) Methodology in Garment Sector', by: 'Rahman, Shaju, Sarkar, Hashem, Hasan, Mandal and Islam, Independent Journal of Management & Production 8(4)', year: '2017', kind: 'peer', status: 'checked', url: 'https://doi.org/10.14807/ijmp.v8i4.650', locator: 'Abstract; Fig. 3; pp.1309–1323',
-    finding: 'A DMAIC project at a Bangladesh garment manufacturer reports “a reduction of about 35%” in garment defects and a sigma level moving from 1.7 to 3.4.',
+    finding: 'A DMAIC project at a Bangladesh garment manufacturer reports a reduction in garment defects and a sigma level moving from 1.7 to 3.4 through define, measure, analyse, improve and control steps.',
     relevance: 'Precedent for structured, measured defect diagnosis and controlled improvement (Layers 3 and 5).',
-    limits: 'One organisation. The paper’s figures do not reconcile (defect rates of 43% falling to 2% are also reported), so the 35% figure is not used on this site. Six Sigma is not AI and says nothing about our performance.', modules: [2] },
+    limits: 'One organisation. The abstract’s headline (about 35%) and the defect rates reported in the text (43% falling to 2%) do not reconcile, so no percentage from this paper is used. Six Sigma is not AI and says nothing about our performance.', modules: [2] },
   { id: 'L2', ref: 'Five-layer audit §17.11', cat: 'L', layers: [5], title: 'Implementation of the Factory Improvement Toolset in the Asian garment sector: Final report', by: 'International Labour Organization', year: '2023', kind: 'institutional', status: 'checked', url: 'https://www.ilo.org/publications/implementation-factory-improvement-toolset-asian-garment-sector-final', locator: 'Publication page and summary',
     finding: 'A participant-led improvement pilot (March 2021 to February 2022) with 27 enterprises in Cambodia, Bangladesh and Pakistan, using in-factory facilitators and coaching.',
     relevance: 'Factory improvement works through people on the floor. Layer 5 proposes; qualified staff decide.',

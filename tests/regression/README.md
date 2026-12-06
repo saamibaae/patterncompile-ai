@@ -9,3 +9,4 @@ node tests/regression/research-navigation.cjs    # Research link: desktop + mobi
 ```
 
 Both need `playwright` with a Chromium build available (`npm i -D playwright` locally if it is not installed). Set `BASE_URL` to test another host. Each exits non-zero on failure.
+node tests/regression/five-layers.cjs            # Five layers: header link, plate stepper, deep link + reload, history, story tabs and sequencing, layer evidence filter, static fallbacks

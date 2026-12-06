@@ -208,7 +208,7 @@ export function EvidenceRegister() {
         <p>Search or filter by product layer, research area, module or how far a source was checked. One source can support several layers and appears once. Open an entry for its finding, its limits and a direct link.</p>
       </div>
       <EvidenceBrowser />
-      <p className="ev-note">Excluded from the register: claims we could not open or verify (a vendor quality-platform capability seen only in search snippets, and two unconfirmed factory leads), and the DMAIC paper’s 35% defect figure, which its own tables do not reconcile. The full inventory, including merged duplicates and exclusions, is <a href={evidenceDocUrl}>in the repository</a>.</p>
+      <p className="ev-note">Excluded from the register: claims we could not open or verify (a vendor quality-platform capability seen only in search snippets, and two unconfirmed factory leads), and the headline defect figure of the DMAIC case study (L1), which the paper’s own reported rates do not reconcile. The full inventory, including merged duplicates and exclusions, is <a href={evidenceDocUrl}>in the repository</a>.</p>
 
       <div id="roadmap" className="roadmap ev-roadmap feasible">
         <h3>Feasibility is gated by evidence, not by a calendar.</h3>
