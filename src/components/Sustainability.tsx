@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowUpRight, ArrowRight } from 'lucide-react'
+import { disclosure, layers } from '../content/layers'
 import { complianceDocUrl, eventUrl, repositoryUrl, sdgUrl } from '../links'
 import { CutInk, cutBox } from '../film/CutInk'
 import type { CutPiece } from '../film/CutInk'
@@ -197,6 +198,12 @@ export function Sustainability({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
           <div><dt>Expert effort</dt><dd>Active minutes and attributable corrections.</dd></div>
           <div><dt>Material</dt><dd>Discarded fabric mass per accepted sample. Track marker utilization separately.</dd></div>
         </dl>
+        <div className="sdg-layers">
+          <p className="press-kicker">SDG hierarchy · 12.5 primary · 12.2 supporting, conditional · 9.4 secondary</p>
+          <h3>One mechanism per layer. Each one has to be measured.</h3>
+          <p>These are proposed causal mechanisms, not achieved impact. A pilot would set a baseline and denominator per eligible style, count review and false-HOLD costs against any benefit, and never count the same kilogram as both avoided and recovered. Project metrics are not the official UN indicators, and no movement in those indicators is claimed.</p>
+          <ol>{layers.map((L) => <li key={L.n}><b>{'0' + L.n} · {L.name}</b><span>{L.sdg}</span><i>{L.metrics[0]}</i></li>)}</ol>
+        </div>
       </div>
     </section>
     <section id="finale" className="press-closer" aria-labelledby="closing-title">
@@ -205,7 +212,7 @@ export function Sustainability({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
           <p className="prototype-flag">Round 1 / Concept prototype</p>
           <h2 id="closing-title">A garment is more than a pattern.<br /><em>It is a chain of decisions.</em></h2>
           <p className="closing-name">Make every decision accountable.</p>
-          <p>PatternCompile-AI: a proposed layer that keeps one confirmed record of one garment, so a person can see who decided what, and why.</p>
+          <p>PatternCompile-AI: a proposed layer that keeps one confirmed record of one garment, so a person can see who decided what, and why. Five layers grow from it, and verified improvement returns to it.</p>
           <div className="press-actions"><a className="press-button" href="#prototype" onClick={(event) => { event.preventDefault(); onOpenStudio('crew', 'pattern') }}>Open the tee in Pattern Studio <ArrowUpRight size={18} aria-hidden="true" /></a><a className="press-link" href="#research">Research evidence <ArrowUpRight size={15} aria-hidden="true" /></a></div>
         </div>
         <figure className="proof-poster">
@@ -215,7 +222,7 @@ export function Sustainability({ onOpenStudio }: { onOpenStudio: OpenStudio }) {
       </div>
       <div className="press-wrap closing-chain">
         <StitchChain />
-        <p className="honesty"><b>Level 1 today.</b> This site is a static, prepared illustration. No AI model, geometry engine, export or verification runs here, no customer or pilot exists, and every figure is a modeled scenario or a cited external source. Physical validation is planned.</p>
+        <p className="honesty"><b>{disclosure}</b>  This site is a static, prepared illustration. No AI model, geometry engine, export or verification runs here, no customer or pilot exists, and every figure is a modeled scenario or a cited external source. Physical validation is planned.</p>
       </div>
     </section>
     <footer className="press-footer">

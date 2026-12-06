@@ -1,10 +1,12 @@
 # PatternCompile-AI
 
-**PatternCompile-AI: Intelligent Garment Pattern Engineering and Manufacturing Optimization**
+**PatternCompile-AI: AI-assisted garment engineering and closed-loop production intelligence**
 
 AetherMIND 2026 · Round 1 · Industry & Enterprise Automation · UN SDG Target 12.5 (primary), 12.2 (supporting), 9.4 (secondary)
 
-PatternCompile-AI proposes a garment engineering workspace that turns paired front and back technical flats and a confirmed specification into editable, reviewable cutting patterns. The initial users are patternmakers and sample-room coordinators in Bangladesh’s knitwear factories.
+PatternCompile-AI connects garment specifications, pattern engineering, production decisions, material use and factory improvement through one traceable, human-confirmed record, beside a factory's existing CAD, PLM, ERP and quality tools. It starts where errors are cheapest to stop: patternmakers, technical merchandisers and sample-room teams in Bangladesh's knitwear factories. The product vision grows in five layers (Garment Intelligence 3.0–4.0, Production Decision Support 5.0–8.0, Resource and Quality Intelligence 9.0–12.0, Order Lifecycle Intelligence 13.0–15.0, Closed-Loop Factory Intelligence 16.0–20.0); see [docs/FIVE_LAYER_PRODUCT_SPECIFICATION.md](docs/FIVE_LAYER_PRODUCT_SPECIFICATION.md), [docs/FIVE_LAYER_ARCHITECTURE.md](docs/FIVE_LAYER_ARCHITECTURE.md) and [docs/COMPETITIVE_POSITIONING.md](docs/COMPETITIVE_POSITIONING.md).
+
+**Round 1 static concept.** All workflow examples are prepared illustrations. Functional AI, compilation, verification, optimization and factory intelligence are proposed capabilities, not implemented systems.
 
 **Round 1 static preview · prepared examples.** The exhibit and Pattern Studio present fixed drawings and review outcomes. The learned interpreter, compiler, independent checker and working exports are proposed for the authorized build.
 
@@ -14,6 +16,7 @@ PatternCompile-AI proposes a garment engineering workspace that turns paired fro
 
 ## Judge walkthrough
 
+0. **Five layers** (header link, `#layers`): a pinned plate sequence shows the five layers rising on the Confirmed Garment Record and closing into a loop; below it, layers vs modules vs roles, linked records, and per-layer boundaries and evidence. **Lifecycle** (`#lifecycle`): the ST-014 tee followed through five acts, one per layer, as a prepared illustration with fictional records.
 1. Scroll the opening film. The 3.0 version starts with one tee, then peels off the paperwork behind it, gathers it into one **Confirmed Garment Record** (a prepared example, ST-014), and walks six stations, one per module. The stage bar and header links jump to any of them; details in [docs/WEBSITE_3_0.md](docs/WEBSITE_3_0.md). Module 06 then continues the original film: one crew-neck tee goes from a product shot to stitch lines, paired front and back flats, proposed AI cues, a confirmed specification, exploded layers, flat cut pieces on a drafting table, a pattern sheet, and an independent check. The stage controls and chapter rail jump straight to any step. **Watch the walkthrough** starts it, and a text transcript sits under the film.
 2. The film's check shows the prepared HOLD case: a 530 mm export at the chest against 520 mm ± 5 mm, 5 mm beyond the upper limit. The deviation is drawn four times larger and labelled. The prepared correction follows. The **release gate** section then compares three prepared outcomes: HOLD, needs review (missing back view) and to patternmaker.
 3. **Open Pattern Studio** shows the same pieces on one millimetre sheet. Select a piece to see the seams it joins and its release state. The width-outside-tolerance example draws the HOLD overlay.

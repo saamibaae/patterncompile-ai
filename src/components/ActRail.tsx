@@ -7,10 +7,12 @@ const acts = [
   { id: 'record', numeral: 'II', name: 'Record' },
   { id: 'bench', numeral: 'III', name: 'Stations' },
   { id: 'review', numeral: 'IV', name: 'Verify' },
-  { id: 'economics', numeral: 'V', name: 'Economics' },
-  { id: 'research', numeral: 'VI', name: 'Research' },
-  { id: 'impact', numeral: 'VII', name: 'Material' },
-  { id: 'finale', numeral: 'VIII', name: 'Finale' },
+  { id: 'layers', numeral: 'V', name: 'Layers' },
+  { id: 'lifecycle', numeral: 'VI', name: 'Lifecycle' },
+  { id: 'economics', numeral: 'VII', name: 'Economics' },
+  { id: 'research', numeral: 'VIII', name: 'Research' },
+  { id: 'impact', numeral: 'IX', name: 'Material' },
+  { id: 'finale', numeral: 'X', name: 'Finale' },
 ] as const
 
 export function ActRail() {

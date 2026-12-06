@@ -735,13 +735,14 @@ export function GarmentFilm({ onOpenStudio }: Props) {
           <div className="film-copy">
             <div className="film-hero">
               <p className="prototype-flag">Round 1 / Concept prototype</p>
-              <h1 id="hero-heading"><span>One garment.</span> <span>Every revision.</span> <em>Every consequence.</em></h1>
-              <p className="film-lede">A proposed garment-engineering layer for Bangladesh sample rooms: it turns buyer specifications, samples and costs into one confirmed record.</p>
+              <h1 id="hero-heading"><span>Engineer the garment.</span> <span>Verify the decision.</span> <em>Improve the factory.</em></h1>
+              <p className="film-lede">AI-assisted garment engineering and closed-loop production intelligence for Bangladesh’s RMG sector, built on one human-confirmed garment record.</p>
               <div className="film-actions">
                 <button type="button" className="press-button" onClick={() => seek(2)} tabIndex={beat !== 0 ? -1 : undefined}>Watch the walkthrough <ArrowDownRight size={19} aria-hidden="true" /></button>
+                <a className="press-link film-studio-link" href="#layers" tabIndex={beat !== 0 ? -1 : undefined}>Explore the five layers <ArrowUpRight size={15} aria-hidden="true" /></a>
                 <a className="press-link film-studio-link" href="#prototype" tabIndex={beat !== 0 ? -1 : undefined} onClick={(event) => { event.preventDefault(); onOpenStudio() }}>Open Pattern Studio <ArrowUpRight size={15} aria-hidden="true" /></a>
               </div>
-              <p className="film-scope">Every frame below is a prepared illustration of the proposed workflow. Physical validation is planned.</p>
+              <p className="film-scope">Round 1 static concept. Every workflow example is a prepared illustration; AI, compilation, verification, optimization and factory intelligence are proposed, not implemented.</p>
             </div>
 
             <div className="film-captions" aria-live={reduced ? 'polite' : undefined}>

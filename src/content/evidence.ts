@@ -6,7 +6,7 @@
  * `ref` keeps the original register IDs so every entry can be traced back.
  */
 
-export type Category = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K'
+export type Category = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L'
 export type Kind = 'peer' | 'preprint' | 'institutional' | 'statistics' | 'survey' | 'vendor' | 'practice' | 'signal' | 'standard' | 'open' | 'project'
 export type Status = 'checked' | 'abstract' | 'carried' | 'model'
 
@@ -27,6 +27,8 @@ export interface Evidence {
   limits: string
   /** 0 = the Confirmed Garment Record itself, 1–6 = modules. */
   modules: number[]
+  /** Strategic product layers 1–5 the entry supports. When absent, derived from the category (see layersOf). */
+  layers?: number[]
 }
 
 export const categories: Record<Category, { name: string; short: string }> = {
@@ -41,6 +43,7 @@ export const categories: Record<Category, { name: string; short: string }> = {
   I: { name: 'Competitive intelligence', short: 'Competition' },
   J: { name: 'Sustainability and SDG evidence', short: 'SDG' },
   K: { name: 'Engineering feasibility and validation', short: 'Feasibility' },
+  L: { name: 'Lifecycle traceability and continuous improvement', short: 'Lifecycle' },
 }
 
 export const kinds: Record<Kind, string> = {
@@ -197,6 +200,10 @@ export const evidence: Evidence[] = [
     finding: 'Consumption prediction is out of scope until factory marker history exists. Nesting stays with deterministic heuristics; learning is used only if it beats the strongest baseline.',
     relevance: 'Why the marker scene is a prepared comparison and claims no saving.',
     limits: 'Design decision, not a result.', modules: [5] },
+  { id: 'G4', ref: 'Five-layer audit §17.6', cat: 'G', also: ['L'], layers: [2, 3], title: 'Marker planning problem in the apparel industry: Hybrid PSO-based heuristics', by: 'Tsao, Delicia and Vu, Applied Soft Computing 123, 108928', year: '2022', kind: 'peer', status: 'abstract', url: 'https://doi.org/10.1016/j.asoc.2022.108928', locator: 'Bibliographic record',
+    finding: 'Treats apparel marker planning as a hard irregular-packing and planning problem and proposes hybrid particle-swarm heuristics for it.',
+    relevance: 'Marker decisions are a recognised optimisation problem with real constraints, which is why Layer 2 checks alternatives instead of trusting any optimizer.',
+    limits: 'Bibliographic record only; results not relied on. Research results under specific conditions say nothing about our performance, and the site’s marker is an illustration, not an executed optimisation.', modules: [5] },
 
   // ---------- H. Pattern engineering and garment generation ----------
   { id: 'H1', ref: 'S23', cat: 'H', title: 'GarmentCode: Programming Parametric Sewing Patterns', by: 'Korosteleva and Sorkine-Hornung, ACM Transactions on Graphics', year: '2023', kind: 'peer', status: 'checked', url: 'https://doi.org/10.1145/3618351', locator: '§3, seam interfaces',
@@ -206,7 +213,7 @@ export const evidence: Evidence[] = [
   { id: 'H2', ref: 'S24', cat: 'H', title: 'GarmentCodeData: A Dataset of 3D Made-to-Measure Garments With Sewing Patterns', by: 'Korosteleva et al., ETH Zürich', year: '2024', kind: 'peer', status: 'checked', url: 'https://doi.org/10.3929/ethz-b-000690432', locator: 'Repository overview',
     finding: '115,000 synthetic garment specifications with patterns and simulations; repository listed under CC BY 4.0.',
     relevance: 'Possible geometry test fixtures after a rights review.',
-    limits: 'Synthetic. No real tech-pack ground truth.', modules: [6] },
+    limits: 'Synthetic. No real tech-pack ground truth, and access to it establishes no model accuracy. ETH research collection lists 115,000 data points under CC BY 4.0 (checked Dec 6).', modules: [6] },
   { id: 'H3', ref: 'existing site', cat: 'H', title: 'Design2GarmentCode: Turning Design Concepts to Tangible Garments Through Program Synthesis', by: 'Zhou et al., CVPR', year: '2025', kind: 'peer', status: 'carried', url: 'https://openaccess.thecvf.com/content/CVPR2025/papers/Zhou_Design2GarmentCode_Turning_Design_Concepts_to_Tangible_Garments_Through_Program_Synthesis_CVPR_2025_paper.pdf', locator: 'Results',
     finding: 'Multimodal models write pattern programs that a separate engine executes; structured generation improved simulation success against the study’s baselines.',
     relevance: 'Supports the split between AI that proposes and deterministic code that executes.',
@@ -293,6 +300,14 @@ export const evidence: Evidence[] = [
     finding: 'fashionINSTA and Bangladesh ERP vendors other than Skylark Soft were listed but not page-checked.',
     relevance: 'Recorded as a gap, so no claim is made about them.',
     limits: 'Open research item.', modules: [0] },
+  { id: 'I15', ref: 'Five-layer audit §17.5', cat: 'I', also: ['L'], layers: [2, 4], title: 'Valia Fashion: cutting-room and production workflow platform', by: 'Lectra', year: '2026', kind: 'vendor', status: 'checked', url: 'https://www.lectra.com/en/fashion/products/valia-fashion', locator: 'Product page',
+    finding: 'Cloud platform described as connecting the steps “from order to cut”, with fabric estimation for purchasing, cutting-room equipment dashboards and sustainability KPIs, working with spreaders, plotters and cutters from any vendor.',
+    relevance: 'Connected cutting-room workflows already exist. Demand is real, and so is the overlap with Layers 2 and 4.',
+    limits: 'Vendor description, not an independent evaluation. It does not mean PatternCompile-AI offers anything equivalent.', modules: [5] },
+  { id: 'I16', ref: 'Five-layer audit §17.9', cat: 'I', also: ['A', 'L'], layers: [2, 4], title: 'FastReactPlan case study: Azim Group', by: 'Coats Digital', year: 'undated (file dated 2022)', kind: 'vendor', status: 'checked', url: 'https://www.coatsdigital.com/wp-content/uploads/2022/01/Coats_Digital_Case_Study_FastReactPlan_Azim-Group_English.pdf', locator: 'Case study text',
+    finding: 'Vendor-reported for Azim Group, Bangladesh: planning efficiency (plan vs actual) improved 15% in the first year; order confirmation 97% faster; report generation time down 68%; project completed within six months.',
+    relevance: 'Bangladesh exporters already buy planning software. Evidence of local adoption and of direct competition for Layers 2 and 4.',
+    limits: 'Vendor-reported, no method or baseline published, document undated. Not our projection, and Azim Group has no relationship with this project.', modules: [0] },
 
   // ---------- J. Sustainability and SDG ----------
   { id: 'J1', ref: 'S27 / E26', cat: 'J', title: 'Goal 12: Ensure sustainable consumption and production patterns (Target 12.5, indicator 12.5.1)', by: 'United Nations DESA', year: '2030 Agenda', kind: 'institutional', status: 'checked', url: 'https://sdgs.un.org/goals/goal12', locator: 'Target 12.5; 12.2',
@@ -311,6 +326,10 @@ export const evidence: Evidence[] = [
     finding: 'Proposed project measures: first-pass sample acceptance, physical revisions, attributable recuts, discarded fabric mass per accepted sample, and marker utilisation tracked separately.',
     relevance: 'How a 12.5 contribution would be shown with data rather than asserted.',
     limits: 'Proposed. Nothing measured yet.', modules: [2, 5] },
+  { id: 'J5', ref: 'Five-layer audit §17.7', cat: 'J', also: ['A', 'L'], layers: [3], title: 'Implementing circular economy principles in the apparel production process: Reusing pre-consumer waste for sustainability of environment and economy', by: 'Haq and Alam, Cleaner Waste Systems 6, 100108', year: '2023', kind: 'peer', status: 'abstract', url: 'https://doi.org/10.1016/j.clwas.2023.100108', locator: 'Abstract',
+    finding: 'One boys’ single-jersey T-shirt style at a factory in Dhaka: about 2,238 secondary (toddler) T-shirts could be produced from 218.6 kg of surplus fabric, 212.13 kg of reusable cutting waste and 210 reusable rejected cut panels.',
+    relevance: 'Shows that some cutting waste can be classified and reused, which is the basis for Layer 3 remnant recovery and SDG 12.5.',
+    limits: 'One style at one factory, and a potential output, not a measured recovery. Not a Bangladesh-wide rate and not a PatternCompile-AI result. Read from the abstract.', modules: [5] },
 
   // ---------- K. Engineering feasibility and validation ----------
   { id: 'K1', ref: 'E28', cat: 'K', also: ['C'], title: 'Licence check of candidate models', by: 'Hugging Face and GitHub model records', year: '2026', kind: 'open', status: 'checked', url: 'https://huggingface.co/models', locator: 'Licence fields',
@@ -328,7 +347,7 @@ export const evidence: Evidence[] = [
   { id: 'K4', ref: 'doc 05', cat: 'K', title: 'Ten-day authorised build masterplan', by: 'PatternCompile-AI team', year: '2026', kind: 'project', status: 'model', locator: '05_TEN_DAY_BUILD_MASTERPLAN §3',
     finding: 'Dec 11–20: deterministic cores first, a vertical slice by day 3 (pack → proposals → confirmation → record → sample HOLD), all six modules at smoke level by day 6, printed-scale and sew-out gates, feature freeze day 8.',
     relevance: 'Maturity levels are assigned from evidence at the end, not claimed in advance.',
-    limits: 'A plan. Allowed only after Round 1, from Dec 11 at noon.', modules: [0, 1, 2, 3, 4, 5, 6] },
+    limits: 'An earlier V3 plan, kept as a record. Allowed only after Round 1, from Dec 11 at noon; the actual build scope will be decided after Round 1 and the five layers are not a build commitment.', modules: [0, 1, 2, 3, 4, 5, 6] },
   { id: 'K5', ref: 'doc 06', cat: 'K', title: 'Validation masterplan', by: 'PatternCompile-AI team', year: '2026', kind: 'project', status: 'model', locator: '06_VALIDATION_MASTERPLAN',
     finding: 'Each module is compared with a simpler baseline (templates, spreadsheet, existing CAD) on held-out data, with seeded faults and an independent reference built by a different person.',
     relevance: 'Research benchmarks are not treated as our performance; our numbers come from these tests.',
@@ -337,7 +356,38 @@ export const evidence: Evidence[] = [
     finding: 'Round 1 is a static concept; backend, database, API and AI code are allowed only from Dec 11 at noon. Build window Dec 11–20, Demo Day Dec 21.',
     relevance: 'Why this site shows prepared illustrations and runs no model.',
     limits: 'Read from the public PDF and site; organiser communications are recorded separately in the repository.', modules: [0] },
+
+  // ---------- L. Lifecycle traceability and continuous improvement ----------
+  { id: 'L1', ref: 'Five-layer audit §17.10', cat: 'L', also: ['A'], layers: [3, 5], title: 'A Case Study of Six Sigma Define-Measure-Analyze-Improve-Control (DMAIC) Methodology in Garment Sector', by: 'Rahman, Shaju, Sarkar, Hashem, Hasan, Mandal and Islam, Independent Journal of Management & Production 8(4)', year: '2017', kind: 'peer', status: 'checked', url: 'https://doi.org/10.14807/ijmp.v8i4.650', locator: 'Abstract; Fig. 3; pp.1309–1323',
+    finding: 'A DMAIC project at a Bangladesh garment manufacturer reports a reduction in garment defects and a sigma level moving from 1.7 to 3.4 through define, measure, analyse, improve and control steps.',
+    relevance: 'Precedent for structured, measured defect diagnosis and controlled improvement (Layers 3 and 5).',
+    limits: 'One organisation. The abstract’s headline (about 35%) and the defect rates reported in the text (43% falling to 2%) do not reconcile, so no percentage from this paper is used. Six Sigma is not AI and says nothing about our performance.', modules: [2] },
+  { id: 'L2', ref: 'Five-layer audit §17.11', cat: 'L', layers: [5], title: 'Implementation of the Factory Improvement Toolset in the Asian garment sector: Final report', by: 'International Labour Organization', year: '2023', kind: 'institutional', status: 'checked', url: 'https://www.ilo.org/publications/implementation-factory-improvement-toolset-asian-garment-sector-final', locator: 'Publication page and summary',
+    finding: 'A participant-led improvement pilot (March 2021 to February 2022) with 27 enterprises in Cambodia, Bangladesh and Pakistan, using in-factory facilitators and coaching.',
+    relevance: 'Factory improvement works through people on the floor. Layer 5 proposes; qualified staff decide.',
+    limits: 'The 27 enterprises span three countries, not Bangladesh alone. Participant outcomes are the ILO’s, not ours.', modules: [0] },
+  { id: 'L3', ref: 'Five-layer audit §17.11', cat: 'L', also: ['A'], layers: [5], title: 'Factory Improvement Toolset case studies: Bangladesh', by: 'International Labour Organization', year: '2023', kind: 'institutional', status: 'checked', url: 'https://www.ilo.org/publications/factory-improvement-toolset-case-studies-bangladesh', locator: 'Publication page',
+    finding: 'Four Bangladesh supplier factories in the FIT pilot, described through staff, management and worker accounts; reported benefits in workplace relations, resource use and productivity.',
+    relevance: 'Bangladesh-specific precedent for human-grounded continuous improvement.',
+    limits: 'Qualitative case studies; no performance figures are taken from it.', modules: [0] },
+  { id: 'L4', ref: 'Five-layer audit §17.4', cat: 'L', also: ['K'], layers: [2, 3, 4, 5], title: 'Using graphs to link data across the product lifecycle for enabling smart manufacturing digital threads', by: 'Hedberg, Bajaj and Camelio, ASME J. Computing and Information Science in Engineering 20(1)', year: '2019', kind: 'peer', status: 'abstract', url: 'https://www.nist.gov/publications/using-graphs-link-data-across-product-lifecycle-enabling-smart-manufacturing-digital', locator: 'NIST publication record; DOI 10.1115/1.4044921',
+    finding: 'A standards-based, linked-data graph method to connect and trace lifecycle data into a digital thread, shown with a prototype and a design-to-quality case.',
+    relevance: 'Architectural rationale for linking the CGR to production, quality and improvement records while each keeps its identity.',
+    limits: 'General manufacturing research, not garments. It does not validate our platform and implies no NIST certification or compliance.', modules: [0] },
+  { id: 'L5', ref: 'Five-layer audit §17.4', cat: 'L', layers: [2, 3, 4, 5], title: 'Digital Thread for Smart Manufacturing (programme)', by: 'National Institute of Standards and Technology', year: 'concluded 2018', kind: 'institutional', status: 'checked', url: 'https://www.nist.gov/programs-projects/digital-thread-smart-manufacturing', locator: 'Project page',
+    finding: 'NIST project to “deliver methods and protocols that extend and complete the digital thread” across design, manufacturing and product support.',
+    relevance: 'Lifecycle information continuity is a recognised manufacturing research direction.',
+    limits: 'A concluded government research programme for general manufacturing; no garment-specific evidence.', modules: [0] },
+  { id: 'L6', ref: 'Five-layer audit §17.8', cat: 'L', layers: [3, 4], title: 'EPCIS and Core Business Vocabulary, Release 2.0', by: 'GS1', year: 'ratified June 2022', kind: 'standard', status: 'checked', url: 'https://ref.gs1.org/standards/epcis', locator: 'Standard, §§7.3.3–7.3.7',
+    finding: 'Defines traceability events by what, when, where, why and (new in 2.0) how, with lot-level master data.',
+    relevance: 'Informs how material, lot and transformation events could be recorded and linked to a garment record.',
+    limits: 'Used as a design reference only. PatternCompile-AI implements nothing and claims no EPCIS conformance.', modules: [5] },
 ]
 
 export const evidenceCount = evidence.length
+
+/** Layer support. Explicit `layers` wins; otherwise the research category decides. */
+const layerDefaults: Record<Category, number[]> = { A: [1], B: [1], C: [1], D: [1], E: [1], F: [1], G: [1, 2, 3], H: [1], I: [1, 2], J: [1, 3], K: [1], L: [2, 3, 4, 5] }
+const layerOverrides: Record<string, number[]> = { G2: [1], A5: [1, 3, 5], A13: [1, 5], B2: [1, 4], B3: [1, 4], B4: [1, 5], D1: [1, 4], J3: [3, 4], K5: [1, 5], I4: [1, 2], I8: [1, 2], I11: [1, 2] }
+export const layersOf = (e: Evidence): number[] => e.layers ?? layerOverrides[e.id] ?? layerDefaults[e.cat]
 export const countBy = <K extends string>(key: (e: Evidence) => K) => evidence.reduce<Record<string, number>>((acc, e) => { const k = key(e); acc[k] = (acc[k] ?? 0) + 1; return acc }, {})

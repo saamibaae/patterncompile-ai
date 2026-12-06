@@ -3,7 +3,7 @@ export type SketchKind = 'tee' | 'missing'
 export type Outcome = 'review' | 'discrepancy' | 'abstain'
 
 export const prototypeNotice = 'Round 1 / Concept prototype · prepared examples'
-export const projectTitle = 'PatternCompile-AI: Intelligent Garment Pattern Engineering and Manufacturing Optimization'
+export const projectTitle = 'PatternCompile-AI: Garment Engineering and Closed-Loop Production Intelligence'
 
 export const pieceDetails = [
   { id: '01', label: 'Front', note: 'The deeper neckline meets the rib neckband. Single notches identify the front armhole.' },
