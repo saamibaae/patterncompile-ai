@@ -4,9 +4,10 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
-const root = fileURLToPath(new URL('..', import.meta.url))
-const { st014, chestHold, sleeveHold, bodyCheck, gradingIncrements, gradingFlagIndex } = await import(root + 'src/content/prepared.ts')
-const { results, published } = await import(root + 'src/content/commercial.ts')
+const rootUrl = new URL('..', import.meta.url)
+const root = fileURLToPath(rootUrl)
+const { st014, chestHold, sleeveHold, bodyCheck, gradingIncrements, gradingFlagIndex } = await import(new URL('src/content/prepared.ts', rootUrl).href)
+const { results, published } = await import(new URL('src/content/commercial.ts', rootUrl).href)
 const failures = []
 const expect = (label, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) failures.push(label + ': got ' + JSON.stringify(got) + ', expected ' + JSON.stringify(want)) }
 
@@ -22,8 +23,8 @@ expect('revision B sleeve', st014.sleeve.revB, 205)
 for (const id of Object.keys(published)) for (const key of Object.keys(published[id])) expect(id + ' ' + key, results[id][key], published[id][key])
 
 // Five-layer vision: names, version families, module names, evidence links, sequencing.
-const { layers, story, landscape, disclosure } = await import(root + 'src/content/layers.ts')
-const { evidence, moduleNames } = await import(root + 'src/content/evidence.ts')
+const { layers, story, landscape, disclosure } = await import(new URL('src/content/layers.ts', rootUrl).href)
+const { evidence, moduleNames } = await import(new URL('src/content/evidence.ts', rootUrl).href)
 expect('layer names', layers.map((l) => l.name), ['Garment Intelligence', 'Production Decision Support', 'Resource and Quality Intelligence', 'Order Lifecycle Intelligence', 'Closed-Loop Factory Intelligence'])
 expect('layer versions', layers.map((l) => l.versions), ['3.0–4.0', '5.0–8.0', '9.0–12.0', '13.0–15.0', '16.0–20.0'])
 expect('V3 module names', moduleNames.slice(1), ['Specification Intelligence', 'Sample Verification Intelligence', 'Cost Intelligence', 'Grading and Measurement Intelligence', 'Fabric and Consumption Intelligence', 'Generalized Pattern Engineering Intelligence'])

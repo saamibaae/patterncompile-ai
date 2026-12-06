@@ -20,9 +20,13 @@ function useActiveSection() {
       raf = 0
       const line = window.innerHeight * .42
       let next: string | null = null
+      let bestTop = -Infinity
       for (const { href } of navItems) {
         const top = document.getElementById(href.slice(1))?.getBoundingClientRect().top
-        if (top !== undefined && top <= line) next = href
+        if (top !== undefined && top <= line && top > bestTop) {
+          bestTop = top
+          next = href
+        }
       }
       // The finale sits below Impact; past the end of Impact nothing in the header is current.
       const finale = document.getElementById('finale')?.getBoundingClientRect().top

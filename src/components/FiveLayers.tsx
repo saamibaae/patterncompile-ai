@@ -14,35 +14,150 @@ import '../layers.css'
  */
 
 const SCENES = 7
+const TAU_MS = 110
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const ease = (t: number) => t * t * (3 - 2 * t)
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const ramp = (v: number, a: number, b: number) => ease(clamp((v - a) / (b - a)))
 const motionQuery = '(min-width: 64rem) and (min-height: 600px) and (prefers-reduced-motion: no-preference)'
 
-/** Scene time: each scene spends its first 40% moving and the rest at rest, so captions are readable. */
+/**
+ * Piecewise-linear scene timeline with deliberate dwell plateaus.
+ * Each visual track applies its own single easing curve via `ramp()` rather than
+ * compounding easing on top of a compressed scene clock.
+ * Scene 0 -> 1 allocates 72% of its scroll span to the ST-014 garment transformation.
+ */
 function sceneT(p: number) {
   const s = clamp(p) * (SCENES - 1)
+  if (s >= SCENES - 1) return SCENES - 1
   const i = Math.floor(s)
   const f = s - i
-  return i + ease(clamp(f / 0.4))
+  if (i === 0) return clamp((f - 0.06) / 0.72)
+  if (i === 5) return 5 + clamp((f - 0.04) / 0.68)
+  return i + clamp((f - 0.04) / 0.56)
 }
 
-const ring = { cx: 500, cy: 360, r: 238 }
-const stackY = (i: number) => 610 - i * 96
+const STACK_BASE_Y = 594
+const STACK_STEP = 94
+const STACK_X = 470
+const SEAL_STACK_Y = 670
+const SEAL_STACK_R = 22
+const RING = { cx: 500, cy: 368, cardR: 256, arcR: 226, sealR: 68 }
+const RING_CARD = { w: 236, h: 84 }
+
+const stackY = (i: number) => STACK_BASE_Y - i * STACK_STEP
+const ringAngle = (i: number) => (-90 + i * 72) * Math.PI / 180
+const ringCenter = (i: number, radius = RING.cardR) => {
+  const a = ringAngle(i)
+  return { x: RING.cx + Math.cos(a) * radius, y: RING.cy + Math.sin(a) * radius }
+}
+
+const ringTitleLines: readonly (readonly string[])[] = [
+  ['Garment Intelligence'],
+  ['Production Decision', 'Support'],
+  ['Resource and Quality', 'Intelligence'],
+  ['Order Lifecycle', 'Intelligence'],
+  ['Closed-Loop Factory', 'Intelligence'],
+]
 
 function platePose(i: number, t: number) {
-  const appear = ramp(t, i, i + 0.6)
-  const toRing = ramp(t, 5.15, 5.9)
-  const a = (-90 + i * 72) * Math.PI / 180
-  const cx = lerp(470, ring.cx + Math.cos(a) * ring.r, toRing)
-  const cy = lerp(stackY(i) + (1 - appear) * 46, ring.cy + Math.sin(a) * ring.r, toRing)
-  const w = lerp(430, 268, toRing)
-  const h = lerp(66, 70, toRing)
-  const sk = lerp(34, 0, toRing)
+  const appear = i === 0 ? ramp(t, 0.48, 0.94) : ramp(t, i + 0.10, i + 0.86)
+  const toRing = ramp(t, 5.08, 5.88)
+  const compact = ramp(t, 5.04, 5.56)
+  const moveX = ramp(t, 5.08, 5.74)
+  const moveY = i === 3 ? ramp(t, 5.20, 5.88) : ramp(t, 5.08, 5.84)
+  const target = ringCenter(i)
+  const cx = lerp(STACK_X, target.x, moveX)
+  const cy = lerp(stackY(i) + (1 - appear) * 38, target.y, moveY)
+  const w = lerp(430, RING_CARD.w, compact)
+  const h = lerp(66, RING_CARD.h, compact)
+  const sk = lerp(34, 0, compact)
   const pts = [[-w / 2 + sk, -h / 2], [w / 2 + sk, -h / 2], [w / 2 - sk, h / 2], [-w / 2 - sk, h / 2]]
   return { cx, cy, w, h, appear, toRing, d: 'M' + pts.map(([x, y]) => (cx + x).toFixed(1) + ' ' + (cy + y).toFixed(1)).join('L') + 'Z' }
 }
+
+/** Ray-to-rectangle spoke from the CGR circle boundary to the rectangular card boundary. */
+function spokePath(i: number, sealPad = 5, cardPad = 4) {
+  const n = ringCenter(i)
+  const dx = RING.cx - n.x
+  const dy = RING.cy - n.y
+  const dist = Math.hypot(dx, dy)
+  if (dist < 1e-6) return ''
+  const ux = dx / dist
+  const uy = dy / dist
+  const hw = RING_CARD.w / 2 + cardPad
+  const hh = RING_CARD.h / 2 + cardPad
+  const tx = Math.abs(ux) > 1e-6 ? hw / Math.abs(ux) : Infinity
+  const ty = Math.abs(uy) > 1e-6 ? hh / Math.abs(uy) : Infinity
+  const tRect = Math.min(tx, ty)
+  const x0 = RING.cx - ux * (RING.sealR + sealPad)
+  const y0 = RING.cy - uy * (RING.sealR + sealPad)
+  const x1 = n.x + ux * tRect
+  const y1 = n.y + uy * tRect
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}`
+}
+
+/** Intersection angles where circle `(RING.cx, RING.cy, R)` enters and exits padded card `i`. */
+function circleRectAngles(i: number, R: number, pad: number) {
+  const n = ringCenter(i)
+  const hw = RING_CARD.w / 2 + pad
+  const hh = RING_CARD.h / 2 + pad
+  const xL = n.x - hw, xR = n.x + hw, yT = n.y - hh, yB = n.y + hh
+  const theta0 = ringAngle(i)
+  const hits: { delta: number; angle: number }[] = []
+  const pushHit = (px: number, py: number) => {
+    const theta = Math.atan2(py - RING.cy, px - RING.cx)
+    const delta = Math.atan2(Math.sin(theta - theta0), Math.cos(theta - theta0))
+    hits.push({ delta, angle: theta0 + delta })
+  }
+  for (const x of [xL, xR]) {
+    const dx = x - RING.cx
+    if (Math.abs(dx) <= R) {
+      const dy = Math.sqrt(R * R - dx * dx)
+      for (const y of [RING.cy - dy, RING.cy + dy]) {
+        if (y >= yT - 0.5 && y <= yB + 0.5) pushHit(x, y)
+      }
+    }
+  }
+  for (const y of [yT, yB]) {
+    const dy = y - RING.cy
+    if (Math.abs(dy) <= R) {
+      const dx = Math.sqrt(R * R - dy * dy)
+      for (const x of [RING.cx - dx, RING.cx + dx]) {
+        if (x >= xL - 0.5 && x <= xR + 0.5) pushHit(x, y)
+      }
+    }
+  }
+  const entering = hits.filter((h) => h.delta < 0).sort((a, b) => a.delta - b.delta)[0]
+  const exiting = hits.filter((h) => h.delta > 0).sort((a, b) => b.delta - a.delta)[0]
+  return {
+    enter: entering ? entering.angle : theta0 - 0.24,
+    exit: exiting ? exiting.angle : theta0 + 0.24,
+  }
+}
+
+function ringArcSegment(i: number, padStart: number, padEnd: number) {
+  const R = RING.arcR
+  const a0 = circleRectAngles(i, R, padStart).exit
+  const rawA1 = circleRectAngles((i + 1) % 5, R, padEnd).enter
+  const a1 = rawA1 <= a0 ? rawA1 + Math.PI * 2 : rawA1
+  const x0 = RING.cx + Math.cos(a0) * R
+  const y0 = RING.cy + Math.sin(a0) * R
+  const x1 = RING.cx + Math.cos(a1) * R
+  const y1 = RING.cy + Math.sin(a1) * R
+  return {
+    a0,
+    a1,
+    x0,
+    y0,
+    x1,
+    y1,
+    d: `M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`,
+  }
+}
+
+const ringArcs = layers.map((_, i) => ringArcSegment(i, i === 4 ? 7 : 8, i === 4 ? 13 : 8))
+const ringSpokes = layers.map((_, i) => spokePath(i))
 
 const glyphs: ((x: number, y: number) => React.ReactNode)[] = [
   // L1: the HOLD: tolerance band 515–525 and the 530 export outside it.
@@ -80,36 +195,107 @@ function LayerFilm() {
   const [p, setP] = useState(0)
   useEffect(() => {
     let raf = 0
-    const measure = () => {
-      raf = 0
+    let raw = 0
+    let disp = 0
+    let lastTime = 0
+    const measureRaw = () => {
       const el = host.current
-      if (!el) return
+      if (!el) return 0
       const r = el.getBoundingClientRect()
       const span = r.height - window.innerHeight
-      setP(span > 0 ? clamp(-r.top / span) : 0)
+      return span > 0 ? clamp(-r.top / span) : 0
     }
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(measure) }
-    measure()
+    const snap = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+      raw = measureRaw()
+      disp = raw
+      setP(disp)
+    }
+    const tick = (now: number) => {
+      raf = 0
+      const dt = lastTime > 0 ? Math.min(64, Math.max(0, now - lastTime)) : 16.67
+      lastTime = now
+      const alpha = 1 - Math.exp(-dt / TAU_MS)
+      disp += (raw - disp) * alpha
+      if (Math.abs(raw - disp) < 0.00035) {
+        disp = raw
+        setP(disp)
+        return
+      }
+      setP(disp)
+      raf = requestAnimationFrame(tick)
+    }
+    const onScroll = () => {
+      raw = measureRaw()
+      // Instant jump for distant veil cuts or scrollbar leaps; smooth damping for wheel/trackpad.
+      if (Math.abs(raw - disp) > 0.22) {
+        cancelAnimationFrame(raf)
+        raf = 0
+        disp = raw
+        setP(disp)
+        return
+      }
+      if (!raf) {
+        lastTime = performance.now()
+        raf = requestAnimationFrame(tick)
+      }
+    }
+    snap()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(raf) }
+    window.addEventListener('resize', snap)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', snap)
+      cancelAnimationFrame(raf)
+    }
   }, [])
 
   const t = sceneT(p)
-  const scene = Math.min(SCENES - 1, Math.round(clamp(p) * (SCENES - 1) - 0.1))
-  const tee = 1 - ramp(t, 0.15, 0.85)
-  const toRing = ramp(t, 5.15, 5.9)
-  const seal = { x: lerp(470, ring.cx, toRing), y: lerp(684, ring.cy, toRing), r: lerp(22, 70, toRing) }
-  const spineTop = stackY(Math.min(4, Math.max(0, Math.floor(t) - 1))) - 34
-  const loopDraw = ramp(t, 5.6, 6)
+  const scene = Math.min(SCENES - 1, Math.max(0, Math.floor(t + 0.48)))
+
+  // Scene 0 -> 1: ST-014 garment remains readable, resolves smoothly into the CGR seal,
+  // and Layer 01 rises on the spine as the annotations clear.
+  const teeMove = ramp(t, 0.12, 0.78)
+  const teeX = STACK_X
+  const teeY = lerp(290, 652, teeMove)
+  const teeScale = lerp(6.2, 1.35, teeMove)
+  const teeOpacity = 1 - ramp(t, 0.45, 0.86)
+  const annoFade = ramp(t, 0.10, 0.34)
+  const annoOpacity = 1 - annoFade
+
+  const toRing = ramp(t, 5.08, 5.88)
+  const sealAppear = ramp(t, 0.38, 0.76)
+  const seal = {
+    x: lerp(STACK_X, RING.cx, toRing),
+    y: lerp(SEAL_STACK_Y, RING.cy, toRing),
+    r: lerp(SEAL_STACK_R, RING.sealR, toRing) * lerp(0.76, 1, sealAppear),
+  }
+
+  const poses = layers.map((_, i) => platePose(i, t))
+  const spineReach = ramp(t, 0.54, 0.92)
+  const extraLayers = poses.slice(1).reduce((acc, pose) => acc + pose.appear, 0)
+  const sealTop = seal.y - seal.r
+  const spineTop = lerp(sealTop, stackY(0) - 33 - extraLayers * STACK_STEP, spineReach)
+  const spineOpacity = (1 - ramp(t, 5.05, 5.42)) * ramp(t, 0.50, 0.64)
+
+  const spokesOpacity = ramp(t, 5.52, 5.88)
+  const loopDraw = ramp(t, 5.60, 5.92)
+  const returnDraw = ramp(t, 5.72, 5.96)
+  const returnArrowOpacity = ramp(t, 5.88, 5.98)
+  const returnLabelOpacity = ramp(t, 5.82, 5.98)
+  const glyphOpacity = 1 - ramp(t, 5.05, 5.42)
+
   const seek = (k: number) => {
     const el = host.current
     if (!el) return
-    const span = el.offsetHeight - window.innerHeight
-    navigateTo(el.getBoundingClientRect().top + window.scrollY + span * (k / (SCENES - 1)) + 2)
+    const span = Math.max(0, el.offsetHeight - window.innerHeight)
+    const offset = k === 0 ? 2 : k === SCENES - 1 ? Math.max(0, span - 2) : span * (k / (SCENES - 1)) + 2
+    navigateTo(el.getBoundingClientRect().top + window.scrollY + offset, el)
   }
-  const poses = layers.map((_, i) => platePose(i, t))
-  const node = (i: number) => ({ x: ring.cx + Math.cos((-90 + i * 72) * Math.PI / 180) * ring.r, y: ring.cy + Math.sin((-90 + i * 72) * Math.PI / 180) * ring.r })
+
+  const returnArc = ringArcs[4]
+  const returnTipDeg = (returnArc.a1 * 180) / Math.PI + 90
 
   return <div className="fl-film" ref={host} style={{ height: SCENES * 78 + 'svh' }}>
     <div className="fl-stage">
@@ -120,12 +306,12 @@ function LayerFilm() {
         </defs>
         <rect width="1000" height="720" fill="url(#fl-grid)" className="fl-grid" />
 
-        {/* Scene 0: ST-014 technical flat with its confirmed revision B values. */}
-        <g style={{ opacity: tee }} transform={`translate(${lerp(262, 450, 1 - tee)} ${lerp(12, 656, 1 - tee)}) scale(${lerp(6.2, 0.6, 1 - tee)})`} className="fl-tee">
+        {/* Scene 0: ST-014 technical flat with its confirmed revision B values, anchored on (35, 45). */}
+        <g style={{ opacity: teeOpacity }} transform={`translate(${teeX.toFixed(1)} ${teeY.toFixed(1)}) scale(${teeScale.toFixed(3)}) translate(-35 -45)`} className="fl-tee">
           <path d="m13 38 10-9 7-2q5 9 10 0l7 2 10 9-6 8-6-4v20H25V42l-6 4Z" />
           <path d="M25 47h30" className="fl-tee-dim" /><path d="M58 29v41" className="fl-tee-dim" />
         </g>
-        <g style={{ opacity: tee }} className="fl-anno">
+        <g style={{ opacity: annoOpacity }} transform={`translate(0 ${(-10 * annoFade).toFixed(1)})`} className="fl-anno">
           <text x="470" y="452" textAnchor="middle">HALF CHEST 520 ± 5 MM</text>
           <text x="690" y="350">BODY 690 MM · REV B</text>
           <text x="690" y="374">SLEEVE 205 MM · REV B</text>
@@ -133,32 +319,66 @@ function LayerFilm() {
           <text x="470" y="486" textAnchor="middle" className="fl-anno-muted">ST-014 · PREPARED ILLUSTRATION</text>
         </g>
 
-        {/* Record spine: every plate is built on the same confirmed record. */}
-        <path d={`M470 ${seal.y - seal.r}V${spineTop}`} className="fl-spine" style={{ opacity: (1 - toRing) * ramp(t, 0.6, 1) }} />
-        {/* Ring mode: links from the record to every layer, the loop, and the return to the record. */}
+        {/* Record spine: continuous line linking the CGR seal to the active stack top. */}
+        <path d={`M${STACK_X} ${sealTop.toFixed(1)}V${spineTop.toFixed(1)}`} className="fl-spine" style={{ opacity: spineOpacity }} />
+
+        {/* Ring mode: radial spokes, outer ring arcs between card boundaries, and copper return path. */}
         <g style={{ opacity: toRing }}>
-          {layers.map((_, i) => { const n = node(i); return <path key={i} d={`M${ring.cx} ${ring.cy}L${n.x} ${n.y}`} className="fl-link" /> })}
-          {layers.map((_, i) => {
-            const a0 = (-90 + i * 72 + 15) * Math.PI / 180, a1 = (-90 + (i + 1) * 72 - 15) * Math.PI / 180
-            const R = ring.r + 4
-            return <path key={'arc' + i} d={`M${ring.cx + Math.cos(a0) * R} ${ring.cy + Math.sin(a0) * R}A${R} ${R} 0 0 1 ${ring.cx + Math.cos(a1) * R} ${ring.cy + Math.sin(a1) * R}`} pathLength={1} className={i === 4 ? 'fl-return' : 'fl-arc'} style={{ strokeDashoffset: 1 - (i === 4 ? ramp(t, 5.8, 6) : loopDraw) }} />
-          })}
-          <text x="104" y="190" className="fl-return-t" style={{ opacity: ramp(t, 5.85, 6) }}>human-approved rule</text>
-          <text x="104" y="208" className="fl-return-t" style={{ opacity: ramp(t, 5.85, 6) }}>→ future garment decisions</text>
+          <g style={{ opacity: spokesOpacity }}>
+            {ringSpokes.map((d, i) => <path key={i} d={d} className="fl-link" />)}
+          </g>
+          {ringArcs.map((arc, i) => (
+            <path
+              key={'arc' + i}
+              d={arc.d}
+              pathLength={1}
+              className={i === 4 ? 'fl-return' : 'fl-arc'}
+              style={{ strokeDashoffset: 1 - (i === 4 ? returnDraw : loopDraw) }}
+            />
+          ))}
+          <path
+            d="M-8 -4.5L2 0L-8 4.5"
+            transform={`translate(${returnArc.x1.toFixed(1)} ${returnArc.y1.toFixed(1)}) rotate(${returnTipDeg.toFixed(1)})`}
+            className="fl-return-arrow"
+            style={{ opacity: returnArrowOpacity }}
+          />
+          <text x="342" y="174" textAnchor="end" className="fl-return-t" style={{ opacity: returnLabelOpacity }}>human-approved rule</text>
+          <text x="342" y="192" textAnchor="end" className="fl-return-t" style={{ opacity: returnLabelOpacity }}>→ future garment decisions</text>
         </g>
 
-        {poses.map((pose, i) => <g key={i} className="fl-plate" data-active={scene === i + 1 || scene === 6} style={{ opacity: pose.appear }}>
-          <path d={pose.d} />
-          <text x={pose.cx - pose.w / 2 + lerp(56, 18, pose.toRing)} y={pose.cy - lerp(4, 6, pose.toRing)} className="fl-plate-n">{'0' + (i + 1)} · {layers[i].versions}</text>
-          <text x={pose.cx - pose.w / 2 + lerp(56, 18, pose.toRing)} y={pose.cy + lerp(18, 16, pose.toRing)} className="fl-plate-name" style={{ fontSize: lerp(17, 14.5, pose.toRing) }}>{layers[i].name}</text>
-          <g style={{ opacity: 1 - pose.toRing }}>{glyphs[i](pose.cx + 272, pose.cy)}</g>
-        </g>)}
+        {poses.map((pose, i) => {
+          const lines = ringTitleLines[i]
+          const textX = pose.cx - pose.w / 2 + lerp(56, 18, pose.toRing)
+          const stackFade = 1 - ramp(pose.toRing, 0.30, 0.62)
+          const ringFade = ramp(pose.toRing, 0.44, 0.78)
+          const ringKickerY = lines.length === 1 ? pose.cy - 8 : pose.cy - 16
+          const ringTitleY = lines.length === 1 ? pose.cy + 15 : pose.cy + 6
+          return <g
+            key={i}
+            className="fl-plate"
+            data-active={scene === i + 1}
+            data-ring={scene === 6}
+            style={{ opacity: pose.appear }}
+          >
+            <path d={pose.d} />
+            <text x={textX} y={lerp(pose.cy - 4, ringKickerY, pose.toRing)} className="fl-plate-n">{'0' + (i + 1)} · {layers[i].versions}</text>
+            {stackFade > 0.01 && (
+              <text x={textX} y={pose.cy + 18} className="fl-plate-name" style={{ opacity: stackFade }}>{layers[i].name}</text>
+            )}
+            {ringFade > 0.01 && (
+              <text x={textX} y={ringTitleY} className="fl-plate-name fl-plate-name-ring" style={{ opacity: ringFade }}>
+                {lines.map((line, li) => <tspan key={line} x={textX} dy={li === 0 ? 0 : 18}>{line}</tspan>)}
+              </text>
+            )}
+            <g style={{ opacity: glyphOpacity }}>{glyphs[i](pose.cx + 272, pose.cy)}</g>
+          </g>
+        })}
 
-        <g className="fl-seal" style={{ opacity: ramp(t, 0.4, 0.9) }}>
+        <g className="fl-seal" style={{ opacity: sealAppear }}>
           <circle cx={seal.x} cy={seal.y} r={seal.r} />
           <circle cx={seal.x} cy={seal.y} r={seal.r * 0.8} className="fl-seal-in" />
           <text x={seal.x} y={seal.y + (toRing > 0.5 ? -4 : 5)} textAnchor="middle" className="fl-seal-t" style={{ fontSize: lerp(13, 22, toRing) }}>CGR</text>
-          <text x={seal.x} y={seal.y + 18} textAnchor="middle" className="fl-seal-sub" style={{ opacity: toRing }}>ST-014 · rev B</text>
+          <text x={seal.x} y={seal.y + 18} textAnchor="middle" className="fl-seal-sub" style={{ opacity: ramp(toRing, 0.55, 0.95) }}>ST-014 · rev B</text>
         </g>
         <text x="30" y="700" className="fl-anno-muted">CONCEPT DIAGRAM · NOT A PATTERN · NOTHING HERE RUNS</text>
       </svg>
@@ -166,7 +386,7 @@ function LayerFilm() {
       <div className="fl-captions" aria-live="polite">
         {[0, 1, 2, 3, 4, 5, 6].map((k) => {
           const L = k >= 1 && k <= 5 ? layers[k - 1] : null
-          return <div key={k} className="fl-cap" data-active={scene === k} aria-hidden={scene !== k}>
+          return <div key={k} className="fl-cap" data-active={scene === k} aria-hidden={scene !== k} inert={scene !== k}>
             {k === 0 && <><p className="fl-kicker">Start · one garment</p><h3>ST-014, revision B.</h3><p>Every layer builds on the same human-confirmed record of one garment: its values, its source pages, its revision.</p></>}
             {L && <><p className="fl-kicker">Layer {'0' + L.n} · versions {L.versions}</p><h3>{L.name}</h3><p className="fl-q">{L.question}</p>
               <dl className="fl-io"><div><dt>Consumes</dt><dd>{L.consumes}</dd></div><div><dt>Produces</dt><dd>{L.produces}</dd></div></dl>
@@ -184,16 +404,39 @@ function LayerFilm() {
 
 /** Static form: the final loop and the five layers as a readable list. Used on phones, short windows and reduced motion. */
 function LayerStatic() {
+  const sc = 200
+  const sr = 136
+  const nodeR = 28
+  const sealR = 48
+  const aRetStart = (198 + 15) * Math.PI / 180
+  const aRetEnd = (270 - 16) * Math.PI / 180
+  const rx0 = sc + Math.cos(aRetStart) * sr
+  const ry0 = sc + Math.sin(aRetStart) * sr
+  const rx1 = sc + Math.cos(aRetEnd) * sr
+  const ry1 = sc + Math.sin(aRetEnd) * sr
+  const tipDeg = (aRetEnd * 180) / Math.PI + 90
   return <div className="fl-static">
     <svg viewBox="0 0 400 400" className="fl-static-svg" role="img" aria-labelledby="fl-static-title">
       <title id="fl-static-title">Closed loop: five layers around the Confirmed Garment Record.</title>
-      <circle cx="200" cy="200" r="138" className="fl-arc fl-arc-static" />
+      <circle cx={sc} cy={sc} r={sr} className="fl-arc-static" />
       {layers.map((L, i) => {
-        const a = (-90 + i * 72) * Math.PI / 180, x = 200 + Math.cos(a) * 138, y = 200 + Math.sin(a) * 138
-        return <g key={L.n}><path d={`M200 200L${x} ${y}`} className="fl-link" /><circle cx={x} cy={y} r="30" className="fl-node" /><text x={x} y={y + 5} textAnchor="middle" className="fl-node-t">{'0' + L.n}</text></g>
+        const a = (-90 + i * 72) * Math.PI / 180
+        const ux = Math.cos(a), uy = Math.sin(a)
+        const x = sc + ux * sr, y = sc + uy * sr
+        const sx0 = sc + ux * (sealR + 4), sy0 = sc + uy * (sealR + 4)
+        const sx1 = sc + ux * (sr - nodeR - 3), sy1 = sc + uy * (sr - nodeR - 3)
+        return <g key={L.n}>
+          <path d={`M${sx0.toFixed(1)} ${sy0.toFixed(1)}L${sx1.toFixed(1)} ${sy1.toFixed(1)}`} className="fl-link" />
+          <circle cx={x} cy={y} r={nodeR} className="fl-node" />
+          <text x={x} y={y + 5} textAnchor="middle" className="fl-node-t">{'0' + L.n}</text>
+        </g>
       })}
-      <path d="M83 127A138 138 0 0 1 166.6 66" pathLength={1} className="fl-return" />
-      <circle cx="200" cy="200" r="46" className="fl-seal-static" /><text x="200" y="206" textAnchor="middle" className="fl-seal-t">CGR</text>
+      <path d={`M${rx0.toFixed(1)} ${ry0.toFixed(1)}A${sr} ${sr} 0 0 1 ${rx1.toFixed(1)} ${ry1.toFixed(1)}`} className="fl-return fl-return-static" />
+      <path d="M-7 -4L2 0L-7 4" transform={`translate(${rx1.toFixed(1)} ${ry1.toFixed(1)}) rotate(${tipDeg.toFixed(1)})`} className="fl-return-arrow" />
+      <circle cx={sc} cy={sc} r={sealR} className="fl-seal-static" />
+      <circle cx={sc} cy={sc} r={sealR * 0.84} className="fl-seal-in" />
+      <text x={sc} y={sc - 2} textAnchor="middle" className="fl-seal-t">CGR</text>
+      <text x={sc} y={sc + 13} textAnchor="middle" className="fl-seal-sub">ST-014 · rev B</text>
     </svg>
     <ol className="fl-static-list">{layers.map((L) => <li key={L.n}><span>{'0' + L.n} · {L.versions}</span><b>{L.name}</b><i>{L.question}</i></li>)}</ol>
   </div>

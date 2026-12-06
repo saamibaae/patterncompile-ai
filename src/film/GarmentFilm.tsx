@@ -9,7 +9,7 @@ import {
 import { layouts, tallQuery, type FilmLayout, type PieceId, type Pose } from './layouts'
 import { navigateTo } from '../nav'
 import { beatAt, beatRest, beats, clamp, mix, ramp, T, track, trackVec } from './timeline'
-import { AscensionOverlay } from './Ascension'
+import { AscensionOverlay } from './AscensionOverlay'
 import { ascCaptions, ascRest, ASC_COUNT, P_AT, paintAscension, settleP, stations, toFilm, toGlobal, uToGlobal } from './ascension'
 import { st014 } from '../content/prepared'
 

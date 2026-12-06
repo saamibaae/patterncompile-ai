@@ -3,8 +3,9 @@
 import { readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const root = fileURLToPath(new URL('..', import.meta.url))
-const { render } = await import(root + 'dist-shell/entry-shell.js')
+const rootUrl = new URL('..', import.meta.url)
+const root = fileURLToPath(rootUrl)
+const { render } = await import(new URL('dist-shell/entry-shell.js', rootUrl).href)
 // Lazy chapters render their fallback; drop React's dev note about it (it names build paths).
 const html = render().replace(/<template data-msg="[^"]*"[^>]*><\/template>/g, '')
 if (html.includes('data-msg=')) throw new Error('unexpected React server message left in the shell')
