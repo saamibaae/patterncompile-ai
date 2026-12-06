@@ -18,6 +18,9 @@ const external = tally((e) => e.kind !== 'project')
 const peer = tally((e) => e.kind === 'peer')
 const checked = tally((e) => e.status === 'checked')
 const hypotheses = tally((e) => e.status === 'model')
+const peerAbstract = tally((e) => e.kind === 'peer' && e.status === 'abstract')
+const abstractOnly = tally((e) => e.status === 'abstract')
+const carried = tally((e) => e.status === 'carried')
 
 const keyFindings = [
   { id: 'B1', figure: '26 · 55 · 19 %', line: 'of 223 Bangladesh suppliers said buyers often, sometimes or never change specifications after production starts (2016–17).' },
@@ -35,14 +38,14 @@ const roles = [
 ] as const
 
 const levels = [
-  ['L1', 'Today', 'Static, prepared concept: this site and Pattern Studio. Nothing runs.'],
-  ['L2', 'Next gate', 'Each module runs end to end on prepared and synthetic data, with its limits written down.'],
-  ['L3', 'Qualified', 'Passes stated thresholds on an independent, fingerprinted reference set.'],
-  ['L4', 'In use', 'A real site on real documents, measured against its current process.'],
+  ['L1', 'Static concept · claimed today', 'Prepared illustrations: this site and Pattern Studio. Nothing runs.'],
+  ['L2', 'Functional proof of concept', 'Each module runs end to end on prepared and synthetic data, with its limits written down.'],
+  ['L3', 'Independently validated, defined scope', 'Passes stated thresholds on an independent, fingerprinted reference set.'],
+  ['L4', 'Industrially validated, deployable', 'A real site on real documents, measured against its current process.'],
 ] as const
 
 const feasibility = [
-  ['Foundation that exists', 'A narrow, qualified scope: one adult crew-neck knit tee, one block, one measured jersey lot and one rib. Static exhibit only today.'],
+  ['Initial validation scope', 'One adult crew-neck knit tee, one garment block, one jersey fabric lot to be measured, and one rib material to be qualified. A prepared static exhibit is the only current maturity claim.'],
   ['Reusable architecture', 'One Confirmed Garment Record per style and revision. Later layers link records to it instead of copying values.'],
   ['AI kept apart from checking', 'Model proposals never reach a decision without deterministic checks and a person. Every AI capability has a baseline, an abstention rule and a metric.'],
   ['Independent verification', 'A separate verifier reads the exported artifact itself. Manual review is the fallback whenever coverage or confidence is missing.'],
@@ -175,6 +178,7 @@ export function EvidenceRegister() {
         <div><dt>Source checked</dt><dd>{checked}</dd></div>
         <div><dt>Our hypotheses, labelled</dt><dd>{hypotheses}</dd></div>
       </dl>
+      <p className="landscape-note">{abstractOnly} entries were read as abstract only ({peerAbstract} of them peer-reviewed), and {carried} are carried forward from earlier research without re-opening the source. Each entry shows its status.</p>
 
       <ol className="ev-keys" aria-label="Key findings">
         {keyFindings.map(({ id, figure, line }) => {

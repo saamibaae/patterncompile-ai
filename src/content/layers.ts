@@ -251,7 +251,7 @@ export const landscape: { area: string; layer: number; incumbents: string; statu
 ]
 
 export const expansion = [
-  { stage: 'Initial adoption', what: 'Specification, sample and pattern verification for knit sample rooms and technical merchandising.', price: 'Shadow pilot BDT 25,000 · Review BDT 12,000 · Full BDT 20,000 per site-month (hypotheses)' },
+  { stage: 'Initial adoption', what: 'Specification, sample and pattern verification for knit sample rooms and technical merchandising.', price: 'Hypotheses: 60-day shadow pilot BDT 25,000 per site for the whole pilot · then Review BDT 12,000 or Full (six V3 modules) BDT 20,000 per site-month' },
   { stage: 'Expansion', what: 'Adjacent material, cost and production decision support at the same sites.', price: 'Not priced. Requires willingness-to-pay research.' },
   { stage: 'Further expansion', what: 'Resource intelligence, quality traceability and order readiness.', price: 'Not priced. Depends on integration and delivery cost.' },
   { stage: 'Longer term', what: 'Governed continuous improvement across qualified factory workflows.', price: 'Not priced. Not part of any current tier.' },
@@ -267,8 +267,8 @@ export const buyers = [
 
 /** Status vocabulary used across the site (only L1 is claimed). */
 export const maturity = [
-  ['L1', 'Proposed / static concept', 'This site and Pattern Studio. Claimed today.'],
+  ['L1', 'Static concept and prepared illustrations', 'This site and Pattern Studio. Claimed today.'],
   ['L2', 'Functional proof of concept', 'Runs end to end on prepared and synthetic data, limits written down.'],
-  ['L3', 'Validated within a defined scope', 'Passes stated thresholds on an independent reference set.'],
+  ['L3', 'Independently validated within a defined scope', 'Passes stated thresholds on an independent reference set.'],
   ['L4', 'Industrially validated and deployable', 'Measured at a real site against its current process.'],
 ] as const

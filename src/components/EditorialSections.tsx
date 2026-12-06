@@ -125,7 +125,7 @@ function MarketChapter() {
         <div className="trade-stat">
           <p className="press-kicker">FY2025–26 / apparel exports</p>
           <div className="trade-number">{groupShare}<span>%</span></div>
-          <p>US$31.05B across these five categories out of US$38.70B in total apparel exports. These are trade values. Software market sizing remains to be validated.</p>
+          <p>US$31.05B across these five categories out of US$38.70B in total apparel exports (US$31,046.66M of US$38,701.15M; the rounded bars add to 31.04). These are trade values. Software market sizing remains to be validated.</p>
         </div>
         <div className="trade-plot">
           <p className="press-kicker">Apparel group · US$ billions</p>
@@ -137,6 +137,13 @@ function MarketChapter() {
         </div>
         <figcaption><a className="press-link" href={tradeSourceUrl}>EPB trade data compiled by BGMEA <ArrowUpRight size={15} aria-hidden="true" /></a></figcaption>
       </figure>
+      <dl className="expand-buyers market-tiers" aria-label="From export value to software revenue">
+        <div><dt>Industry</dt><dd>US$38.70B of apparel exports, FY2025–26. Industrial importance, not a software market.</dd></div>
+        <div><dt>Relevant categories</dt><dd>US$31.05B (80.2%) in the five garment groups the long-term vision covers.</dd></div>
+        <div><dt>Purchasing organisations</dt><dd>Exporters and buying houses with sample rooms. Not yet counted from a source we have checked.</dd></div>
+        <div><dt>Initial serviceable segment</dt><dd>Knitwear exporters with in-house sample rooms, starting with one knit tee.</dd></div>
+        <div><dt>Software revenue</dt><dd>Not sized. Needs willingness-to-pay research; no TAM, SAM or SOM is claimed.</dd></div>
+      </dl>
       <div className="comparison">
         <div><p className="press-kicker">Existing workflows</p><p><a href="https://www.lectra.com/en/fashion/products/gerber-accumark-fashion">Lectra</a> and <a href="https://optitex.com/">Optitex</a> cover established drafting, grading and markers. <a href="https://www.clo3d.com/">CLO</a> and <a href="https://browzwear.com/">Browzwear</a> support digital garment development and virtual sampling. <a href="https://fashioninsta.ai/how-to">fashionINSTA</a> describes an AI workflow using manufacturers’ own pattern libraries.</p></div>
         <div><p className="press-kicker">Hypothesis to test</p><h3>Fewer correction minutes at matched quality.</h3><p>Test whether paired flats, operator-confirmed specifications and an independent export gate reduce correction effort alongside the current CAD workflow.</p></div>

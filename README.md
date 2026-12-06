@@ -45,10 +45,12 @@ The production build runs TypeScript checking and emits static assets to `dist`.
 - [Industry application, business model and SDG measurement](docs/INDUSTRY_AND_IMPACT.md)
 - [Ten-day build roadmap and development gates](docs/ROADMAP.md)
 - [Round 1 competition compliance](docs/COMPETITION_COMPLIANCE.md)
+- [Submission baseline: canonical facts for the proposal and video](docs/SUBMISSION_BASELINE.md)
+- [Economic model appendix: equations, inputs and worked base case](docs/ECONOMIC_MODEL.md)
 - [Third-party tools, datasets and notices](THIRD_PARTY_NOTICES.md)
 - [Contribution guidelines](CONTRIBUTING.md)
 
-The first pilot covers one adult short-sleeve crew-neck tee, one measured cotton single-jersey body lot and one qualified rib neckband. The starter model, drafting approach, export formats and physical validation gates are described in the architecture and roadmap. Marker optimization is later work.
+The first pilot covers one adult short-sleeve crew-neck tee, one cotton single-jersey body lot to be measured and one rib neckband to be qualified. The starter model, drafting approach, export formats and physical validation gates are described in the architecture and roadmap. Marker optimization is later work.
 
 ## AI assistance and license
 

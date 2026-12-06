@@ -249,7 +249,7 @@ function Dimensions() {
       <tbody>{layers.map((L) => <tr key={L.n}><th scope="row">{'0' + L.n} {L.name}</th>{[1, 2, 3, 4, 5, 6].map((m) => <td key={m}>{L.modules.includes(m) ? <span className="fl-dot" aria-label="reused">●</span> : <span className="sr-only">not used</span>}</td>)}</tr>)}</tbody>
     </table>
     <ol className="fl-levels" aria-label="Maturity levels">{maturity.map(([l, name, what], i) => <li key={l} data-current={i === 0 ? 'true' : undefined}><b>{l}</b><span>{name}</span><p>{what}</p></li>)}</ol>
-    <p className="fl-note">Only L1 is claimed. The five layers are product scope, not maturity levels: a Version 20.0 vision is not L4.</p>
+    <p className="fl-note">Only L1 is claimed. The five layers are product scope, not maturity levels: a Version 20.0 vision is not L4. Nor are they the order an order moves through: fabric qualification and feasibility checks happen before release, completed-order knowledge arrives after it, and the loop carries later knowledge back into earlier decisions.</p>
   </div>
 }
 

@@ -173,7 +173,7 @@ export const evidence: Evidence[] = [
 
   // ---------- E. Revision cost and commercial intelligence ----------
   { id: 'E1', ref: 'E32 / doc 02', cat: 'E', title: 'PatternCompile-AI 3.0 commercial feasibility model', by: 'PatternCompile-AI team', year: '2026', kind: 'project', status: 'model', locator: '02_COMMERCIAL_FEASIBILITY_V3 §§5–6',
-    finding: 'Three scenarios (base, conservative, adverse) with visible formulas. Capacity freed and cash saved are kept separate. Pricing hypotheses: pilot BDT 25,000; Review BDT 12,000 and Full BDT 20,000 per site-month.',
+    finding: 'Three scenarios (base, conservative, adverse) with visible formulas. Capacity freed and cash saved are kept separate. Pricing hypotheses: 60-day pilot BDT 25,000 per site for the whole period; Review BDT 12,000 and Full BDT 20,000 per site-month.',
     relevance: 'The basis for every figure in the Economics chapter.',
     limits: 'Every input is assumed. No customer, quote, payment or pilot exists. Conservative and adverse cases do not pay back.', modules: [3] },
   { id: 'E2', ref: 'doc 02 / doc 06', cat: 'E', also: ['K'], title: 'Paid shadow pilot and its measures', by: 'PatternCompile-AI 3.0 commercial and validation plans', year: '2026', kind: 'project', status: 'model', locator: '02_COMMERCIAL_FEASIBILITY_V3 stage 1; 06_VALIDATION_MASTERPLAN',

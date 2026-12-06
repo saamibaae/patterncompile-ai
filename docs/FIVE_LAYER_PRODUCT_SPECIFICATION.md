@@ -58,7 +58,7 @@ Initial purchasing customer: knitwear exporter or buying house with an in-house 
 
 Expansion path (strategy, not a timetable): initial adoption (specification, sample and pattern verification) → adjacent material, cost and production decision support → resource intelligence, quality traceability and order readiness → governed continuous improvement.
 
-Prices (hypotheses, V3 commercial document 02, unchanged): shadow pilot BDT 25,000; Review BDT 12,000 per site-month; Full BDT 20,000 per site-month; optional Engineering add-on BDT 8,000 (V3 specification; not shown on the site). Layers 2–5 are not priced and are not included in Full. Scenario arithmetic (conservative, base, optimistic, adverse) is recomputed from `src/content/commercial.ts` on every content check.
+Prices (hypotheses, V3 commercial document 02, unchanged): 60-day shadow pilot BDT 25,000 per site for the whole pilot (not monthly); Review BDT 12,000 per site-month; Full BDT 20,000 per site-month; optional Engineering add-on BDT 8,000 (V3 specification; not shown on the site). Layers 2–5 are not priced and are not included in Full. Scenario arithmetic (conservative, base, optimistic, adverse) is recomputed from `src/content/commercial.ts` on every content check.
 
 ## 8. SDG hierarchy
 

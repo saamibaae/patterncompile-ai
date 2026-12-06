@@ -49,6 +49,12 @@ function Inputs() {
     ['Eligible tee styles', (k) => String(scenarios[k].tees)],
     ['Revisions per style', (k) => String(scenarios[k].revisions)],
     ['Sample rounds per style', (k) => String(scenarios[k].samples)],
+    ['Share of styles graded', (k) => Math.round(scenarios[k].gradedShare * 100) + '%'],
+    ['Minutes saved per intake event (each style and each revision)', (k) => String(scenarios[k].minutes.intake)],
+    ['Minutes saved per sample round', (k) => String(scenarios[k].minutes.sample)],
+    ['Minutes saved per graded style', (k) => String(scenarios[k].minutes.grading)],
+    ['Minutes saved per costed revision', (k) => String(scenarios[k].minutes.cost)],
+    ['Minutes saved per eligible tee drafted (Full only)', (k) => String(scenarios[k].minutes.draft)],
     ['Loaded rate, BDT per hour', (k) => String(scenarios[k].rate)],
     ['Avoided-material pool, BDT per style', (k) => String(scenarios[k].poolPerStyle)],
     ['Failure cost, BDT per style', (k) => String(scenarios[k].failurePerStyle)],
@@ -57,7 +63,7 @@ function Inputs() {
   const ids = ['conservative', 'base', 'optimistic', 'adverse'] as const
   return <details className="press-details eco-inputs">
     <summary>Show the inputs and the arithmetic</summary>
-    <p>Net = value − fee − K, where value is the sum over events of minutes saved ÷ 60 × loaded rate, plus 70% of the avoided-material pool, minus 70% of the failure cost for Review, with the engineering tail at 30%. Every input below is an assumption entered by us.</p>
+    <p>Every input below is an assumption we chose. Time value for each event type = events × minutes saved ÷ 60 × loaded rate. Events: intake = styles × (1 + revisions); sample = styles × sample rounds; grading = styles × graded share; cost = styles × revisions; drafting = eligible tees. <b>Review</b> = intake, sample, grading and cost time + 70% × (avoided-material pool − failure cost) × styles. <b>Full</b> = Review + drafting time + 30% × (pool − failure cost) × eligible tees, so no style counts more than 100% of its pool. Net = value − fee − K. Break-even styles assume every event scales with style volume.</p>
     <div className="eco-table" role="region" aria-label="Scenario inputs" tabIndex={0}>
       <table>
         <thead><tr><th scope="col">Input</th>{ids.map((id) => <th key={id} scope="col">{id[0].toUpperCase() + id.slice(1)}</th>)}</tr></thead>
@@ -66,10 +72,13 @@ function Inputs() {
           <tr><th scope="row">Full value, BDT per month</th>{ids.map((id) => <td key={id}>{bdt(results[id].full)}</td>)}</tr>
           <tr><th scope="row">Net, Review at BDT {plain(pricing.review)}</th>{ids.map((id) => <td key={id}>{bdt(results[id].netReview)}</td>)}</tr>
           <tr><th scope="row">Net, Full at BDT {plain(pricing.full)}</th>{ids.map((id) => <td key={id}>{bdt(results[id].netFull)}</td>)}</tr>
+          <tr><th scope="row">of which recovered expert time, Full</th>{ids.map((id) => <td key={id}>{bdt(results[id].timeFull)}</td>)}</tr>
+          <tr><th scope="row">of which cash-like material and rework, Full</th>{ids.map((id) => <td key={id}>{bdt(results[id].cashOnlyFull)}</td>)}</tr>
+          <tr><th scope="row">Cash-only net, Full (time valued at zero)</th>{ids.map((id) => <td key={id}>{bdt(results[id].cashNetFull)}</td>)}</tr>
         </tbody>
       </table>
     </div>
-    <p className="eco-split"><b>Cash and capacity are different.</b> At base, Full is worth about BDT {plain(results.base.full)} a month, of which only about BDT {plain(results.base.cashOnlyFull)} is cash-like (material and rework). The rest is freed expert time, which becomes cash only if the capacity is used. Against a BDT {plain(pricing.full)} fee, cash-only break-even is not reached at base.</p>
+    <p className="eco-split"><b>Cash and capacity are different.</b> At base, Full is worth about BDT {plain(results.base.full)} a month, of which only about BDT {plain(results.base.cashOnlyFull)} is cash-like (material and rework). The rest is freed expert time, which becomes cash only if the capacity is used. Against the BDT {plain(pricing.full)} fee plus BDT {plain(scenarios.base.otherCost)} other cost, cash-only break-even is not reached at base (cash-only net {bdt(results.base.cashNetFull)}). Full working, per event type: <a className="press-link" href="https://github.com/saamibaae/patterncompile-ai/blob/main/docs/ECONOMIC_MODEL.md">economic model appendix</a>.</p>
   </details>
 }
 
@@ -104,7 +113,7 @@ export function EconomicsChapter() {
         <div><p className="press-kicker">3.0 Review, BDT {plain(pricing.review)} a month</p><strong>{plain(published.base.review)}</strong><span>modeled gross · net {bdt(published.base.netReview)}</span></div>
         <div><p className="press-kicker">3.0 Full, BDT {plain(pricing.full)} a month</p><strong>{plain(published.base.full)}</strong><span>modeled gross · net {bdt(published.base.netFull)}</span></div>
       </div>
-      <p className="eco-note">Prices are hypotheses to test with sample rooms: pilot BDT {plain(pricing.pilot)}, Review BDT {plain(pricing.review)}, Full BDT {plain(pricing.full)}. They are not quotes, and no one has agreed to them.</p>
+      <p className="eco-note">Prices are hypotheses to test with sample rooms: a 60-day pilot at BDT {plain(pricing.pilot)} per site for the whole pilot, then Review at BDT {plain(pricing.review)} or Full at BDT {plain(pricing.full)} per site-month. Full is the six V3 modules (Layer 1), not the five-layer vision. They are not quotes, and no one has agreed to them.</p>
       <div className="eco-strategy">
         <div>
           <p className="press-kicker">Strategy, in five knots</p>
